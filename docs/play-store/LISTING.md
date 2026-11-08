@@ -96,7 +96,7 @@ O app vende conteúdo digital (roteiros) com Stripe, fora do Google Play Billing
 
 ## Pendências antes de enviar para revisão
 
-- [x] Dados da empresa nos textos legais (Becken Wolf LLC, Pompano Beach, FL). Falta só confirmar o estado de registro da LLC (supus Flórida).
+- [x] Dados da empresa nos textos legais (Becken Wolf LLC, Flórida, Pompano Beach).
 - [x] E-mail da tela "Contact support": vamoappviagens@gmail.com (2026-11-07).
 - [ ] Ícone oficial (opcional; o provisório já funciona).
 

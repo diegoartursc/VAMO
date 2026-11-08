@@ -1,8 +1,8 @@
 /**
  * Legal documents (US market) — single source of truth for the app and the site.
  *
- * DRAFT FOR ATTORNEY REVIEW. Company details filled in 2026-11-07 from the IRS letter
- * (state assumed Florida from the address; confirm the state of organization).
+ * DRAFT FOR ATTORNEY REVIEW. Company details filled in 2026-11-07 (Florida LLC,
+ * confirmed by Diego).
  * This text is not legal advice.
  * Bump LEGAL_VERSION whenever any document changes (used later to record acceptance).
  */

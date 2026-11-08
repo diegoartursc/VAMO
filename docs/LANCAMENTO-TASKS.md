@@ -354,7 +354,7 @@ Decidido em 2026-11-07: Google Play primeiro, conta de **Organização** da LLC,
 | 2 | Conferir em pay.google.com se o Gmail da VAMO tem perfil de pagamentos **no Brasil** (se tiver, criar um novo de Empresa/EUA ou usar outro Gmail) | 👤 | ⚡ | — | ⬜ |
 | 3 | Testar o **APK** num celular Android: login, compra (Stripe abre e volta ao app), cadastro de recebimentos (Stripe Connect), roteiro comprado | 👥 | 🟢 | APK pronto | ⬜ |
 | 4 | Corrigir o que o teste do item 3 encontrar | 🤖 | 🟢–🟡 | 3 | ⬜ |
-| 5 | Dados da LLC nos textos legais (`packages/shared/legal/index.ts`): Becken Wolf LLC, endereço de Pompano Beach (FL). **Falta confirmar o estado de registro da LLC** (supus Flórida pelo endereço) | 👤 confirma | ⚡ | — | 🟡 preenchido |
+| 5 | Dados da LLC nos textos legais (`packages/shared/legal/index.ts`): Becken Wolf LLC (Flórida), endereço de Pompano Beach | 🤖 | ⚡ | — | ✅ 2026-11-07 |
 | 6 | E-mail de suporte: vamoappviagens@gmail.com (no app e nos textos legais) | 🤖 | ⚡ | — | ✅ 2026-11-07 |
 | 7 | Revisar e fazer merge do PR #36 (Android + volta da Stripe ao app) e do commit do build local; o backend precisa estar no ar com o `returnTo` antes do teste de compra no app | 👤 | ⚡ | 3 | ⬜ |
 | 8 | Criar a conta do **Play Console** (Organização, Gmail da VAMO, US$ 25, dados iguais aos da D&B). EIN, D-U-N-S e cartão: só o Diego digita | 👤 | 🟢 + dias de verificação | 1, 2 | ⬜ |
