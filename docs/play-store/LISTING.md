@@ -96,8 +96,8 @@ O app vende conteúdo digital (roteiros) com Stripe, fora do Google Play Billing
 
 ## Pendências antes de enviar para revisão
 
-- [ ] Preencher nos textos legais (`packages/shared/legal/index.ts`, `LEGAL_PLACEHOLDERS`): nome legal da empresa, estado e endereço comercial. A política de privacidade publicada não pode ter campos entre colchetes.
-- [ ] Confirmar o e-mail da tela "Contact support": hoje é `suporte@vamo.app` (`apps/mobile/app/help/contact-support.tsx`). Se o domínio vamo.app não for da VAMO, trocar por vamoappviagens@gmail.com.
+- [x] Dados da empresa nos textos legais (Becken Wolf LLC, Pompano Beach, FL). Falta só confirmar o estado de registro da LLC (supus Flórida).
+- [x] E-mail da tela "Contact support": vamoappviagens@gmail.com (2026-11-07).
 - [ ] Ícone oficial (opcional; o provisório já funciona).
 
 ## Estado do teste no Android (2026-11-07)

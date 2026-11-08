@@ -1,21 +1,22 @@
 /**
  * Legal documents (US market) — single source of truth for the app and the site.
  *
- * DRAFT FOR ATTORNEY REVIEW. Bracketed items in LEGAL_PLACEHOLDERS must be filled
- * in with the real company details before launch. This text is not legal advice.
+ * DRAFT FOR ATTORNEY REVIEW. Company details filled in 2026-11-07 from the IRS letter
+ * (state assumed Florida from the address; confirm the state of organization).
+ * This text is not legal advice.
  * Bump LEGAL_VERSION whenever any document changes (used later to record acceptance).
  */
 
-export const LEGAL_VERSION = "2026-11-06";
-export const LEGAL_LAST_UPDATED = "October 27, 2026";
+export const LEGAL_VERSION = "2026-11-07";
+export const LEGAL_LAST_UPDATED = "November 7, 2026";
 
 export const LEGAL_PLACEHOLDERS = {
     /** Legal name of the LLC that operates VAMO, e.g. "Example Travel LLC". */
-    company: "[COMPANY LEGAL NAME], LLC",
+    company: "Becken Wolf LLC",
     /** State whose law governs the Terms and where disputes are heard. */
-    state: "[STATE]",
+    state: "Florida",
     /** Business mailing address. */
-    address: "[BUSINESS MAILING ADDRESS]",
+    address: "911 E Atlantic Blvd, Ste 101, Pompano Beach, FL 33060",
     /** Official support and privacy contact. */
     email: "vamoappviagens@gmail.com",
 } as const;

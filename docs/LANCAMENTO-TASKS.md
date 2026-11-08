@@ -1,7 +1,7 @@
 # Tasks para finalizar e lançar o VAMO
 
 > Nosso norte na reta final. Ordenado por **prioridade** (definida pelo Diego em 2026-09-24).
-> Marque `[x]` ao concluir. Última atualização: 2026-10-22.
+> Marque `[x]` ao concluir. Última atualização: 2026-11-07.
 >
 > **Mudanças desde a primeira versão:** o mercado-alvo passou a ser **EUA / USD** (2026-10-15, fonte única em `packages/shared/itinerary/market.ts`), o banco foi zerado para dados reais (2026-09-29) e a conta Stripe de produção passa a ser da sócia, aberta com a LLC dela nos EUA (2026-10-22). Onde este arquivo ainda fala em AUD, "en-AU" ou ABN, leia como USD / inglês dos EUA: a revisão completa dos textos ainda está pendente (task 9).
 
@@ -344,14 +344,32 @@ Hoje há só 3 roteiros ativos, 2 deles do Japão. O público americano procura 
 - [ ] 👤 Teste com 3 a 5 pessoas reais (idealmente americanas), coletando feedback.
 - [ ] 👥 Corrigir os bloqueadores encontrados.
 
-## 11. Apple App Store / Google Play · 🔴 · 👥
+## 11. Google Play (Android) · 🔴 · 👥
 
-- [ ] 👤 Decidir se as lojas entram no lançamento ou logo depois. O site já funciona no celular.
-- [ ] ⚠️ Apple e Google exigem o sistema de pagamento deles (taxa de 15 a 30%) para vender conteúdo digital dentro do app. Com Stripe, a compra precisa acontecer fora do app. Definir a estratégia antes de submeter.
-- [ ] 👤 Contas de desenvolvedor: Apple (US$ 99 por ano) e Google (US$ 25, pagos uma vez).
-- [ ] 🤖 Build com EAS, ícones, telas de abertura, capturas de tela e textos das lojas (em inglês).
-- [ ] 👥 Política de privacidade publicada (task 7) e formulários de privacidade das lojas.
-- [ ] 👥 Submeter, responder à revisão e publicar.
+Decidido em 2026-11-07: Google Play primeiro, conta de **Organização** da LLC, pagamento continua pela Stripe (permitido nos EUA), build feito **no Mac, sem serviço de nuvem** (`scripts/android-build.sh`). App Store (Apple) fica para depois. Textos da loja, Data safety e notas para a revisão: `docs/play-store/LISTING.md`.
+
+| # | O que falta | Quem | Esforço | Depende de | Status |
+|---|---|---|---|---|---|
+| 1 | Receber o **D-U-N-S** da LLC (D&B) | 👤 | dias (espera) | — | ⏳ aguardando |
+| 2 | Conferir em pay.google.com se o Gmail da VAMO tem perfil de pagamentos **no Brasil** (se tiver, criar um novo de Empresa/EUA ou usar outro Gmail) | 👤 | ⚡ | — | ⬜ |
+| 3 | Testar o **APK** num celular Android: login, compra (Stripe abre e volta ao app), cadastro de recebimentos (Stripe Connect), roteiro comprado | 👥 | 🟢 | APK pronto | ⬜ |
+| 4 | Corrigir o que o teste do item 3 encontrar | 🤖 | 🟢–🟡 | 3 | ⬜ |
+| 5 | Dados da LLC nos textos legais (`packages/shared/legal/index.ts`): Becken Wolf LLC, endereço de Pompano Beach (FL). **Falta confirmar o estado de registro da LLC** (supus Flórida pelo endereço) | 👤 confirma | ⚡ | — | 🟡 preenchido |
+| 6 | E-mail de suporte: vamoappviagens@gmail.com (no app e nos textos legais) | 🤖 | ⚡ | — | ✅ 2026-11-07 |
+| 7 | Revisar e fazer merge do PR #36 (Android + volta da Stripe ao app) e do commit do build local; o backend precisa estar no ar com o `returnTo` antes do teste de compra no app | 👤 | ⚡ | 3 | ⬜ |
+| 8 | Criar a conta do **Play Console** (Organização, Gmail da VAMO, US$ 25, dados iguais aos da D&B). EIN, D-U-N-S e cartão: só o Diego digita | 👤 | 🟢 + dias de verificação | 1, 2 | ⬜ |
+| 9 | Convidar o Gmail pessoal do Diego (e a sócia) como **administradores** | 👤 | ⚡ | 8 | ⬜ |
+| 10 | Criar a **chave de envio**: `bash scripts/android-keystore.sh` (você digita a senha) e guardar backup do arquivo `~/.vamo-keys/vamo-upload.jks` e da senha | 👤 | ⚡ | — | ⬜ |
+| 11 | **Capturas de tela** da loja (mínimo 2) tiradas do teste no celular | 👥 | 🟢 | 3, 4 | ⬜ |
+| 12 | Gerar o pacote da loja: `bash scripts/android-build.sh aab` | 🤖 | ⚡ | 4, 7, 10 | ⬜ |
+| 13 | Criar o app no Play Console e preencher: ficha da loja, classificação de conteúdo, Data safety, público-alvo 18+, App access (conta de teste do revisor), política de privacidade | 👥 | 🟢 | 5, 8, 11 | ⬜ |
+| 14 | Inscrever o app em **Alternative billing / External offers** (EUA) e conferir a taxa do Google | 👤 | 🟢 | 8 | ⬜ |
+| 15 | Criar a **conta de teste** para o revisor do Google (viajante, de preferência com um roteiro já liberado) | 👥 | ⚡ | — | ⬜ |
+| 16 | Enviar para o **teste interno**, instalar pela loja e conferir | 👥 | 🟢 | 12, 13 | ⬜ |
+| 17 | Distribuição só nos **EUA** e enviar para **revisão de produção** | 👤 | ⚡ + dias de revisão | 14, 16 | ⬜ |
+| 18 | (Opcional) Ícone oficial no lugar do provisório | 👤 | 🟢 | — | ⬜ |
+
+Depois: Apple App Store (conta US$ 99/ano, build de iOS, regras de pagamento da Apple).
 
 ## 12. Lançamento · 👥
 

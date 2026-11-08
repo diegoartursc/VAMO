@@ -5,10 +5,8 @@
  * envio, montamos a solicitação e abrimos o cliente de e-mail do usuário
  * (mailto) já preenchido. Isso é honesto e funcional em mobile e web.
  *
- * TODO(produto): confirmar o e-mail oficial de suporte. Usamos
- * `suporte@vamo.app` por consistência com o domínio vamo.app já usado no
- * app (vamo.app/help, /support, /terms). Se a empresa definir outro
- * endereço, trocar SUPPORT_EMAIL.
+ * E-mail oficial de suporte: o mesmo do contato legal (packages/shared/legal),
+ * confirmado pelo Diego em 2026-11-07. Ao trocar, trocar lá também.
  * TODO(backend): quando houver POST /api/support/requests, enviar por lá.
  */
 import React, { useState } from 'react';
@@ -23,7 +21,7 @@ import { ScreenHeader } from '../../src/components/common/ScreenHeader';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { notify } from '../../src/utils/notify';
 
-const SUPPORT_EMAIL = 'suporte@vamo.app';
+const SUPPORT_EMAIL = 'vamoappviagens@gmail.com';
 
 const CATEGORIES = [
     'Account', 'Purchase', 'Purchased itinerary', 'Creator', 'Payment', 'Technical issue', 'Other',
