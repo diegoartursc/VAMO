@@ -1,3 +1,3 @@
-# Pastas nativas geradas pelo Expo (prebuild / expo run:android). O EAS gera de novo no build.
+# Pastas nativas geradas pelo Expo (prebuild / expo run:android). O scripts/android-build.sh gera de novo a cada build.
 /android
 /ios

@@ -18,6 +18,7 @@
     },
     "android": {
       "package": "app.vamo.travel",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-background.png",
@@ -45,15 +46,9 @@
           "cameraPermission": "VAMO uses your camera so you can take pictures for your itineraries and profile.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
-    "scheme": "vamo",
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "8d289de7-9ff4-4453-b347-962106c1f80b"
-      }
-    },
-    "owner": "diegoarturs-team"
+    "scheme": "vamo"
   }
 }

@@ -103,6 +103,12 @@ O app vende conteúdo digital (roteiros) com Stripe, fora do Google Play Billing
 ## Estado do teste no Android (2026-11-07)
 
 - Build release local (APK, servidor de produção) compilou e abriu no emulador: home em inglês, sem erro de JavaScript.
-- Não testado ainda: login, compra (Stripe abrindo dentro do app e voltando para a confirmação), cadastro de recebimentos (Stripe Connect), roteiro comprado. O emulador deste Mac ficou lento demais (Android 37 sem aceleração gráfica). Próximo passo: gerar um APK de teste pelo EAS (`eas build -p android --profile preview`) e testar num celular Android de verdade.
+- Não testado ainda: login, compra (Stripe abrindo dentro do app e voltando para a confirmação), cadastro de recebimentos (Stripe Connect), roteiro comprado. O emulador deste Mac ficou lento demais (Android 37 sem aceleração gráfica). Próximo passo: gerar um APK de teste no Mac (`bash scripts/android-build.sh apk`) e testar num celular Android de verdade.
 - Capturas de tela da loja: tirar desse mesmo teste no celular (mínimo 2, proporção até 2:1; as de `docs/marca/assets` são altas demais).
-- Build local: o caminho da pasta tem acento ("Códigos") e o empacotador do React Native não acha o `index.ts`. Para build local, copie o projeto para um caminho sem acento (`cp -cR <pasta VAMO> ~/vamo-build.noindex`). O EAS não tem esse problema.
+- **Build é local, sem serviço de nuvem** (decisão de 2026-11-07: o EAS da Expo foi abandonado; projeto e build cancelados lá).
+  - Uma vez: `bash scripts/android-keystore.sh` cria a chave de envio em `~/.vamo-keys/` e grava as senhas em `~/.gradle/gradle.properties` (nada disso vai para o Git). Faça backup da chave e da senha.
+  - Teste: `bash scripts/android-build.sh apk`. Loja: `bash scripts/android-build.sh aab`. Arquivo final em `.local/builds/`.
+  - A cada envio à loja, aumente `android.versionCode` em `apps/mobile/app.json`.
+  - A assinatura entra pelo plugin `apps/mobile/plugins/withReleaseSigning.js` (a pasta `android/` é regenerada a cada build).
+  - O caminho do projeto não pode ter acento ("Códigos" quebra o empacotador); o script avisa.
+  - No Play Console, use o Play App Signing: o Google guarda a chave do app e a nossa é só a de envio (se perder, dá para pedir a troca).
