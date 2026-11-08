@@ -47,6 +47,13 @@
         }
       ]
     ],
-    "scheme": "vamo"
+    "scheme": "vamo",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8d289de7-9ff4-4453-b347-962106c1f80b"
+      }
+    },
+    "owner": "diegoarturs-team"
   }
 }
