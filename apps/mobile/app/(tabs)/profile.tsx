@@ -559,7 +559,6 @@ export default function ProfileScreen() {
                 {/* ══════════ 3. PASSAPORTE VAMO ══════════ */}
                 <View style={styles.sectionSpaced}>
                     <View style={styles.sectionTitleRow}>
-                        <Icon name="globe" size={16} color={theme.colors.primary} />
                         <Text style={styles.sectionTitle}>VAMO Passport</Text>
                         <Text style={styles.journeyProgress}>{travelerProgress.completedMissions}/{travelerProgress.totalCurrentLevelMissions}</Text>
                     </View>
