@@ -50,7 +50,7 @@ export function setStripeClientForTests(client: Stripe | null) {
 function getStripe(): Stripe | null {
     if (stripeClient) return stripeClient;
     const key = process.env.STRIPE_SECRET_KEY;
-    if (!key || !key.startsWith('sk_')) return null;
+    if (!key || !/^(sk|rk)_/.test(key)) return null;
     stripeClient = new Stripe(key);
     return stripeClient;
 }

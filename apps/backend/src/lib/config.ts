@@ -40,7 +40,7 @@ export function collectConfigProblems(env: NodeJS.ProcessEnv = process.env): { f
         // perigosos de dev foram removidos; o aviso deixa a situação explícita.
         warnings.push('Processo fora de produção conectado a um banco remoto: tudo o que fizer aqui grava nos dados reais.');
     }
-    if (env.STRIPE_SECRET_KEY?.startsWith('sk_live_') && !isProd) {
+    if (/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || '') && !isProd) {
         fatal.push('Chave Stripe LIVE em ambiente que não é produção.');
     }
     return { fatal, warnings };
