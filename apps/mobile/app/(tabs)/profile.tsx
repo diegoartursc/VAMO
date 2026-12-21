@@ -10,6 +10,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
+import { WEB_BASE_URL } from '../../src/services/sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -244,7 +245,7 @@ export default function ProfileScreen() {
         try {
             await Share.share({
                 title: 'VAMO',
-                message: 'Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. https://vamo.app',
+                message: `Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. ${WEB_BASE_URL}`,
             });
         } catch {
             notify({ title: 'Share', message: 'We couldn\'t open sharing right now.', variant: 'error' });
