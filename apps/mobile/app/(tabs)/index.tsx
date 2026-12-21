@@ -11,6 +11,8 @@ import {
     SafeAreaView,
     ActivityIndicator,
 } from 'react-native';
+import { useFonts } from 'expo-font';
+import { useWindowDimensions, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { notify } from '../../src/utils/notify';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -42,7 +44,7 @@ const isPublicItinerary = (itinerary: any) => {
 
 // ─── HERO SECTION COMPONENT ──────────────────────────────
 /** Foto usada enquanto não há roteiros com fotos (ou se elas não carregarem). */
-const HERO_DEFAULT_PHOTO = 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=2073&auto=format&fit=crop';
+
 
 const HeroHeader = ({
     images,
@@ -54,6 +56,14 @@ const HeroHeader = ({
     onSearchPress: () => void;
     onShortcutPress: (params?: Record<string, string>) => void;
 }) => {
+    const { width: viewport } = useWindowDimensions();
+    const wide = viewport >= 920;
+    const router = useRouter();
+    const size = Math.min(100, viewport * (wide ? .065 : .117), wide ? 100 : 64);
+    const links = [
+        ['search','Search','/'], ['heart','Favorites','/saved'], ['book-open','My Itineraries','/my-trips'],
+        ['shopping-cart','Cart','/cart'], ['user','Profile','/profile'],
+    ] as const;
     const shortcuts: Array<{ label: string; icon: 'star' | 'utensils' | 'backpack' | 'heart'; params: Record<string, string> }> = [
         { label: 'Most popular', icon: 'star' as const, params: { sort: 'popular' } },
         { label: 'Food & Drink', icon: 'utensils' as const, params: { category: 'gastronomia' } },
@@ -65,15 +75,17 @@ const HeroHeader = ({
         <View style={styles.heroContainer}>
             {/* Fundo animado: mesmo crossfade + Ken Burns das capas dos roteiros. Só visual. */}
             <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-                <CoverCarousel
-                    images={images.length > 0 ? images : [HERO_DEFAULT_PHOTO]}
+                <Image source={require('../../assets/editorial/0.webp')} style={[StyleSheet.absoluteFillObject, {width:'100%',height:'100%'}]} resizeMode="cover" />
+                {images.length > 0 && <CoverCarousel
+                    images={images}
                     fillParent
                     showCounter={false}
                     showDots={false}
-                />
+                />}
             </View>
             <LinearGradient
-                colors={['rgba(26,50,99,0.6)', 'rgba(26,50,99,0.9)']}
+                colors={['rgba(6,31,45,.92)', 'rgba(6,34,45,.67)', 'rgba(6,34,45,.25)']}
+                start={{x:0,y:0}} end={{x:1,y:wide ? 0 : 1}}
                 style={StyleSheet.absoluteFillObject}
             />
 
@@ -81,6 +93,12 @@ const HeroHeader = ({
                 {/* Brand Logo & Actions */}
                 <View style={styles.heroTopRow}>
                     <VamoLogo size={120} style={styles.brandLogo} />
+                    {wide && <View style={{flexDirection:'row',gap:26,marginLeft:'auto',marginRight:28}}>
+                        {links.map(([icon,label,path]) => <TouchableOpacity key={path} accessibilityRole="link"
+                            style={styles.navItem} onPress={()=>path==='/'?onSearchPress():router.push(path)}>
+                            <Icon name={icon} size={17} color="#fff" /><Text style={styles.navText}>{label}</Text>
+                        </TouchableOpacity>)}
+                    </View>}
                     <View style={{ flexDirection: 'row', gap: 12 }}>
                         <TouchableOpacity style={styles.iconButton} onPress={() => notify({
                             title: 'Notifications',
@@ -93,16 +111,16 @@ const HeroHeader = ({
                 </View>
 
                 <View style={styles.heroContent}>
-                    <Text style={styles.heroTitle}>Where will your{'\n'}next adventure be?</Text>
+                    <Text accessibilityRole="header" style={[styles.heroTitle,{fontSize:size,lineHeight:Math.ceil(size*1.04),letterSpacing:-size*.035}]}>
+                        Where will your{'\n'}next <Text style={{fontFamily:Platform.OS==='android'?'serif':'Georgia',fontStyle:'italic',fontSize:size*.88,color:'#adf3de'}}>adventure</Text> be?
+                    </Text>
                     <Text style={styles.heroTagline}>Itineraries from people who've lived it.</Text>
-                    <Text style={styles.heroSubtitle}>Detailed plans from{'\n'}experts who've been there.</Text>
-
                     {/* Search Bar - Glassmorphism */}
                     <TouchableOpacity style={styles.heroSearchBar} activeOpacity={0.9} onPress={onSearchPress}>
-                        <Icon name="search" size={20} color="rgba(255,255,255,0.7)" />
+                        <Icon name="search" size={20} color="#224745" />
                         <Text style={styles.heroSearchPlaceholder}>Where do you want to go?</Text>
                         <View style={styles.heroFilterIcon}>
-                            <Icon name="filter" size={16} color={theme.colors.primary} />
+                            <Icon name="filter" size={18} color="#fff" />
                         </View>
                     </TouchableOpacity>
 
@@ -116,7 +134,7 @@ const HeroHeader = ({
                                 activeOpacity={0.85}
                             >
                                 <View style={styles.heroShortcutIconWrap}>
-                                    <Icon name={shortcut.icon} size={18} color={theme.colors.primary} strokeWidth={2} />
+                                    <Icon name={shortcut.icon} size={16} color="#fff" strokeWidth={2} />
                                 </View>
                                 <Text style={styles.heroShortcutText} numberOfLines={2}>{shortcut.label}</Text>
                             </TouchableOpacity>
@@ -144,6 +162,11 @@ export default function HomeScreen() {
         searchIntent,
         recordSearchIntent,
     } = useSearch();
+    const { width: viewport } = useWindowDimensions();
+    useFonts({
+        VamoDisplay: require('../../assets/editorial/display.ttf'),
+        VamoSans: require('../../assets/editorial/sans.ttf'),
+    });
     const publicItineraries = useMemo(
         () => allItineraries.filter(isPublicItinerary),
         [allItineraries],
@@ -281,6 +304,19 @@ export default function HomeScreen() {
                     onShortcutPress={goToItineraries}
                 />
 
+                <View style={styles.editorialBody}>
+                {/* 5. Novos Roteiros — oculta se não houver roteiros */}
+                {!loading && (
+                    <HomeItinerarySection
+                        title="New Itineraries"
+                        subtitle="Freshly published plans from local experts."
+                        itineraries={newItineraries}
+                        seeAllLabel="Explore all →"
+                        onSeeAll={() => goToItineraries({ sort: 'newest' })}
+                        onOpenItinerary={(id) => openItinerary(id, 'new')}
+                    />
+                )}
+
                 {/* 2. Trust Indicators (Below Header) */}
                 <View style={styles.trustBar}>
                     <View style={styles.trustItem}>
@@ -316,7 +352,7 @@ export default function HomeScreen() {
                     itineraries={featuredItineraries}
                     onSeeAll={() => goToItineraries()}
                     onOpenItinerary={(id) => openItinerary(id, 'featured')}
-                    fallback={
+                    fallback={newItineraries.length ? null :
                         loading ? (
                             <HomeLoading />
                         ) : error ? (
@@ -326,18 +362,6 @@ export default function HomeScreen() {
                         )
                     }
                 />
-
-                {/* 5. Novos Roteiros — oculta se não houver roteiros */}
-                {!loading && (
-                    <HomeItinerarySection
-                        title="New Itineraries"
-                        subtitle="Freshly published plans from local experts."
-                        itineraries={newItineraries}
-                        seeAllLabel="Explore"
-                        onSeeAll={() => goToItineraries({ sort: 'newest' })}
-                        onOpenItinerary={(id) => openItinerary(id, 'new')}
-                    />
-                )}
 
                 {/* 6a. Continue sua busca — só com histórico real + roteiros relacionados */}
                 {!loading && (
@@ -374,7 +398,7 @@ export default function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
-                                    style={styles.destinationCard}
+                                    style={[styles.destinationCard,{width:(Math.min(viewport,1410)-40-(viewport>=920?36:12))/(viewport>=920?4:2)}]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
@@ -400,6 +424,8 @@ export default function HomeScreen() {
 
                 {/* 8. Institutional Footer/Why Different */}
                 <WhyDifferent />
+                <Text style={styles.footerText}>Detailed plans from experts who've been there.</Text>
+                </View>
 
             </ScrollView>
 
@@ -458,7 +484,7 @@ function HomeEmptyState({ onPress }: { onPress: () => void }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.background, // Pure White
+        backgroundColor: '#fbfaf6',
     },
     scrollView: {
         flex: 1,
@@ -551,7 +577,7 @@ const styles = StyleSheet.create({
     quizCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceLight,
+        backgroundColor: '#e6f0eb',
         marginHorizontal: 20,
         borderRadius: 16,
         padding: 16,
@@ -655,108 +681,27 @@ const styles = StyleSheet.create({
     },
 
     // Hero Styles
-    heroContainer: {
-        width: '100%',
-        minHeight: 300,
-        ...theme.shadows.medium,
-    },
-    heroSafeArea: {
-        flex: 1,
-    },
-    heroTopRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingTop: Platform.OS === 'android' ? 40 : 10,
-        marginBottom: 20,
-    },
-    brandLogo: {
-        width: 100,
-        height: 32,
-        resizeMode: 'contain',
-    },
-    heroContent: {
-        paddingHorizontal: 20,
-        paddingBottom: 24,
-    },
-    heroTitle: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: '#FFFFFF',
-        lineHeight: 32,
-        marginBottom: 4,
-    },
-    heroTagline: {
-        fontSize: 20,
-        fontWeight: '600',
-        color: '#28C9BF',
-        marginBottom: 8,
-    },
-    heroSubtitle: {
-        fontSize: 16,
-        color: 'rgba(255,255,255,0.85)',
-        fontWeight: '400',
-        marginBottom: 24,
-    },
-    heroSearchBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.15)',
-        borderRadius: 12,
-        paddingHorizontal: 16,
-        height: 52,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.2)',
-        marginBottom: 24,
-    },
-    heroSearchPlaceholder: {
-        flex: 1,
-        marginLeft: 10,
-        fontSize: 15,
-        color: 'rgba(255,255,255,0.7)',
-    },
-    heroFilterIcon: {
-        width: 32, height: 32,
-        borderRadius: 8,
-        backgroundColor: 'rgba(255,255,255,0.2)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    heroShortcutsGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 10,
-        marginBottom: 12,
-    },
-    heroShortcutCard: {
-        width: '47%',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        borderRadius: 12,
-        padding: 12,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.15)',
-        minHeight: 64,
-        justifyContent: 'center',
-    },
-    heroShortcutIconWrap: {
-        width: 32,
-        height: 32,
-        borderRadius: 8,
-        backgroundColor: 'rgba(40,201,191,0.15)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 8,
-    },
-    heroShortcutText: {
-        fontSize: 12,
-        color: '#FFF',
-        fontWeight: '600',
-        lineHeight: 16,
-    },
-
+    editorialBody: {width:'100%',maxWidth:1410,alignSelf:'center',paddingTop:32},
+    footerText: {textAlign:'center',color:'#486366',fontFamily:'VamoSans',margin:20},
+    heroContainer: {width:'100%',backgroundColor:'#11323b'},
+    heroSafeArea: {width:'100%',maxWidth:1410,alignSelf:'center'},
+    heroTopRow: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginHorizontal:20,
+        paddingTop:Platform.OS==='android'?32:0,minHeight:80,borderBottomWidth:1,borderBottomColor:'#ffffff45'},
+    brandLogo:{width:119,height:39},
+    navItem:{flexDirection:'row',alignItems:'center',gap:7,minHeight:52},
+    navText:{fontFamily:'VamoSans',fontSize:14,color:'#fff'},
+    heroContent:{paddingHorizontal:20,paddingVertical:44},
+    heroTitle:{fontFamily:'VamoDisplay',color:'#fff'},
+    heroTagline:{fontFamily:'VamoSans',fontSize:17,color:'#f2f6f4',marginTop:16,marginBottom:26},
+    heroSearchBar:{maxWidth:552,height:60,paddingLeft:20,paddingRight:8,backgroundColor:'#fff',borderRadius:32,
+        flexDirection:'row',alignItems:'center',marginBottom:16},
+    heroSearchPlaceholder:{flex:1,marginHorizontal:10,fontSize:16,color:'#43595d',fontFamily:'VamoSans'},
+    heroFilterIcon:{height:44,width:44,backgroundColor:'#006e65',borderRadius:22,alignItems:'center',justifyContent:'center'},
+    heroShortcutsGrid:{flexDirection:'row',flexWrap:'wrap',gap:9},
+    heroShortcutCard:{flexDirection:'row',alignItems:'center',minHeight:42,borderRadius:24,borderWidth:1,
+        borderColor:'#ffffff80',backgroundColor:'#08232c55',paddingHorizontal:14,gap:6},
+    heroShortcutIconWrap:{alignItems:'center',justifyContent:'center'},
+    heroShortcutText:{color:'#fff',fontFamily:'VamoSans',fontSize:13},
     cardImageContainer: {
         borderTopLeftRadius: 16,
         borderTopRightRadius: 16,
@@ -945,7 +890,7 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     destinationCard: {
-        width: (width - 52) / 2,
+
         height: 140,
         borderRadius: 16,
         overflow: 'hidden',
