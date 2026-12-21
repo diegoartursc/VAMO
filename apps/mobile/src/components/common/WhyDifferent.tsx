@@ -43,15 +43,15 @@ const styles = StyleSheet.create({
     container: {
         margin: theme.spacing.md,
         padding: theme.spacing.lg,
-        backgroundColor: theme.colors.background,
+        backgroundColor: '#e5efea',
         borderRadius: theme.borderRadius.lg,
-        borderWidth: 2,
+        borderWidth: 0,
         borderColor: theme.colors.primary,
     },
     title: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
+        fontSize: 32,
+        fontFamily: 'VamoDisplay',
+        color: '#10343c',
         marginBottom: theme.spacing.md,
     },
     feature: {
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     },
     icon: {
         fontSize: 20,
-        color: theme.colors.success,
+        color: '#006e65',
         fontWeight: '700',
     },
     content: {
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     featureTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: '#10343c',
         marginBottom: 2,
     },
     featureDescription: {
