@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
     sortChipsRow: {
         paddingTop: 10,
         paddingBottom: 12,
-        backgroundColor: '#fff',
+        backgroundColor: 'transparent',
         gap: 8,
     },
     sortChipsLabel: {
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     sortChip: {
         flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: 14, paddingVertical: 8,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: '#fff',
         borderRadius: 9999,
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },

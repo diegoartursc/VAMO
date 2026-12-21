@@ -172,7 +172,7 @@ Hoje: só quem comprou avalia (1 por roteiro), com fotos; não há nenhuma avali
 
 ## 1. Finalizar e testar os e-mails automáticos · ⚡ · 👥
 
-E-mail oficial do VAMO: **vamoappviagens@gmail.com**. Diagnóstico completo de e-mails e avisos (o que existe, textos, quando sai, o que falta): [NOTIFICACOES-DIAGNOSTICO.md](NOTIFICACOES-DIAGNOSTICO.md).
+E-mail público do VAMO: **contact@vamotrips.com** (fonte única: `SUPPORT_EMAIL` em `packages/shared/legal/`). O envio automático ainda sai de vamoappviagens@gmail.com, com as respostas indo para o contato público. Diagnóstico completo de e-mails e avisos (o que existe, textos, quando sai, o que falta): [NOTIFICACOES-DIAGNOSTICO.md](NOTIFICACOES-DIAGNOSTICO.md).
 
 **E-mails transacionais (tabela completa no diagnóstico):**
 - [x] 🤖 13 e-mails: boas-vindas, compra, recuperação e alteração de senha, venda, aprovado, reprovado, revisão ao admin, nova pergunta, resposta, avaliação, roteirista aprovado e estorno automático. Todos com proteção contra duplicado e 33 verificações locais.
@@ -294,11 +294,11 @@ Passo a passo do Stripe em [STRIPE-PRODUCAO.md](STRIPE-PRODUCAO.md).
 
 ## 7. Termos de Uso + Privacidade + Reembolso + termos dos roteiristas · 🟡 · 👥
 
-Exigidos pelo Stripe e pelas leis americanas de consumidor (FTC e leis estaduais) e de privacidade (CCPA/CPRA na Califórnia e leis de outros estados). **Rascunhos em inglês já escritos em `packages/shared/legal/` e publicados no app (rota `/legal/[doc]`); falta revisão de advogado e preencher razão social, estado e endereço da LLC em `LEGAL_PLACEHOLDERS`.**
+Exigidos pelo Stripe e pelas leis americanas de consumidor (FTC e leis estaduais) e de privacidade (CCPA/CPRA na Califórnia e leis de outros estados). **Rascunhos em inglês já escritos em `packages/shared/legal/` e publicados no app (rota `/legal/[doc]`); razão social, endereço e contato da LLC preenchidos em `LEGAL_COMPANY` (2026-12-21); falta a revisão de advogado, inclusive do estado (Wyoming).**
 
 - [ ] 👤 Definir a **política de reembolso**. Ex.: reembolso em até 7 dias se o roteiro não foi aberto. Nos EUA, regras estaduais e as exigências do Stripe e dos bancos fazem recusar reembolso de produto com defeito ou diferente do anunciado virar disputa (chargeback). A política rascunhada em `legal/` reembolsa nesses casos.
 - [x] 🤖 Rascunho dos textos em inglês (Termos de Uso, Privacidade, Reembolso): feito em `packages/shared/legal/`.
-- [ ] 👥 Revisão por advogado americano e preenchimento de `LEGAL_PLACEHOLDERS` (razão social, estado, endereço).
+- [ ] 👥 Revisão por advogado americano, inclusive da lei aplicável (Wyoming, provisório). Razão social e endereço já preenchidos em `LEGAL_COMPANY`.
 - [x] 🤖 Rascunho dos Termos do Criador (feito). A comissão (20%/80%) já consta nos Termos; a frequência de repasse ainda precisa ser decidida (👤).
 - [x] 🤖 Páginas no app e no site, com link no cadastro, no checkout e no Perfil (feito).
 - [ ] 🤖 Link no rodapé do site.

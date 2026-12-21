@@ -1,24 +1,31 @@
 /**
  * Legal documents (US market) — single source of truth for the app and the site.
  *
- * DRAFT FOR ATTORNEY REVIEW. Bracketed items in LEGAL_PLACEHOLDERS must be filled
- * in with the real company details before launch. This text is not legal advice.
+ * DRAFT FOR ATTORNEY REVIEW. This text is not legal advice.
+ * LEGAL_COMPANY holds the real company details; the governing-law state is still
+ * to be confirmed by the attorney.
  * Bump LEGAL_VERSION whenever any document changes (used later to record acceptance).
  */
 
-export const LEGAL_VERSION = "2026-11-06";
-export const LEGAL_LAST_UPDATED = "October 27, 2026";
+export const LEGAL_VERSION = "2026-12-21";
+export const LEGAL_LAST_UPDATED = "December 21, 2026";
 
-export const LEGAL_PLACEHOLDERS = {
-    /** Legal name of the LLC that operates VAMO, e.g. "Example Travel LLC". */
-    company: "[COMPANY LEGAL NAME], LLC",
+export const LEGAL_COMPANY = {
+    /** Legal name of the LLC that operates VAMO, spelled exactly as registered. */
+    company: "Araujos Business LLC",
     /** State whose law governs the Terms and where disputes are heard. */
-    state: "[STATE]",
+    state: "Wyoming",
     /** Business mailing address. */
-    address: "[BUSINESS MAILING ADDRESS]",
+    address: "8200 NW 41st Street, 2nd Floor, Doral, FL 33166",
     /** Official support and privacy contact. */
-    email: "vamoappviagens@gmail.com",
+    email: "contact@vamotrips.com",
 } as const;
+
+/** Single source for the public contact shown in the app, the site and emails. */
+export const SUPPORT_EMAIL = LEGAL_COMPANY.email;
+
+/** Discreet footer line. The brand is VAMO; the LLC only appears here and in the legal texts. */
+export const OPERATED_BY = `VAMO is operated by ${LEGAL_COMPANY.company}`;
 
 export type LegalDocKey = "terms" | "privacy" | "refunds" | "creators";
 
@@ -34,7 +41,7 @@ export interface LegalDoc {
     sections: LegalSection[];
 }
 
-const P = LEGAL_PLACEHOLDERS;
+const P = LEGAL_COMPANY;
 
 const TERMS: LegalDoc = {
     key: "terms",
