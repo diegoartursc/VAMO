@@ -206,7 +206,7 @@ export default function CartScreen() {
         };
         if (stillAvailable.length === 1) { proceed(stillAvailable[0]); return; }
         const ok = await confirm({
-            title: 'Checkout individual',
+            title: 'One itinerary at a time',
             icon: 'cart-outline',
             message: `You have ${stillAvailable.length} itineraries available, but checkout currently handles one purchase at a time. We'll start with "${stillAvailable[0].title}" for ${formatPrice(stillAvailable[0].price)}. The rest stay in your cart.`,
             confirmText: 'Buy first one',

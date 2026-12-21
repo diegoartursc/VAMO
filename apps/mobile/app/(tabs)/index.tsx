@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
     View,
     Text,
@@ -32,9 +32,9 @@ import { hover, hoverZoom } from '../../src/utils/hover';
 import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
 import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
-import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
+import { selectContinueSearch, selectFeatured, selectHeroSlides, selectNew, selectUnforgettable, type HeroSlide } from '../../src/utils/homeSections';
 import { desktopStyles } from '../../src/hooks/useDesktop';
-import { CoverCarousel } from '../../src/components/common/CoverCarousel';
+import { CoverCarousel, type CoverCarouselControl } from '../../src/components/common/CoverCarousel';
 
 
 const { width } = Dimensions.get('window');
@@ -49,15 +49,22 @@ const isPublicItinerary = (itinerary: any) => {
 
 
 const HeroHeader = ({
-    images,
+    slides,
     onSearchPress,
     onShortcutPress,
+    onItineraryPress,
 }: {
-    /** Fotos dos roteiros em destaque/mais vendidos, já intercaladas (selectHeroImages). */
-    images: string[];
+    /** Fotos dos roteiros em destaque/mais vendidos, já intercaladas (selectHeroSlides). */
+    slides: HeroSlide[];
+    onItineraryPress: (itinerary: any) => void;
     onSearchPress: () => void;
     onShortcutPress: (params?: Record<string, string>) => void;
 }) => {
+    const images = useMemo(() => slides.map(({ url }) => url), [slides]);
+    const carousel = useRef<CoverCarouselControl | null>(null);
+    const [activeUrl, setActiveUrl] = useState<string | null>(null);
+    const current = slides.find(({ url }) => url === activeUrl)?.itinerary;
+    const place = current && [current.destination, current.country].filter(Boolean).join(', ');
     const { width: viewport } = useWindowDimensions();
     const wide = viewport >= 920;
     const size = Math.min(100, viewport * (wide ? .065 : .117), wide ? 100 : 64);
@@ -78,6 +85,8 @@ const HeroHeader = ({
                     fillParent
                     showCounter={false}
                     showDots={false}
+                    controlRef={carousel}
+                    onActiveImageChange={setActiveUrl}
                 />}
             </View>
             <LinearGradient
@@ -129,6 +138,33 @@ const HeroHeader = ({
                             </TouchableOpacity>
                         ))}
                     </View>
+
+                    {/* Roteiro da foto no ar: o nome abre a página, as setas trocam. */}
+                    {!!place && (
+                        <View style={[styles.heroPlaceRow, wide && styles.heroPlaceRowWide]}>
+                            <TouchableOpacity
+                                style={styles.heroPlace}
+                                onPress={() => onItineraryPress(current)}
+                                accessibilityRole="link"
+                                accessibilityLabel={`Open itinerary: ${place}`}
+                            >
+                                <Icon name="location" size={16} color="#fff" />
+                                <Text style={styles.heroPlaceText} numberOfLines={1}>{place}</Text>
+                            </TouchableOpacity>
+                            {images.length > 1 && ([-1, 1] as const).map((delta) => (
+                                <TouchableOpacity
+                                    key={delta}
+                                    {...hover('chip')}
+                                    style={styles.heroArrow}
+                                    onPress={() => carousel.current?.step(delta)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={delta < 0 ? 'Previous itinerary' : 'Next itinerary'}
+                                >
+                                    <Icon name={delta < 0 ? 'chevron-left' : 'chevron-right'} size={18} color="#fff" />
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    )}
                 </View>
             </SafeAreaView>
         </View>
@@ -171,7 +207,7 @@ export default function HomeScreen() {
     // reais + qualidade — não rating puro). Lógica central em selectFeatured.
     const featuredItineraries = useMemo(() => selectFeatured(publicItineraries, 5), [publicItineraries]);
     // Fundo da capa: fotos de destaques e mais vendidos, intercaladas entre roteiros.
-    const heroImages = useMemo(() => selectHeroImages(publicItineraries), [publicItineraries]);
+    const heroSlides = useMemo(() => selectHeroSlides(publicItineraries), [publicItineraries]);
 
     // "Continue your search": só ganha itens quando há histórico real de intenção
     // e existem roteiros relacionados a ele. Sem isso, devolve [] e a seção some.
@@ -288,7 +324,8 @@ export default function HomeScreen() {
             >
                 {/* 1. Institutional Header */}
                 <HeroHeader
-                    images={heroImages}
+                    slides={heroSlides}
+                    onItineraryPress={(itinerary) => router.push(`/itinerary/${itinerary.id}`)}
                     onSearchPress={() => setSearchModalVisible(true)}
                     onShortcutPress={goToItineraries}
                 />
@@ -692,6 +729,11 @@ const styles = StyleSheet.create({
     heroShortcutCard:{flexDirection:'row',alignItems:'center',minHeight:42,borderRadius:24,borderWidth:1,
         borderColor:'#ffffff80',backgroundColor:'#08232c55',paddingHorizontal:14,gap:6},
     heroShortcutIconWrap:{alignItems:'center',justifyContent:'center'},
+    heroPlaceRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:24},
+    heroPlaceRowWide:{position:'absolute',right:20,bottom:44,maxWidth:420,marginTop:0},
+    heroPlace:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,flexGrow:1,flexShrink:1,marginRight:10},
+    heroPlaceText:{color:'#fff',fontFamily:'VamoSans',fontSize:14,flexShrink:1,textShadowColor:'#000',textShadowOffset:{width:0,height:1},textShadowRadius:5},
+    heroArrow:{width:44,height:44,borderRadius:22,borderWidth:1,borderColor:'#ffffff77',backgroundColor:'#08232c55',alignItems:'center',justifyContent:'center'},
     heroShortcutText:{color:'#fff',fontFamily:'VamoSans',fontSize:13},
     cardImageContainer: {
         borderTopLeftRadius: 16,

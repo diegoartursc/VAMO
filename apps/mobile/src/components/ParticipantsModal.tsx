@@ -50,7 +50,7 @@ export default function ParticipantsModal({
                     <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
                         <Text style={styles.cancelText}>Cancel</Text>
                     </TouchableOpacity>
-                    <Text style={styles.title}>Participantes</Text>
+                    <Text style={styles.title}>Travelers</Text>
                     <View style={{ width: 70 }} />
                 </View>
 

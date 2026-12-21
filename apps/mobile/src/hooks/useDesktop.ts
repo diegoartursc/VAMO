@@ -76,5 +76,9 @@ export const desktopStyles = StyleSheet.create({
     },
     band: { paddingTop: 36, paddingBottom: 36, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 20 },
+    /** Painéis que sobem do rodapé no celular viram janelas centralizadas. */
+    sheet: {
+        width: '100%', maxWidth: 560, height: 'fit-content', top: 0, margin: 'auto', borderRadius: 24,
+    } as unknown as ViewStyle,
     noTopRadius: { borderTopLeftRadius: 0, borderTopRightRadius: 0 },
 });

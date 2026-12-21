@@ -29,6 +29,7 @@ import {
     BUDGET_STYLE_KEYS,
     type BudgetStyleKey,
 } from '@vamo/shared/itinerary';
+import { desktopStyles, useDesktop } from '../../hooks/useDesktop';
 import { theme } from '../../theme/theme';
 
 const ICON_BY_KEY: Record<BudgetStyleKey, React.ComponentProps<typeof Ionicons>['name']> = {
@@ -50,6 +51,7 @@ export default function BudgetStyleGuideSheet({
     highlightKey,
 }: BudgetStyleGuideSheetProps) {
     const insets = useSafeAreaInsets();
+    const { isDesktop } = useDesktop();
 
     return (
         <Modal
@@ -60,8 +62,8 @@ export default function BudgetStyleGuideSheet({
             statusBarTranslucent
         >
             <Pressable style={styles.backdrop} onPress={onClose} />
-            <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 12, 20) }]}>
-                <View style={styles.handle} />
+            <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 12, 20) }, isDesktop && desktopStyles.sheet]}>
+                {!isDesktop && <View style={styles.handle} />}
                 <View style={styles.header}>
                     <Text style={styles.title}>Budget style</Text>
                     <TouchableOpacity
