@@ -26,14 +26,11 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
             outline: 2px solid #006e65;
             outline-offset: 2px;
         }
-        input:focus, textarea:focus { outline: none; }
-        /* Computador: resposta ao mouse e foco de teclado na cor da marca. */
-        @media (min-width: 920px) {
-            input:focus-visible, textarea:focus-visible {
-                outline: 2px solid #006e65;
-                outline-offset: 3px;
-                border-radius: 6px;
-            }
+        /* Foco dos campos na cor da marca. */
+        input:focus-visible, textarea:focus-visible {
+            outline: 2px solid #006e65;
+            outline-offset: 3px;
+            border-radius: 6px;
         }
         /* Mouse: mesmos efeitos do protótipo. Só em quem tem mouse, não em toque. */
         @media (hover: hover) and (pointer: fine) {
@@ -41,7 +38,7 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
                 transition: opacity .2s ease, background-color .2s ease, filter .2s ease !important;
             }
             /* Só o elemento clicável mais interno responde: fundos de janela e cartões ficam de fora. */
-            [tabindex="0"]:not([data-hover]):not(:empty):not(:has([tabindex="0"])):not(input):not(textarea):hover { opacity: .8 !important; }
+            :is([tabindex="0"], button):not(:disabled):not([data-hover]):not(:empty):not(:has([tabindex="0"], button)):not(input):not(textarea):hover { opacity: .8 !important; }
             [data-hover="chip"]:hover { background-color: rgba(255,255,255,.2) !important; }
             [data-hover="button"]:hover { filter: brightness(.82); }
             [data-hoverzoom] { transition: transform .55s ease; }
