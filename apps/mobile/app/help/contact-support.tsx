@@ -20,6 +20,7 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Icon } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { notify } from '../../src/utils/notify';
 
@@ -30,6 +31,7 @@ const CATEGORIES = [
 ];
 
 export default function ContactSupportScreen() {
+    const { content, page } = useDesktop('form');
     const { user } = useAuth();
 
     const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -73,9 +75,9 @@ export default function ContactSupportScreen() {
     };
 
     return (
-        <View style={s.container}>
-            <ScreenHeader title="Contact support" subtitle="Tell us what happened and our team will help." fallback="/help" />
-            <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <View style={[s.container, page]}>
+            <ScreenHeader size="form" title="Contact support" subtitle="Tell us what happened and our team will help." fallback="/help" />
+            <ScrollView contentContainerStyle={[s.scroll, content]} keyboardShouldPersistTaps="handled">
                 {/* Categoria */}
                 <Text style={s.label}>Category</Text>
                 <View style={s.chips}>

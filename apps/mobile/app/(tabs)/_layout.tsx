@@ -1,14 +1,16 @@
 import { Tabs } from 'expo-router';
-import { View, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { theme } from '../../src/theme/theme';
 import { SearchProvider } from '../../src/contexts/SearchContext';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { useCart } from '../../src/hooks/useCart';
+import { useDesktop } from '../../src/hooks/useDesktop';
 
 export default function TabsLayout() {
     // `cartCount` = disponíveis + indisponíveis (já-comprados ficam fora).
     // Fonte única em useCart, alinhada com o que a tela do carrinho renderiza.
-    const { width } = useWindowDimensions();
+    // No computador quem navega é o menu do topo (DesktopShell / Home).
+    const { isDesktop } = useDesktop();
     const { cartCount } = useCart();
     return (
         <SearchProvider>
@@ -17,7 +19,7 @@ export default function TabsLayout() {
                     headerShown: false,
                     tabBarActiveTintColor: theme.colors.primary,
                     tabBarInactiveTintColor: theme.colors.text.tertiary,
-                    tabBarStyle: styles.tabBar,
+                    tabBarStyle: isDesktop ? { display: 'none' } : styles.tabBar,
                     tabBarItemStyle: styles.tabBarItem,
                     tabBarLabelStyle: styles.tabBarLabel,
                     tabBarBackground: () => <View style={styles.tabBarBackground} />,
@@ -27,7 +29,6 @@ export default function TabsLayout() {
                     name="index"
                     options={{
                         title: 'Search',
-                        tabBarStyle: Platform.OS === 'web' && width >= 920 ? { display: 'none' } : styles.tabBar,
                         tabBarIcon: ({ focused, color }) => <TabIcon name="search" focused={focused} color={color} />,
                     }}
                 />
@@ -109,7 +110,7 @@ export default function TabsLayout() {
                     options={{
                         href: null,
                         title: 'Creator Profile',
-                        headerShown: true,
+                        headerShown: !isDesktop,
                     }}
                 />
             </Tabs>

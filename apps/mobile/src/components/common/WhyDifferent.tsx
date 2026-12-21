@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { theme } from '../../theme/theme';
+import { useDesktop } from '../../hooks/useDesktop';
 
 // Componente refatorado para ser usado DENTRO de ExpandableCard
 export default function WhyDifferent() {
+    const { isDesktop } = useDesktop();
     const features = [
         {
             icon: '✓',
@@ -26,8 +28,9 @@ export default function WhyDifferent() {
         <View style={styles.container}>
             <Text style={styles.title}>Why is VAMO different?</Text>
 
+            <View style={isDesktop && styles.rowDesktop}>
             {features.map((feature, index) => (
-                <View key={index} style={styles.feature}>
+                <View key={index} style={[styles.feature, isDesktop && styles.featureDesktop]}>
                     <Text style={styles.icon}>{feature.icon}</Text>
                     <View style={styles.content}>
                         <Text style={styles.featureTitle}>{feature.title}</Text>
@@ -35,6 +38,7 @@ export default function WhyDifferent() {
                     </View>
                 </View>
             ))}
+            </View>
         </View>
     );
 }
@@ -48,6 +52,8 @@ const styles = StyleSheet.create({
         borderWidth: 0,
         borderColor: theme.colors.primary,
     },
+    rowDesktop: { flexDirection: 'row', gap: 32 },
+    featureDesktop: { flex: 1 },
     title: {
         fontSize: 32,
         fontFamily: 'VamoDisplay',

@@ -16,6 +16,7 @@ import {
 import { theme } from '../src/theme/theme';
 import { Icon, IconName } from '../src/components/common/Icons';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
+import { useDesktop } from '../src/hooks/useDesktop';
 
 const EXAMPLE_PRICE = 26.9;
 
@@ -71,11 +72,12 @@ const BLOCKS: Block[] = [
 ];
 
 export default function HowYouGetPaidScreen() {
+    const { content, page } = useDesktop('reading');
     const router = useRouter();
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="How you get paid" subtitle="Commission, payouts and taxes for creators." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 {BLOCKS.map((b) => (
                     <View key={b.title} style={s.card}>
                         <View style={s.cardIcon}>

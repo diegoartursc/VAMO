@@ -10,6 +10,7 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { CREATOR_SHARE_PERCENT, PLATFORM_COMMISSION_PERCENT, PAYOUT_HOLD_DAYS } from '@vamo/shared/itinerary';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -90,11 +91,12 @@ function FaqRow({ faq }: { faq: Faq }) {
 }
 
 export default function HelpCenterScreen() {
+    const { content, page } = useDesktop('reading');
     const router = useRouter();
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="Help Center" subtitle="Find quick answers or contact VAMO support." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 {CATEGORIES.map((cat) => (
                     <View key={cat.title} style={s.section}>
                         <View style={s.sectionHead}>

@@ -14,11 +14,13 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Icon } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { getMyProfile, updateMyProfile } from '../../src/services/api';
 import { notify } from '../../src/utils/notify';
 
 export default function PersonalDataScreen() {
+    const { content, page } = useDesktop('form');
     const router = useRouter();
     const { user, accessToken, isAuthenticated, isLoading, updateUser } = useAuth();
 
@@ -80,8 +82,8 @@ export default function PersonalDataScreen() {
 
     if (!isLoading && !isAuthenticated) {
         return (
-            <View style={s.container}>
-                <ScreenHeader title="Personal data" />
+            <View style={[s.container, page]}>
+                <ScreenHeader size="form" title="Personal data" />
                 <View style={s.center}>
                     <Icon name="lock" size={40} color={theme.colors.text.tertiary} />
                     <Text style={s.emptyTitle}>Sign-in required</Text>
@@ -95,9 +97,9 @@ export default function PersonalDataScreen() {
     }
 
     return (
-        <View style={s.container}>
-            <ScreenHeader title="Personal data" subtitle="View and edit your account information." />
-            <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <View style={[s.container, page]}>
+            <ScreenHeader size="form" title="Personal data" subtitle="View and edit your account information." />
+            <ScrollView contentContainerStyle={[s.scroll, content]} keyboardShouldPersistTaps="handled">
                 {hydrating ? (
                     <View style={s.center}><ActivityIndicator color={theme.colors.primary} /></View>
                 ) : (

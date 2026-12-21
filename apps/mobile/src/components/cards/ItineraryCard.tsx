@@ -14,6 +14,7 @@ import { ItinerarySummaryPanel } from './ItinerarySummaryPanel';
 import { formatItineraryDestination } from '../../utils/itineraryCardSummary';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useCart } from '../../hooks/useCart';
+import { useDesktop } from '../../hooks/useDesktop';
 import { evaluateItineraryAvailability } from '../../utils/availability';
 import { calculateBudgetSummary, formatMoney, getRouteRatingDisplay } from '@vamo/shared/itinerary';
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
@@ -44,6 +45,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
     // o ideal, mas não dispara de forma confiável neste setup RN Web — ver
     // relatório. O painel ainda tem overflow hidden + ellipsis como rede.
     const { width: windowWidth } = useWindowDimensions();
+    const { isDesktop } = useDesktop();
     const cardWidth = width ?? Math.max(0, windowWidth - FULL_WIDTH_LIST_INSET);
     const contentWidth = Math.max(0, cardWidth - CONTENT_PADDING_HORIZONTAL * 2);
     // Fonte única dos dados reais — o card não decide o que é categoria válida
@@ -197,7 +199,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
             </View>
 
             {/* ── Conteúdo ── */}
-            <View style={styles.content}>
+            <View style={[styles.content, isDesktop && styles.contentDesktop]}>
 
                 {/* 1. Criador — única ocorrência do selo de verificação */}
                 <View style={styles.creatorRow}>
@@ -286,6 +288,8 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                 )}
 
                 {/* 7. Ações — o destino saiu daqui e subiu para junto do título */}
+                {/* Lado a lado no computador: os botões ficam todos na mesma linha. */}
+                {isDesktop && <View style={styles.footerSpacer} />}
                 <View style={styles.footerActions}>
                     <TouchableOpacity
                         style={[styles.cartButton, inCart && styles.cartButtonActive]}
@@ -390,6 +394,13 @@ const styles = StyleSheet.create({
     // há marginBottom acumulando entre irmãos.
     content: {
         padding: 14,
+    },
+
+    contentDesktop: {
+        flexGrow: 1,
+    },
+    footerSpacer: {
+        flexGrow: 1,
     },
 
     // 1. Criador

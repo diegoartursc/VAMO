@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useDesktop } from '../../hooks/useDesktop';
 import {
     View,
     Text,
@@ -66,6 +67,8 @@ export function SearchModal({
     initialFilters,
 }: SearchModalProps) {
     const { height: windowHeight } = useWindowDimensions();
+    // No computador o painel vira uma janela centralizada, não uma folha de ponta a ponta.
+    const { isDesktop } = useDesktop();
     const [slideAnim] = useState(new Animated.Value(INITIAL_SLIDE_OFFSET));
     const [backdropAnim] = useState(new Animated.Value(0));
     const [clearAnim] = useState(new Animated.Value(0));
@@ -235,12 +238,13 @@ export function SearchModal({
             <Animated.View
                 style={[
                     styles.container,
+                    isDesktop && styles.containerDesktop,
                     { transform: [{ translateY: slideAnim }] },
                 ]}
             >
                 {/* Header */}
                 <View style={styles.header}>
-                    <View style={styles.handle} />
+                    {!isDesktop && <View style={styles.handle} />}
                     <View style={styles.headerContent}>
                         <View>
                             <Text style={styles.title}>{contextTitles[context]}</Text>
@@ -248,7 +252,7 @@ export function SearchModal({
                                 Use only the filters you want to refine your search.
                             </Text>
                         </View>
-                        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                        <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close">
                             <Icon name="close" size={18} color={theme.colors.text.secondary} />
                         </TouchableOpacity>
                     </View>
@@ -359,7 +363,7 @@ export function SearchModal({
                         <ScrollView
                             horizontal
                             showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={styles.categoriesScroll}
+                            contentContainerStyle={[styles.categoriesScroll, isDesktop && styles.categoriesDesktop]}
                             keyboardShouldPersistTaps="handled"
                         >
                             {CATEGORIES.map((cat) => {
@@ -483,6 +487,21 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 5,
     },
+    containerDesktop: {
+        width: 720,
+        maxWidth: '94%',
+        height: 'auto',
+        maxHeight: '88%',
+        top: '6%',
+        bottom: 'auto',
+        left: 0,
+        right: 0,
+        marginHorizontal: 'auto',
+        borderRadius: 24,
+        overflow: 'hidden',
+        paddingTop: 8,
+    },
+    categoriesDesktop: { flexWrap: 'wrap', flexShrink: 1, width: '100%' },
     header: {
         paddingTop: 12,
         paddingHorizontal: theme.spacing.lg,

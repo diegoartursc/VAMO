@@ -4,6 +4,7 @@
  * e-mail tem conta.
  */
 
+import { desktopStyles, useDesktop } from '../src/hooks/useDesktop';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -18,6 +19,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordScreen() {
+    const { isDesktop } = useDesktop();
     const router = useRouter();
     const params = useLocalSearchParams<{ email?: string | string[] }>();
     const initialEmail = (Array.isArray(params.email) ? params.email[0] : params.email) ?? '';
@@ -113,7 +115,7 @@ export default function ForgotPasswordScreen() {
 
     return (
         <AuthScreenShell>
-            <Text style={s.title}>Forgot your password?</Text>
+            <Text style={[s.title, isDesktop && desktopStyles.title]}>Forgot your password?</Text>
             <Text style={s.subtitle}>
                 Enter your account email and we'll send you a link to create a new password.
             </Text>

@@ -12,6 +12,7 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import VamoButton from '../../src/components/common/VamoButton';
 import { confirm } from '../../src/utils/confirm';
@@ -33,6 +34,7 @@ function InfoCard({ icon, title, children }: { icon: IconName; title: string; ch
 }
 
 export default function SecurityScreen() {
+    const { content, page } = useDesktop('reading');
     const router = useRouter();
     const { user, accessToken, logout } = useAuth();
     const [password, setPassword] = useState('');
@@ -66,9 +68,9 @@ export default function SecurityScreen() {
     }
 
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="Security" subtitle="Protection and access features for your account." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 {/* E-mail da conta */}
                 <InfoCard icon="circle-user" title="Account">
                     <Text style={s.cardLabel}>Sign-in email</Text>

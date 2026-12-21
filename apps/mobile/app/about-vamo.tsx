@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { theme } from '../src/theme/theme';
 import { Icon, IconName } from '../src/components/common/Icons';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
+import { useDesktop } from '../src/hooks/useDesktop';
 
 interface Highlight {
     icon: IconName;
@@ -21,10 +22,11 @@ const HIGHLIGHTS: Highlight[] = [
 ];
 
 export default function AboutVamoScreen() {
+    const { content, page } = useDesktop('reading');
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="About VAMO" subtitle="What we are and why we exist." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 <View style={s.hero}>
                     <Text style={s.heroLogo}>VAMO</Text>
                     <Text style={s.heroTagline}>Travel itineraries from people who've been there.</Text>

@@ -3,9 +3,13 @@ import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } fr
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../theme/theme';
 import VamoLogo from '../common/VamoLogo';
+import AuthDesktopFrame from './AuthDesktopFrame';
+import { useDesktop } from '../../hooks/useDesktop';
 
 /** Moldura das telas de autenticação secundárias (mesmo visual do login). */
 export default function AuthScreenShell({ children }: { children: ReactNode }) {
+    const { isDesktop } = useDesktop();
+    if (isDesktop) return <AuthDesktopFrame>{children}</AuthDesktopFrame>;
     return (
         <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">

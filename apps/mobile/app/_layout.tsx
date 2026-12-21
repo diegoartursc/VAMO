@@ -7,10 +7,12 @@ import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
+import { DesktopShell } from '../src/components/desktop/DesktopShell';
 
 /**
  * CSS global injetado apenas no Web. Hoje cobre:
- *   - foco visível em pickers de data/hora (acessibilidade por teclado).
+ *   - foco visível em pickers de data/hora (acessibilidade por teclado);
+ *   - no computador, foco dos campos na cor da marca e resposta ao mouse.
  *
  * Os inputs HTML nativos dentro dos pickers ficam invisíveis (opacity 0)
  * para que o botão visual seja a UI principal. Mas usuários de teclado
@@ -23,6 +25,18 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
         .vamo-picker-focus-ring:focus-within {
             outline: 2px solid #28C9BF;
             outline-offset: 2px;
+        }
+        /* Computador: resposta ao mouse e foco de teclado na cor da marca. */
+        @media (min-width: 920px) {
+            input:focus-visible, textarea:focus-visible {
+                outline: 2px solid #28C9BF;
+                outline-offset: 3px;
+                border-radius: 6px;
+            }
+        }
+        @media (min-width: 920px) and (hover: hover) {
+            [role="button"], [role="link"], [tabindex="0"] { transition: filter .15s ease; }
+            [role="button"]:hover, [role="link"]:hover, [tabindex="0"]:hover { filter: brightness(.96); }
         }
     `}</style>
 ) : null;
@@ -37,6 +51,7 @@ export default function RootLayout() {
                             <VamoConfirmHost>
                                 {WebGlobalStyles}
                                 <StatusBar style="dark" />
+                                <DesktopShell>
                                 <Stack screenOptions={{ headerShown: false }}>
                                     <Stack.Screen name="(tabs)" />
                                     <Stack.Screen name="login" />
@@ -65,6 +80,7 @@ export default function RootLayout() {
                                     <Stack.Screen name="help/index" />
                                     <Stack.Screen name="help/contact-support" />
                                 </Stack>
+                                </DesktopShell>
                             </VamoConfirmHost>
                         </FavoriteAnimationProvider>
                     </NotificationProvider>

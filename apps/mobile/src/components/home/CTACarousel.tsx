@@ -12,12 +12,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { theme } from '../../theme/theme';
 import { Icon, IconName } from '../common/Icons';
+import { useDesktop } from '../../hooks/useDesktop';
 
 const AUTO_SCROLL_INTERVAL = 3500;
 // Padding lateral da seção (igual nas duas pontas — card ativo cabe inteiro).
 const HORIZONTAL_PADDING = 16;
 // Gap entre slides — sem isso os dois encostam.
 const CARD_GAP = 12;
+/** Slides lado a lado no computador, onde um só ocuparia a tela inteira. */
+const DESKTOP_VISIBLE = 2;
 
 // Limites de texto. Ficam em constantes porque a área reservada do título é
 // derivada deles (lineHeight × nº de linhas) — mudar um sem o outro
@@ -67,6 +70,11 @@ export const CTACarousel: React.FC = () => {
     const hasMeasured = containerWidth > 0;
     const availableWidth = hasMeasured ? containerWidth : screenWidth;
     const cardWidth = Math.max(0, availableWidth - HORIZONTAL_PADDING * 2);
+    const { isDesktop } = useDesktop();
+    const visible = isDesktop ? DESKTOP_VISIBLE : 1;
+    const slideWidth = (cardWidth - CARD_GAP * (visible - 1)) / visible;
+    // Tudo à vista: não há o que passar sozinho nem paginar.
+    const allVisible = slides.length <= visible;
     // O snap salta de slide em slide: cardWidth + gap. Nunca <= 0 (evita
     // snapToInterval inválido / divisão por zero no cálculo do índice).
     const snapInterval = cardWidth > 0 ? cardWidth + CARD_GAP : 0;
@@ -95,7 +103,7 @@ export const CTACarousel: React.FC = () => {
     // Auto-scroll. Pausa quando o usuário tá tocando (caso esteja arrastando).
     // Não roda com largura não-medida — evitaria scrollar para um x errado.
     useEffect(() => {
-        if (snapInterval <= 0) return;
+        if (snapInterval <= 0 || allVisible) return;
         const interval = setInterval(() => {
             if (isTouchingRef.current) return;
             const nextIndex = (currentIndex + 1) % slides.length;
@@ -107,7 +115,7 @@ export const CTACarousel: React.FC = () => {
         }, AUTO_SCROLL_INTERVAL);
 
         return () => clearInterval(interval);
-    }, [currentIndex, snapInterval]);
+    }, [currentIndex, snapInterval, allVisible]);
 
     const handleScroll = (event: any) => {
         if (snapInterval <= 0) return;
@@ -161,7 +169,7 @@ export const CTACarousel: React.FC = () => {
                         style={[
                             styles.slideWrapper,
                             {
-                                width: cardWidth,
+                                width: slideWidth,
                                 // Gap só ENTRE slides — último não tem.
                                 marginRight: idx === slides.length - 1 ? 0 : CARD_GAP,
                             },
@@ -196,7 +204,7 @@ export const CTACarousel: React.FC = () => {
             </ScrollView>
 
             {/* Pagination Dots */}
-            <View style={styles.pagination}>
+            {!allVisible && <View style={styles.pagination}>
                 {slides.map((_, index) => (
                     <View
                         key={index}
@@ -206,7 +214,7 @@ export const CTACarousel: React.FC = () => {
                         ]}
                     />
                 ))}
-            </View>
+            </View>}
         </View>
     );
 };

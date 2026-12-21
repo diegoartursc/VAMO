@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../src/hooks/useDesktop';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -172,15 +173,18 @@ export default function ItinerariesScreen() {
     const sortLabel = SORT_LABELS[activeSort] ?? SORT_LABELS[DEFAULT_SORT];
     const resultsCount = itinerariesToShow.length;
 
+    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - theme.spacing.md * 2, 300, 20) : undefined;
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             {/* Header with Gradient */}
             <LinearGradient
-                colors={theme.colors.gradients.institutional as unknown as [string, string]}
-                style={styles.gradientHeader}
+                colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.institutional) as unknown as [string, string]}
+                style={[styles.gradientHeader, isDesktop && desktopStyles.band, isDesktop && styles.headerDesktop]}
             >
-                <View style={styles.headerContent}>
-                    <Text style={styles.headerTitle}>Traveler Itineraries</Text>
+                <View style={[styles.headerContent, content]}>
+                    <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>Traveler Itineraries</Text>
                     <Text style={styles.headerSubtitle}>
                         Explore detailed itineraries from people who've lived each destination
                     </Text>
@@ -188,16 +192,16 @@ export default function ItinerariesScreen() {
             </LinearGradient>
 
             {/* Iconic Search Bar */}
-            <View style={styles.searchWrapper}>
+            <View style={[styles.searchWrapper, content]}>
                 <IconicSearchBar
                     placeholder="Find traveler itineraries"
                     onPress={() => setSearchModalVisible(true)}
                 />
             </View>
 
-            <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.content} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
                 {/* Ordenação — chips que só reorganizam, nunca filtram a lista */}
-                <View style={styles.sortChipsRow}>
+                <View style={[styles.sortChipsRow, page]}>
                     <Text style={styles.sortChipsLabel}>Sort by</Text>
                     <ScrollView
                         horizontal
@@ -234,7 +238,7 @@ export default function ItinerariesScreen() {
                 <View style={styles.section}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                         <View style={{ flex: 1 }}>
-                            <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+                            <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>{sectionTitle}</Text>
                             {!loading && resultsCount > 0 && (
                                 <Text style={styles.sectionMeta}>
                                     {resultsCount} {resultsCount === 1 ? 'itinerary' : 'itineraries'}
@@ -292,13 +296,16 @@ export default function ItinerariesScreen() {
                             )}
                         </View>
                     ) : (
-                        itinerariesToShow.map((itinerary) => (
-                            <ItineraryCard
-                                key={itinerary.id}
-                                itinerary={itinerary}
-                                onPress={() => router.push(`/itinerary/${itinerary.id}`)}
-                            />
-                        ))
+                        <View style={isDesktop && [desktopStyles.grid, styles.gridDesktop]}>
+                            {itinerariesToShow.map((itinerary) => (
+                                <ItineraryCard
+                                    key={itinerary.id}
+                                    width={cardWidth}
+                                    itinerary={itinerary}
+                                    onPress={() => router.push(`/itinerary/${itinerary.id}`)}
+                                />
+                            ))}
+                        </View>
                     )}
                 </View>
 
@@ -317,7 +324,7 @@ export default function ItinerariesScreen() {
                 <View style={styles.section}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <Icon name="shield-check" size={18} color={theme.colors.primary} strokeWidth={2} />
-                        <Text style={styles.sectionTitle}>Creator Reputation</Text>
+                        <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>Creator Reputation</Text>
                     </View>
                     <Text style={styles.sectionSubtitle}>
                         Understand the level of experience and trust behind each itinerary — the same track used on each creator's profile.
@@ -326,13 +333,13 @@ export default function ItinerariesScreen() {
                     {/* Trilha vertical: passo numerado + linha conectando os níveis.
                         Config vem 100% de CREATOR_REPUTATION_LEVELS (fonte única
                         compartilhada com backend) — nada escrito manualmente aqui. */}
-                    <View style={styles.badgesGrid}>
+                    <View style={[styles.badgesGrid, isDesktop && desktopStyles.grid]}>
                         {CREATOR_REPUTATION_LEVELS.map((config, index) => {
                             const isLast = index === CREATOR_REPUTATION_LEVELS.length - 1;
                             const a11yLabel = `Level ${index + 1} of ${CREATOR_REPUTATION_LEVELS.length}: ${config.label}. ${config.description}`
                                 + (config.manualOnly ? ' Assigned manually by the VAMO team.' : '');
                             return (
-                                <View key={config.level} style={styles.badgeExplanation} accessibilityRole="text" accessibilityLabel={a11yLabel}>
+                                <View key={config.level} style={[styles.badgeExplanation, isDesktop && styles.badgeDesktop]} accessibilityRole="text" accessibilityLabel={a11yLabel}>
                                     <View style={styles.trailIconColumn}>
                                         <View style={[styles.reputationChip, { backgroundColor: config.bgColor }]}>
                                             <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
@@ -342,7 +349,7 @@ export default function ItinerariesScreen() {
                                         <View style={[styles.trailStepBadge, { backgroundColor: config.color }]}>
                                             <Text style={styles.trailStepText}>{index + 1}</Text>
                                         </View>
-                                        {!isLast && <View style={styles.trailConnector} />}
+                                        {!isLast && !isDesktop && <View style={styles.trailConnector} />}
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -461,6 +468,9 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: 24,
         borderBottomRightRadius: 24,
     },
+    headerDesktop: { paddingBottom: 48 },
+    gridDesktop: { marginTop: 16 },
+    badgeDesktop: { flexBasis: '46%', flexGrow: 1, borderWidth: 1, borderColor: '#e3ebe6' },
     searchWrapper: {
         marginTop: -28,
         marginBottom: theme.spacing.md,

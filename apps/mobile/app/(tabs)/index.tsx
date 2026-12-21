@@ -14,7 +14,7 @@ import {
 import { useFonts } from 'expo-font';
 import { useWindowDimensions, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { notify } from '../../src/utils/notify';
+import { DesktopNav, showNotificationsInfo } from '../../src/components/desktop/DesktopNav';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { theme } from '../../src/theme/theme';
@@ -32,7 +32,7 @@ import { CTACarousel } from '../../src/components/home/CTACarousel';
 import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
-import { useCart } from '../../src/hooks/useCart';
+import { desktopStyles } from '../../src/hooks/useDesktop';
 import { CoverCarousel } from '../../src/components/common/CoverCarousel';
 
 
@@ -59,13 +59,7 @@ const HeroHeader = ({
 }) => {
     const { width: viewport } = useWindowDimensions();
     const wide = viewport >= 920;
-    const { cartCount } = useCart();
-    const router = useRouter();
     const size = Math.min(100, viewport * (wide ? .065 : .117), wide ? 100 : 64);
-    const links = [
-        ['search','Search','/'], ['heart','Favorites','/saved'], ['book-open','My Itineraries','/my-trips'],
-        ['shopping-cart','Cart','/cart'], ['user','Profile','/profile'],
-    ] as const;
     const shortcuts: Array<{ label: string; icon: 'star' | 'utensils' | 'backpack' | 'heart'; params: Record<string, string> }> = [
         { label: 'Most popular', icon: 'star' as const, params: { sort: 'popular' } },
         { label: 'Food & Drink', icon: 'utensils' as const, params: { category: 'gastronomia' } },
@@ -95,18 +89,9 @@ const HeroHeader = ({
                 {/* Brand Logo & Actions */}
                 <View style={styles.heroTopRow}>
                     <VamoLogo size={120} style={styles.brandLogo} />
-                    {wide && <View style={{flexDirection:'row',gap:26,marginLeft:'auto',marginRight:28}}>
-                        {links.map(([icon,label,path]) => <TouchableOpacity key={path} accessibilityRole="link"
-                            style={styles.navItem} onPress={()=>path==='/'?onSearchPress():router.push(path)}>
-                            <Icon name={icon} size={17} color="#fff" /><Text style={styles.navText}>{label}{path === '/cart' && cartCount > 0 ? ` (${cartCount})` : ''}</Text>
-                        </TouchableOpacity>)}
-                    </View>}
+                    {wide && <DesktopNav onSearchPress={onSearchPress} />}
                     <View style={{ flexDirection: 'row', gap: 12 }}>
-                        <TouchableOpacity style={styles.iconButton} onPress={() => notify({
-                            title: 'Notifications',
-                            message: 'Important updates arrive by email: purchases, account security, answers to your questions and, for creators, sales, approvals and reviews. An in-app notification center is coming soon.',
-                            icon: 'notifications-outline',
-                        })}>
+                        <TouchableOpacity style={styles.iconButton} onPress={showNotificationsInfo} accessibilityLabel="Notifications">
                             <Icon name="bell" size={24} color="#FFF" />
                         </TouchableOpacity>
                     </View>
@@ -391,7 +376,7 @@ export default function HomeScreen() {
                 {!loading && popularDestinations.length > 0 && (
                     <View style={styles.section}>
                         <View style={styles.sectionHeader}>
-                            <Text style={[styles.sectionTitle, { paddingLeft: 0 }]}>Trending Destinations</Text>
+                            <Text style={[styles.sectionTitle, { paddingLeft: 0 }, viewport >= 920 && desktopStyles.sectionTitle]}>Trending Destinations</Text>
                             <TouchableOpacity onPress={() => goToItineraries()}>
                                 <Text style={styles.seeAllText}>See all</Text>
                             </TouchableOpacity>
@@ -401,7 +386,7 @@ export default function HomeScreen() {
                                 <TouchableOpacity
                                     key={dest.id}
                                     // Em % do espaço real: medir pela janela ignora a barra de rolagem e joga o último card para baixo.
-                                    style={[styles.destinationCard, viewport >= 920 ? { flexBasis: '22%', maxWidth: '25%' } : { flexBasis: '45%', maxWidth: '50%' }]}
+                                    style={[styles.destinationCard, viewport >= 920 ? { flexBasis: popularDestinations.length > 4 ? '30%' : '22%', maxWidth: popularDestinations.length > 4 ? '33%' : '25%', height: 200 } : { flexBasis: '45%', maxWidth: '50%' }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
@@ -691,8 +676,6 @@ const styles = StyleSheet.create({
     heroTopRow: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginHorizontal:20,
         paddingTop:Platform.OS==='android'?32:0,minHeight:80,borderBottomWidth:1,borderBottomColor:'#ffffff45'},
     brandLogo:{width:119,height:39},
-    navItem:{flexDirection:'row',alignItems:'center',gap:7,minHeight:52},
-    navText:{fontFamily:'VamoSans',fontSize:14,color:'#fff'},
     heroContent:{paddingHorizontal:20,paddingVertical:44},
     heroTitle:{fontFamily:'VamoDisplay',color:'#fff'},
     heroTagline:{fontFamily:'VamoSans',fontSize:17,color:'#f2f6f4',marginTop:16,marginBottom:26},

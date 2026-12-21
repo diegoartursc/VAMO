@@ -10,9 +10,11 @@
  * o conjunto de roteiros e a origem no analytics. O card, a largura, o gap e
  * o padding são idênticos em todas.
  */
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { theme } from '../../theme/theme';
+import { Icon } from '../common/Icons';
+import { useDesktop } from '../../hooks/useDesktop';
 import { ItineraryCard } from '../cards/ItineraryCard';
 import {
     getHomeItineraryCardWidth,
@@ -48,6 +50,19 @@ export function HomeItinerarySection({
     const { width: windowWidth } = useWindowDimensions();
     const cardWidth = getHomeItineraryCardWidth(windowWidth);
 
+    // No computador o mouse não arrasta o carrossel: as setas fazem esse papel.
+    const { isDesktop } = useDesktop();
+    const scrollRef = useRef<ScrollView>(null);
+    const [offset, setOffset] = useState(0);
+    const [viewport, setViewport] = useState(0);
+    const step = cardWidth + HOME_CAROUSEL_GAP;
+    const contentWidth = itineraries.length * step - HOME_CAROUSEL_GAP + HOME_CAROUSEL_PADDING_HORIZONTAL * 2;
+    const maxOffset = Math.max(0, contentWidth - (viewport || windowWidth));
+    const scrollByCards = (direction: 1 | -1) => {
+        const page = Math.max(1, Math.floor((viewport || windowWidth) / step) - 1) * step;
+        scrollRef.current?.scrollTo({ x: Math.max(0, Math.min(maxOffset, offset + direction * page)), animated: true });
+    };
+
     const hasItineraries = itineraries.length > 0;
     if (!hasItineraries && !fallback) return null;
 
@@ -55,6 +70,22 @@ export function HomeItinerarySection({
         <View style={styles.section}>
             <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>{title}</Text>
+                <View style={styles.headerActions}>
+                {isDesktop && maxOffset > 0 && ([[-1, 'chevron-left', 'Previous'], [1, 'chevron-right', 'Next']] as const).map(([dir, icon, label]) => {
+                    const disabled = dir === -1 ? offset <= 1 : offset >= maxOffset - 1;
+                    return (
+                        <TouchableOpacity
+                            key={icon}
+                            style={[styles.arrow, disabled && styles.arrowDisabled]}
+                            onPress={() => scrollByCards(dir)}
+                            disabled={disabled}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${label} itineraries: ${title}`}
+                        >
+                            <Icon name={icon} size={18} color="#006e65" />
+                        </TouchableOpacity>
+                    );
+                })}
                 <TouchableOpacity
                     onPress={onSeeAll}
                     accessibilityRole="button"
@@ -62,11 +93,16 @@ export function HomeItinerarySection({
                 >
                     <Text style={styles.seeAllText}>{seeAllLabel}</Text>
                 </TouchableOpacity>
+                </View>
             </View>
             <Text style={styles.sectionSubtitle}>{subtitle}</Text>
 
             {hasItineraries ? (
                 <ScrollView
+                    ref={scrollRef}
+                    onScroll={(e) => setOffset(e.nativeEvent.contentOffset.x)}
+                    onLayout={(e) => setViewport(e.nativeEvent.layout.width)}
+                    scrollEventThrottle={64}
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.carouselContent}
@@ -98,6 +134,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: HOME_CAROUSEL_PADDING_HORIZONTAL,
         marginBottom: 8,
     },
+    headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    arrow: {
+        width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: '#c9d8d2', backgroundColor: '#fff',
+        alignItems: 'center', justifyContent: 'center',
+    },
+    arrowDisabled: { opacity: 0.35 },
     sectionTitle: {
         fontSize: 32,
         flexShrink: 1,

@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { theme } from '../src/theme/theme';
 import { Icon, IconName } from '../src/components/common/Icons';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
+import { useDesktop } from '../src/hooks/useDesktop';
 
 interface Step {
     icon: IconName;
@@ -24,10 +25,11 @@ const STEPS: Step[] = [
 ];
 
 export default function HowItWorksScreen() {
+    const { content, page } = useDesktop('reading');
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="How it works" subtitle="From search to trip, in a few steps." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 {STEPS.map((step, idx) => (
                     <View key={step.title} style={s.step}>
                         <View style={s.stepLeft}>
