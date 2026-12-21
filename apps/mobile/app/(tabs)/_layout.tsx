@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { theme } from '../../src/theme/theme';
 import { SearchProvider } from '../../src/contexts/SearchContext';
 import { Icon, IconName } from '../../src/components/common/Icons';
@@ -8,6 +8,7 @@ import { useCart } from '../../src/hooks/useCart';
 export default function TabsLayout() {
     // `cartCount` = disponíveis + indisponíveis (já-comprados ficam fora).
     // Fonte única em useCart, alinhada com o que a tela do carrinho renderiza.
+    const { width } = useWindowDimensions();
     const { cartCount } = useCart();
     return (
         <SearchProvider>
@@ -26,6 +27,7 @@ export default function TabsLayout() {
                     name="index"
                     options={{
                         title: 'Search',
+                        tabBarStyle: Platform.OS === 'web' && width >= 920 ? { display: 'none' } : styles.tabBar,
                         tabBarIcon: ({ focused, color }) => <TabIcon name="search" focused={focused} color={color} />,
                     }}
                 />

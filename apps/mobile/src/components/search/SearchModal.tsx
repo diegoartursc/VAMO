@@ -432,7 +432,7 @@ export function SearchModal({
                                     styles.clearButtonText,
                                     localActiveCount > 0 && styles.clearButtonTextActive,
                                 ]}>
-                                    Limpar{localActiveCount > 0 ? ` (${localActiveCount})` : ''}
+                                    Clear{localActiveCount > 0 ? ` (${localActiveCount})` : ''}
                                 </Text>
                             </TouchableOpacity>
                         </Animated.View>
