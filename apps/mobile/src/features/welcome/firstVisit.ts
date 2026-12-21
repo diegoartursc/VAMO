@@ -31,7 +31,11 @@ export function shouldShowWelcome(landingPath: string | null, storage: ReadableS
 
 const isBrowser = typeof window !== 'undefined' && typeof window.location !== 'undefined';
 
-/** Endereço em que a pessoa abriu o site; não muda ao navegar dentro do app. */
+/**
+ * Endereço em que a pessoa abriu o site; não muda ao navegar dentro do app.
+ * app/_layout.tsx importa este arquivo para a leitura acontecer na abertura do
+ * site: as telas só são carregadas quando alguém navega até elas.
+ */
 const landingPath: string | null = isBrowser ? window.location.pathname ?? null : null;
 
 function browserStorage(): Storage | null {
@@ -42,14 +46,18 @@ function browserStorage(): Storage | null {
     }
 }
 
+/** Vale até recarregar a página, mesmo se o navegador recusar a gravação. */
+let seenThisVisit = false;
+
 export function isFirstVisit(): boolean {
-    return shouldShowWelcome(landingPath, browserStorage());
+    return !seenThisVisit && shouldShowWelcome(landingPath, browserStorage());
 }
 
 export function markWelcomeSeen(): void {
+    seenThisVisit = true;
     try {
         browserStorage()?.setItem(WELCOME_SEEN_KEY, '1');
     } catch {
-        // Sem armazenamento, isFirstVisit() já devolve false.
+        // Gravação recusada: seenThisVisit evita prender a pessoa nesta visita.
     }
 }
