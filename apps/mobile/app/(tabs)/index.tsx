@@ -32,6 +32,7 @@ import { CTACarousel } from '../../src/components/home/CTACarousel';
 import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
+import { useCart } from '../../src/hooks/useCart';
 import { CoverCarousel } from '../../src/components/common/CoverCarousel';
 
 
@@ -58,6 +59,7 @@ const HeroHeader = ({
 }) => {
     const { width: viewport } = useWindowDimensions();
     const wide = viewport >= 920;
+    const { cartCount } = useCart();
     const router = useRouter();
     const size = Math.min(100, viewport * (wide ? .065 : .117), wide ? 100 : 64);
     const links = [
@@ -96,7 +98,7 @@ const HeroHeader = ({
                     {wide && <View style={{flexDirection:'row',gap:26,marginLeft:'auto',marginRight:28}}>
                         {links.map(([icon,label,path]) => <TouchableOpacity key={path} accessibilityRole="link"
                             style={styles.navItem} onPress={()=>path==='/'?onSearchPress():router.push(path)}>
-                            <Icon name={icon} size={17} color="#fff" /><Text style={styles.navText}>{label}</Text>
+                            <Icon name={icon} size={17} color="#fff" /><Text style={styles.navText}>{label}{path === '/cart' && cartCount > 0 ? ` (${cartCount})` : ''}</Text>
                         </TouchableOpacity>)}
                     </View>}
                     <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -398,7 +400,8 @@ export default function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
-                                    style={[styles.destinationCard,{width:(Math.min(viewport,1410)-40-(viewport>=920?36:12))/(viewport>=920?4:2)}]}
+                                    // Em % do espaço real: medir pela janela ignora a barra de rolagem e joga o último card para baixo.
+                                    style={[styles.destinationCard, viewport >= 920 ? { flexBasis: '22%', maxWidth: '25%' } : { flexBasis: '45%', maxWidth: '50%' }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
@@ -890,7 +893,7 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     destinationCard: {
-
+        flexGrow: 1,
         height: 140,
         borderRadius: 16,
         overflow: 'hidden',
