@@ -1,5 +1,6 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import { BASE_CURRENCY, BASE_LOCALE, BASE_TIMEZONE, BASE_TIMEZONE_LABEL, CREATOR_SHARE_PERCENT, PAYOUT_HOLD_DAYS } from '@vamo/shared/itinerary';
+import { SUPPORT_EMAIL } from '@vamo/shared/legal';
 
 // Único ponto de envio de e-mail do VAMO: Gmail (SMTP) com "senha de app".
 // Sem SMTP_USER/SMTP_PASS o envio é pulado com log. Nenhuma função daqui lança
@@ -39,8 +40,6 @@ const firstName = (name?: string | null, fallback = 'traveler') => (name || '').
 
 const appLink = (path: string) => `${env().appUrl}${path.startsWith('/') ? path : `/${path}`}`;
 
-const supportEmail = () => env().user || 'vamoappviagens@gmail.com';
-
 /** `amount` em unidades da moeda (29.9 = $29.90), nunca em centavos. */
 export function formatMoney(amount: number | null | undefined, currency?: string | null): string | null {
     if (amount == null || !Number.isFinite(amount)) return null;
@@ -70,7 +69,7 @@ function layout(opts: { title: string; body: string; cta?: { label: string; url:
 <tr><td style="padding:28px">
 <h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(opts.title)}</h1>
 ${opts.body}${button}${opts.footer || ''}
-<p style="font-size:13px;color:#6B7A90;margin-top:32px">Questions? Reply to this email or write to ${escapeHtml(supportEmail())}.</p>
+<p style="font-size:13px;color:#6B7A90;margin-top:32px">Questions? Reply to this email or write to ${escapeHtml(SUPPORT_EMAIL)}.</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -87,8 +86,8 @@ async function send(to: string | null | undefined, subject: string, html: string
         return false;
     }
     try {
-        const { from, user } = env();
-        await t.sendMail({ from, to, subject, html, text, replyTo: user });
+        const { from } = env();
+        await t.sendMail({ from, to, subject, html, text, replyTo: SUPPORT_EMAIL });
         console.log(`[mailer] enviado "${subject}" → ${to}`);
         return true;
     } catch (err: any) {
@@ -157,7 +156,7 @@ export function sendPurchaseAutoRefundEmail(opts: {
     return send(opts.to, `Refund for your payment: ${opts.itineraryTitle}`, html, textOf(
         `Hi ${first}. We received your payment${amount ? ` of ${amount}` : ''} for the itinerary "${opts.itineraryTitle}", but it became unavailable before the purchase was completed.`,
         'VAMO started an automatic full refund. How long the credit takes depends on your card issuer (usually 5 to 10 business days).',
-        `Questions: ${supportEmail()}`,
+        `Questions: ${SUPPORT_EMAIL}`,
     ));
 }
 
@@ -191,7 +190,7 @@ export function sendPurchaseRefundedEmail(opts: {
         `Hi ${first}. We issued a ${opts.full ? 'full' : 'partial'} refund${amount ? ` of ${amount}` : ''} for the itinerary "${opts.itineraryTitle}".`,
         accessLine,
         'The money goes back to the card you paid with (usually 5 to 10 business days, depending on your card issuer).',
-        `Questions: ${supportEmail()}`,
+        `Questions: ${SUPPORT_EMAIL}`,
     ));
 }
 
@@ -229,13 +228,13 @@ export function sendPasswordChangedEmail(opts: { to: string; name: string; chang
         title: 'Your password was changed',
         body: P(`Hi ${escapeHtml(first)}. Your VAMO account password was successfully changed on <strong>${escapeHtml(when)}</strong> (${BASE_TIMEZONE_LABEL}).`)
             + P('If this was you, all good — no action needed.')
-            + P(`<strong>If this wasn't you</strong>, contact support right away by replying to this email or writing to ${escapeHtml(supportEmail())}.`),
+            + P(`<strong>If this wasn't you</strong>, contact support right away by replying to this email or writing to ${escapeHtml(SUPPORT_EMAIL)}.`),
         cta: { label: 'Sign in to VAMO', url: appLink('/login') },
     });
     return send(opts.to, 'Your VAMO password was changed', html, textOf(
         `Hi ${first}. Your VAMO account password was changed on ${when} (${BASE_TIMEZONE_LABEL}).`,
         'If this was you, no action needed.',
-        `If this wasn't you, contact support right away: ${supportEmail()}`,
+        `If this wasn't you, contact support right away: ${SUPPORT_EMAIL}`,
     ));
 }
 

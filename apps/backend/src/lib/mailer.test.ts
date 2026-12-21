@@ -108,3 +108,12 @@ test('reembolso: total avisa fim do acesso, parcial mantém; valor em unidades d
     assert.match(last().text, /keep full access/);
     assert.ok(last().html.includes('https://app.exemplo.test/my-trips'));
 });
+
+test('contato público: rodapé e respostas vão para o e-mail oficial, não para a conta SMTP', async () => {
+    const m = await load();
+    await m.sendPasswordChangedEmail({ to: 'a@x.test', name: 'Ana', changedAt: new Date('2026-12-21T12:00:00Z') });
+    assert.equal(last().replyTo, 'contact@vamotrips.com');
+    assert.ok(last().html.includes('contact@vamotrips.com'));
+    assert.ok(last().text.includes('contact@vamotrips.com'));
+    assert.ok(!(last().html + last().text).includes('vamoappviagens@gmail.com'));
+});
