@@ -99,21 +99,22 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
+        fontSize: 32,
+        flexShrink: 1,
+        fontFamily: 'VamoDisplay',
+        color: '#102e37',
         letterSpacing: -0.5,
     },
     sectionSubtitle: {
         fontSize: 14,
-        color: theme.colors.text.tertiary,
+        color: '#496466',
         paddingHorizontal: HOME_CAROUSEL_PADDING_HORIZONTAL,
         marginBottom: 16,
     },
     seeAllText: {
         fontSize: 14,
         fontWeight: '600',
-        color: theme.colors.primary,
+        color: '#006e65',
     },
     // Padding e gap únicos: o primeiro card alinha com o título da seção e
     // todos os carrosséis respiram igual.

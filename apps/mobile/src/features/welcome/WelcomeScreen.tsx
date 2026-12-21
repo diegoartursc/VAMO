@@ -33,25 +33,25 @@ import { analytics } from '../../services/analytics';
 import { getCoverImages } from '../../utils/itineraryMedia';
 import { getModuleBadges } from '../../utils/itineraryCardBadges';
 import { selectNew } from '../../utils/homeSections';
-import { theme } from '../../theme/theme';
 import { markWelcomeSeen } from './firstVisit';
 
-const NAVY = theme.colors.secondary;
-const NIGHT = '#0E1D3D';
-const MUTED = '#52607A';
-const ON_NIGHT = '#DCE6F5';
-/** Teal da marca escurecido: o original não tem contraste para texto em fundo branco. */
-const TEAL_TEXT = '#0E7C75';
+// Paleta da V6, a mesma da Home.
+const INK = '#10343c';
+const NIGHT = '#08232c';
+const MUTED = '#496466';
+const ON_NIGHT = '#dfeae7';
+const CREAM = '#fbfaf6';
+const SAGE = '#e5efea';
+const MINT = '#adf3de';
+const TEAL_TEXT = '#006e65';
 
 const FONTS = {
-    WelcomeTitle: require('../../../assets/fonts/DMSans_700Bold.ttf'),
-    WelcomeSubtitle: require('../../../assets/fonts/DMSans_600SemiBold.ttf'),
-    WelcomeText: require('../../../assets/fonts/Inter_400Regular.ttf'),
-    WelcomeStrong: require('../../../assets/fonts/Inter_600SemiBold.ttf'),
+    VamoDisplay: require('../../../assets/editorial/display.ttf'),
+    VamoSans: require('../../../assets/editorial/sans.ttf'),
 };
-const title: TextStyle = { fontFamily: 'WelcomeTitle, WelcomeSubtitle, sans-serif' };
-const subtitle: TextStyle = { fontFamily: 'WelcomeSubtitle, sans-serif' };
-const strong: TextStyle = { fontFamily: 'WelcomeStrong, sans-serif' };
+const title: TextStyle = { fontFamily: 'VamoDisplay, serif' };
+// VamoSans tem um só peso (500); pedir mais faria o navegador engrossar à força.
+const strong: TextStyle = { fontFamily: 'VamoSans, sans-serif', fontWeight: '500' };
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
     { icon: 'search', title: 'Find a trip you’d take', text: 'See who wrote it, how long it lasts, what’s included and the price before you buy.' },
@@ -118,7 +118,7 @@ function TripCard({ trip, width }: { trip: ItinerarySummary; width: number }) {
                 <Text style={s.cardTitle} numberOfLines={3}>{trip.title}</Text>
                 {included ? <Body style={[s.small, { marginTop: 8 }]}>Includes {included.toLowerCase()}</Body> : null}
                 {trip.creator?.name ? <Body style={[s.small, { marginTop: 4 }]}>By {trip.creator.name}</Body> : null}
-                <Body style={[strong, { color: NAVY, fontSize: 17, marginTop: 10 }]}>
+                <Body style={[strong, { color: INK, fontSize: 17, marginTop: 10 }]}>
                     {formatMoney(Number(trip.price), trip.currency || BASE_CURRENCY)}
                 </Body>
             </Pressable>
@@ -131,7 +131,7 @@ function Slot({ time, name, detail }: { time: string; name: string; detail?: str
         <View style={s.slot}>
             <Body style={[strong, { color: TEAL_TEXT, width: 78 }]}>{time}</Body>
             <View style={{ flex: 1 }}>
-                <Body style={[{ color: NAVY }, detail ? strong : null]}>{name}</Body>
+                <Body style={[{ color: INK }, detail ? strong : null]}>{name}</Body>
                 {detail ? <Body style={{ fontSize: 15 }}>{detail}</Body> : null}
             </View>
         </View>
@@ -147,12 +147,13 @@ export default function WelcomeScreen() {
     const howRef = useRef<View>(null);
 
     const phone = width < 700;
-    const gutter = Math.min(60, Math.max(20, width * 0.05));
-    const inner = Math.min(1160, width) - gutter * 2;
-    const wrap: ViewStyle = { width: '100%', maxWidth: 1160, alignSelf: 'center', paddingHorizontal: gutter };
+    const gutter = 20; // igual à Home: as duas páginas alinham na mesma margem
+    const inner = Math.min(1410, width) - gutter * 2;
+    const wrap: ViewStyle = { width: '100%', maxWidth: 1410, alignSelf: 'center', paddingHorizontal: gutter };
     const gap = Math.min(96, Math.max(56, width * 0.07));
-    const h2: TextStyle = { fontSize: Math.min(42, Math.max(28, width * 0.034)), lineHeight: Math.min(47, Math.max(32, width * 0.038)) };
-    const h1Size = Math.min(62, Math.max(38, width * 0.05));
+    const h2Size = Math.min(52, Math.max(34, width * 0.038));
+    const h2: TextStyle = { fontSize: h2Size, lineHeight: Math.ceil(h2Size * 1.08) };
+    const h1Size = phone ? Math.min(60, width * 0.122) : Math.min(92, width * 0.062);
     const columns = width >= 900 ? 4 : 2;
     const cardGap = phone ? 14 : 22;
     const cardWidth = Math.floor((inner - cardGap * (columns - 1)) / columns);
@@ -189,7 +190,7 @@ export default function WelcomeScreen() {
     );
 
     return (
-        <ScrollView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+        <ScrollView style={{ flex: 1, backgroundColor: CREAM }}>
             {/* Capa */}
             <View style={{ backgroundColor: NIGHT }}>
                 <View style={phone ? { height: 330, marginBottom: -28 } : s.heroPhoto}>
@@ -200,13 +201,13 @@ export default function WelcomeScreen() {
                         style={StyleSheet.absoluteFill}
                     />
                     <LinearGradient
-                        colors={['rgba(14,29,61,0.7)', 'rgba(14,29,61,0)', 'rgba(14,29,61,0)', phone ? NIGHT : 'rgba(14,29,61,0)']}
+                        colors={['rgba(8,35,44,0.7)', 'rgba(8,35,44,0)', 'rgba(8,35,44,0)', phone ? NIGHT : 'rgba(8,35,44,0)']}
                         locations={[0, 0.32, 0.62, 1]}
                         style={StyleSheet.absoluteFill}
                     />
                     {phone ? null : (
                         <LinearGradient
-                            colors={[NIGHT, NIGHT, 'rgba(14,29,61,0)']}
+                            colors={[NIGHT, NIGHT, 'rgba(8,35,44,0)']}
                             locations={[0, 0.02, 0.55]}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
@@ -219,15 +220,15 @@ export default function WelcomeScreen() {
                     <TextLink href="/login" label="Log in" style={{ color: '#FFFFFF' }} onPress={markWelcomeSeen} />
                 </View>
                 <View style={[wrap, phone ? { paddingBottom: 28 } : { paddingTop: 72, paddingBottom: 132 }]}>
-                    <View style={{ maxWidth: 540 }}>
-                        <Heading level={1} style={{ color: '#FFFFFF', fontSize: h1Size, lineHeight: h1Size * 1.03, letterSpacing: -h1Size * 0.035, maxWidth: h1Size * 6.7 }}>
-                            Itineraries from people who’ve lived it.
+                    <View style={{ maxWidth: 680 }}>
+                        <Heading level={1} style={{ color: '#FFFFFF', fontSize: h1Size, lineHeight: Math.ceil(h1Size * 1.04), letterSpacing: -h1Size * 0.035 }}>
+                            Itineraries from{'\n'}people who’ve{'\n'}<Text style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: h1Size * 0.88, color: MINT }}>lived it.</Text>
                         </Heading>
                         <Body style={s.lead}>
                             On VAMO, travelers sell the plan from a trip they took: what they did, where they stayed and the tips they’d give a friend. Buy one and make it your own.
                         </Body>
                         <View style={s.actions}>
-                            <VamoButton label="Explore itineraries" size="lg" onPress={explore} labelStyle={[strong, { color: NIGHT }]} />
+                            <VamoButton label="Explore itineraries" size="lg" onPress={explore} style={[s.pill, { backgroundColor: MINT }]} labelStyle={[strong, { color: NIGHT }]} />
                             <VamoButton label="How it works" size="lg" variant="ghost" onPress={showHow} style={s.outline} labelStyle={[strong, { color: '#FFFFFF' }]} />
                         </View>
                     </View>
@@ -261,10 +262,10 @@ export default function WelcomeScreen() {
             )}
 
             {/* Um dia por dentro */}
-            <View style={{ backgroundColor: '#E3F6F4', marginTop: gap }}>
+            <View style={{ backgroundColor: SAGE, marginTop: gap }}>
                 <View style={[wrap, { paddingVertical: Math.max(48, gap - 8) }]}>
                     <Heading level={2} style={h2}>Look inside a real itinerary</Heading>
-                    <Body style={{ fontSize: 17, lineHeight: 26, color: '#3C4D70', marginTop: 14, maxWidth: 600 }}>
+                    <Body style={{ fontSize: 17, lineHeight: 26, color: MUTED, marginTop: 14, maxWidth: 600 }}>
                         This is day 4 of Ana Paula’s Tromsø trip. Switch to My version to see how you could change it.
                     </Body>
                     <View style={[s.sample, { flexDirection: phone ? 'column' : 'row' }]}>
@@ -282,19 +283,19 @@ export default function WelcomeScreen() {
                                         onPress={() => setMine(value)}
                                         accessibilityRole="button"
                                         aria-pressed={mine === value}
-                                        style={[s.toggleItem, mine === value ? { backgroundColor: NAVY } : null]}
+                                        style={[s.toggleItem, mine === value ? { backgroundColor: INK } : null]}
                                     >
-                                        <Text style={[s.body, strong, { fontSize: 15, color: mine === value ? '#FFFFFF' : NAVY }]}>
+                                        <Text style={[s.body, strong, { fontSize: 15, color: mine === value ? '#FFFFFF' : INK }]}>
                                             {value ? 'My version' : 'Original'}
                                         </Text>
                                     </Pressable>
                                 ))}
                             </View>
-                            <Heading level={3} style={{ fontSize: 26, lineHeight: 31, marginTop: 26 }}>Day 4: Husky sledding adventure</Heading>
+                            <Heading level={3} style={{ fontSize: 34, lineHeight: 38, marginTop: 26 }}>Day 4: Husky sledding adventure</Heading>
                             <Slot time="9:00 AM" name="Husky sledding" detail="4 hours. Meet at the main entrance of Scandic Ishavshotel." />
                             <View style={s.tip}>
-                                <Body style={[strong, { color: NAVY }]}>Ana Paula’s tip</Body>
-                                <Body style={{ color: '#3C4D70' }}>
+                                <Body style={[strong, { color: INK }]}>Ana Paula’s tip</Body>
+                                <Body style={{ color: MUTED }}>
                                     Arrive 10 minutes early and wear warm winter clothing. Bring a warm hat, gloves and extra socks. Look for the black minibus with the blue logo.
                                 </Body>
                             </View>
@@ -313,7 +314,7 @@ export default function WelcomeScreen() {
             </View>
 
             {/* Convite a roteiristas */}
-            <View style={{ backgroundColor: NAVY, flexDirection: phone ? 'column' : 'row' }}>
+            <View style={{ backgroundColor: INK, flexDirection: phone ? 'column' : 'row' }}>
                 <Photo
                     source={require('../../../assets/images/welcome/canyon.jpg')}
                     label="Ana Paula sitting at the rim of the Grand Canyon"
@@ -342,7 +343,7 @@ export default function WelcomeScreen() {
                     <View>
                         <VamoLogo size={88} />
                         <Body style={{ fontSize: 14, lineHeight: 21, color: ON_NIGHT, marginTop: 8 }}>© 2026 VAMO. All rights reserved.</Body>
-                        <Body style={{ fontSize: 13, lineHeight: 20, color: '#A9B8D3' }}>VAMO is operated by Araujos Business LLC</Body>
+                        <Body style={{ fontSize: 13, lineHeight: 20, color: '#a9c0bd' }}>VAMO is operated by Araujos Business LLC</Body>
                     </View>
                     <View style={s.footerLinks}>
                         <TextLink href={'/legal/terms' as Href} label="Terms" />
@@ -358,29 +359,30 @@ export default function WelcomeScreen() {
 }
 
 const s = StyleSheet.create({
-    body: { fontFamily: 'WelcomeText, sans-serif', fontSize: 16, lineHeight: 25, color: MUTED },
+    body: { fontFamily: 'VamoSans, sans-serif', fontSize: 16, lineHeight: 25, color: MUTED },
     small: { fontSize: 14, lineHeight: 20 },
-    h2: { ...title, color: NAVY, letterSpacing: -0.9 },
-    h3: { ...subtitle, color: NAVY, fontSize: 20, lineHeight: 26 },
+    h2: { ...title, color: INK, letterSpacing: -0.9 },
+    h3: { ...title, color: INK, fontSize: 26, lineHeight: 31 },
     heroPhoto: { position: 'absolute', top: 0, right: 0, bottom: 0, left: '30%' },
     topBar: { height: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     topBarPhone: { position: 'absolute', top: 0, height: 72 },
     lead: { fontSize: 18, lineHeight: 28, color: ON_NIGHT, marginTop: 22, maxWidth: 480 },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 32 },
-    outline: { borderColor: '#8FA3C7' },
+    pill: { borderRadius: 32 },
+    outline: { borderRadius: 32, borderColor: '#ffffff80' },
     credit: { fontSize: 14, color: ON_NIGHT },
     link: { minHeight: 44, justifyContent: 'center' },
     columns: { marginTop: 34 },
     sectionTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 24 },
     cards: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 34, marginTop: 28 },
-    cover: { backgroundColor: theme.colors.surfaceHighlight, borderRadius: 16, overflow: 'hidden' },
+    cover: { backgroundColor: SAGE, borderRadius: 16, overflow: 'hidden' },
     cardMeta: { marginTop: 14, gap: 2 },
-    cardTitle: { ...subtitle, color: NAVY, fontSize: 18, lineHeight: 23, marginTop: 6 },
+    cardTitle: { ...title, color: INK, fontSize: 22, lineHeight: 26, marginTop: 6 },
     sample: { backgroundColor: '#FFFFFF', borderRadius: 20, overflow: 'hidden', marginTop: 32 },
-    toggle: { flexDirection: 'row', alignSelf: 'flex-start', gap: 4, padding: 4, borderRadius: 12, backgroundColor: '#EDF1F7' },
-    toggleItem: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 9 },
+    toggle: { flexDirection: 'row', alignSelf: 'flex-start', gap: 4, padding: 4, borderRadius: 32, backgroundColor: SAGE },
+    toggleItem: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 28 },
     slot: { flexDirection: 'row', gap: 12, marginTop: 20 },
-    tip: { marginTop: 18, paddingVertical: 16, paddingHorizontal: 18, borderRadius: 12, backgroundColor: '#F3F6FA' },
+    tip: { marginTop: 18, paddingVertical: 16, paddingHorizontal: 18, borderRadius: 12, backgroundColor: CREAM },
     footer: { paddingVertical: 28, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
     footerLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, flexShrink: 1, maxWidth: '100%' },
 });
