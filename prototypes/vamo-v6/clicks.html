@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>VAMO · Button test</title>
+<pre id="result">Running</pre><iframe title="QA" style="position:absolute;left:-3000px;height:850px;border:0" src="index.html?qa#index"></iframe>
+<script>
+const f=document.querySelector('iframe'),report=document.querySelector('pre')
+f.onload=async()=>{
+ const w=f.contentWindow,d=f.contentDocument
+ let error='',issues=[],count=0,selected=0,scope=''
+ w.addEventListener('error',e=>error=e.message)
+ const visible=()=>Array.from(d.querySelectorAll(d.querySelector('dialog[open]')?'dialog button':'button,summary,input[type=checkbox]')).filter(b=>b.offsetWidth&&!b.disabled)
+ const state=()=>[d.activeElement?.tagName,w.location.href,d.title,d.body.innerText,d.querySelector('dialog').open,d.querySelector('dialog').innerText,...Array.from(d.querySelectorAll('[aria-pressed],input[type=checkbox],details')).map(b=>b.getAttribute('aria-pressed')||b.checked||b.open),d.querySelector('.photo img').src].join('|')
+ const frame=()=>new Promise(r=>requestAnimationFrame(r))
+ const screens=w.testCases()
+w.go=k=>{w.document.querySelector('dialog').close();w.auditScreen(k)}
+w.back=()=>w.go('index')
+ for(const width of [390,1280]){
+ f.style.width=width+'px'
+ for(const s of screens){
+ scope=s
+ w.setupTest(s)
+ const n=visible().length
+ for(let i=0;i<n;i++){
+ w.setupTest(s)
+ const el=visible()[i]
+ if(!el){issues.push([s,i,'missing']);continue}
+ const label=el.getAttribute('aria-label')||el.innerText.trim().slice(0,30)||el.parentElement.innerText.slice(0,22)
+ if(el.getAttribute('aria-pressed')==='true'){selected++;continue}
+ if(/toggleOffline|printDays|startGuest/.test(el.getAttribute('onclick')||''))continue
+ error=''
+ const before=state()
+ el.click()
+
+ if(error||before===state())issues.push([width,s,label,error||'unchanged'])
+ count++
+ if(count%25===0){report.textContent=count+' clicks';await frame()}
+ }
+ }
+ }
+ report.textContent=JSON.stringify({count,selected,issues})
+}
+</script>

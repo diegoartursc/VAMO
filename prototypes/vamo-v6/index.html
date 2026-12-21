@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VAMO · Editorial II</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="edition.css"><link rel="stylesheet" href="travel.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10343c"><div id="bar"></div><section id="hero">
+<div class="photo"><img src="0.webp"><img src="0.webp"></div>
+<header><a href="#index"><img src="logo.png" alt="VAMO"></a><nav></nav><button aria-label="Notifications" onclick="go('account/notifications')">#Bell</button></header>
+<div class="intro">
+<h1>Where will your<br>next <em>adventure</em> be?</h1>
+<p>Itineraries from people who’ve lived it.</p>
+<form id="search">#Search<input type="search" placeholder="Where do you want to go?" aria-label="Destination"><button type="button" aria-label="Filters" onclick="filters()">#SlidersHorizontal</button><button class="go" aria-label="Search destinations">#ArrowRight</button></form>
+<div class="tags"></div></div>
+<div class="location"><button onclick="detail(slide)" id="where"></button><button aria-label="Previous photo" onclick="change(-1)">#ArrowLeft</button><button aria-label="Next photo" onclick="change(1)">#ArrowRight</button></div>
+</section>
+<main id="results"><div class="row"><h2>New itineraries</h2><button id="all" onclick="showAll()">Explore all #ArrowRight</button></div><div id="cards"></div>
+<button class="guide" onclick="quiz(0)">#Compass <span>Not sure where to go?<small>Find the right itinerary in three steps</small></span>#ArrowRight</button>
+<footer>#BadgeCheck Verified itineraries　 #ShieldCheck Secure checkout</footer></main>
+<section id="page"></section><dialog><button aria-label="Close" class="close" onclick="modal.close()">#X</button><div id="panel"></div></dialog>
+<script src="assets.js"></script><script src="routes.js"></script><script src="screens.js"></script><script src="reader.js"></script><script src="published.js"></script><script src="delivery.js"></script><script src="journey.js"></script><script src="edition.js"></script><script src="travel.js"></script><script src="profile.js"></script><script src="app.js"></script></html>

@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>VAMO · Visual QA</title><style>body{font:16px system-ui;background:#fbfaf6;color:#10343c}iframe{height:740px;border:0;position:absolute;left:-3000px}pre{white-space:pre-wrap}</style><h1>VAMO · Layout audit</h1><pre id="report">Running…</pre><iframe src="index.html?tromso#index"></iframe><script>
+const frame=document.querySelector('iframe'),report=document.querySelector('pre')
+frame.onload=async()=>{
+const w=frame.contentWindow, doc=frame.contentDocument
+let issues=[],count=0,buttons=0,readings=0
+for(const width of [320,390,768,1280]){
+frame.style.width=width+'px'
+await doc.fonts.ready
+for(const [key,screen] of w.auditRoutes()){
+try{w.auditScreen(screen,width);const root=doc.documentElement
+if(root.scrollWidth>width+1)issues.push([width,key,'overflow',root.scrollWidth])
+if(doc.querySelector('#page').textContent.includes('${'))issues.push([width,key,'template'])
+const ui=[...doc.querySelectorAll('button')].filter(e=>e.offsetWidth)
+if(!ui.length||(!doc.querySelector('#page').textContent.trim()&&doc.querySelector('main').hidden))issues.push([width,key,'empty'])
+for(const e of ui){if(!e.onclick&&!e.closest('form')&&!e.disabled)issues.push([width,key,e.getAttribute('aria-label')||e.textContent,'no action']);if(!e.textContent.trim()&&!e.getAttribute('aria-label')&&!e.querySelector('img'))issues.push([width,key,'no label'])}
+for(const el of doc.querySelectorAll('#page button,#page summary,#page input,#page textarea,#page .panel'))if(el.clientWidth&&el.scrollWidth>el.clientWidth+4&&w.getComputedStyle(el).overflowX==='visible')issues.push([width,key,'clip',el.className,el.textContent.slice(0,15)])
+buttons+=ui.length;count++
+}catch(err){issues.push([width,key,String(err)])}
+if(count%12===0){report.textContent=count+' checks';await new Promise(requestAnimationFrame)}
+}
+for(const id of [0,1,2,3]){
+ for(let j=0;j<w.tripLength(id);j++){
+ try{
+ w.previewDay(id,j)
+ const panel=doc.querySelector('#daily')
+ const [prev,next]=panel.querySelectorAll('.step')
+ if(prev.disabled!==(j===0)||next.disabled!==(j===w.tripLength(id)-1))issues.push([width,id,j,'incorrect boundary'])
+ if(!panel||!panel.querySelector('h3').textContent.trim()||panel.textContent.includes('${')||doc.documentElement.scrollWidth>width+1)issues.push([width,id,j,'reading'])
+ readings++
+ }catch(err){issues.push([width,id,j,String(err)])}
+ }
+}
+}
+report.textContent=readings+' daily views · '+count+' route / width combinations · '+buttons+' button instances · '+issues.length+' issues\n'+JSON.stringify(issues)
+}
+</script>

@@ -1,0 +1,89 @@
+:root{--line:#d8dfda}
+:focus-visible{outline:3px solid #349c85;outline-offset:3px}
+#page,#panel{overflow-wrap:anywhere}
+#page .panel,#page .feature,#page .gallery button,dialog{border-radius:16px}
+#page .panel{box-shadow:0 4px 16px #0a302807}
+#page .panel .linkrow:last-child{border-bottom:none}
+#page :is(input:not([type=checkbox]),select,textarea),dialog :is(input,textarea){font-size:16px;max-width:100%;min-width:0}
+#page summary,#page .crumb button,.task label,.close{min-height:44px}
+#page .crumb{margin-bottom:14px}
+#page .crumb span{color:#526a6e}
+#page .desk aside button[aria-current]{background:#dfede6;color:#00584f;border-radius:10px;font-weight:600}
+#page .desk aside{scrollbar-width:thin}
+#page .btn:active,button.card:active{transform:translateY(1px)}
+#page .linkrow:hover{background:#e7f3ef66}
+.steps{display:flex;gap:10px;list-style:none;padding:0;margin:0 0 24px}
+.steps li{flex:1;padding-top:8px;border-top:3px solid var(--line);font-size:13px;color:#53656a}
+.steps .lit{border-color:#17816b;color:#086658}
+.steps [aria-current]{font-weight:bold}
+@media(max-width:760px){#page .crumb{margin-bottom:8px}#page .desk aside{gap:5px}#page .desk aside svg{display:none}#toast{bottom:90px}.steps li{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.blank{grid-column:1/-1;text-align:center;margin:28px auto 50px}
+.perk,.volume{display:flex;align-items:center;gap:12px}
+.perk{padding:10px 0}.perk svg,.volume em{color:var(--green)}
+.volume{width:100%;padding:14px 0;justify-content:start;text-align:left;border-bottom:1px solid var(--line)}
+.volume img{width:29%;height:142px;border-radius:12px;object-fit:cover}
+.volume span{flex:1}.volume b{font:34px Caslon;display:block;margin:4px 0}
+.volume em{font-style:normal;font-size:14px}.volume small{line-height:1.4}
+@media(max-width:760px){.volume img{height:118px}.volume b{font-size:28px}#page .split:has(.gallery){display:flex;flex-direction:column}}
+#page .real{animation:none}
+#page .real .postcard{min-height:clamp(184px,17vw,264px);background:#092936;padding:28px 3%;align-items:center}
+#page .real .postcard:before{background:linear-gradient(90deg,#092936 33%,#092936dd 43%,#09293600 75%),linear-gradient(0deg,#071e3330,transparent)}
+#page .real .postcard img{width:63%;left:auto;right:0;object-position:center 52%}
+#page .real .postcard h2{margin:8px 0 12px;line-height:1}
+#page .real .postcard i{display:block;font-weight:400;font-size:.72em}
+.expandPic{position:absolute;bottom:12px;right:14px;background:#092936a8;border:1px solid #ffffff65;color:white;width:44px;height:44px;border-radius:50%}
+.real .switcher{gap:clamp(14px,3vw,48px)}
+.real .switcher button[aria-pressed=true]{font-weight:bold}
+.real .switcher button:last-child{margin-left:auto}
+#page .real .reading{margin-top:20px;gap:3%;grid-template-columns:minmax(0,1fr) 32%}
+.daybar{border-top:0;padding-top:0}
+.openDays span{display:flex;align-items:center;gap:6px}
+.dateSet{width:100%;justify-content:flex-start;height:46px;margin-bottom:12px;color:#006e65}
+.dateSet svg:last-child{margin-left:auto}
+.dayoption img{width:54px;height:54px;object-fit:cover;border-radius:10px;flex:none}
+#page .daylist button,#panel button.dayoption{gap:12px;padding:10px;margin:0;border-radius:12px;font-weight:500}
+#page .dayoption small,#panel .dayoption small{display:block;margin:0 0 3px;color:#446660;font-size:12px}
+#page .dayoption.chosen,#panel .dayoption.chosen{background:#dfede6}
+#page .real .event{background:white;grid-template-columns:1fr 44px;column-gap:8px;row-gap:5px;padding:14px 22px 22px;border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 16px #0a302805;margin-bottom:14px}
+.eventText{grid-column:1/-1}.stopcheck{grid-area:1/2}
+.event .hour{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;padding:0}
+.event .hour small{margin:0 0 0 4px;padding-left:12px;border-left:1px solid var(--line);font-size:14px;font-weight:400}
+.event .hour svg{width:17px}
+.event a{min-height:38px;margin-top:5px;width:fit-content}
+.event a svg{flex:none}
+.event .fieldNote{padding:14px 18px;border:0;background:#eff5ef;border-radius:10px;color:#264e48}
+.event .fieldNote b{font-size:14px}
+#page .real .jot summary{padding:14px 0}
+#page .real .jot{margin-top:10px}
+#page .real #guide,#page .real #check{margin:30px auto}
+@media(max-width:760px){
+body:has(.real) .inner header,body.inner:has(.real) header{height:54px}
+#page .real .postcard{min-height:135px;padding:14px 16px}
+#page .real .postcard h2{font-size:31px;margin:5px 0 7px}
+#page .real .postcard i{font-size:21px}
+#page .real .postcard span{font-size:10px;letter-spacing:1px}
+#page .real .postcard>div{font-size:11px}
+#page .real .postcard:before{background:linear-gradient(90deg,#092936 22%,#092936cc 48%,transparent 80%)}
+.expandPic{bottom:4px;right:4px;border:0;background:none;filter:drop-shadow(0 1px 2px black)}
+.real .switcher{gap:2px}.real .switcher button:last-child{margin-left:0}
+#page .real .reading{margin-top:4px}
+.real .daybar{padding:3px 0;gap:4px}
+.openDays span{gap:3px}
+#page .real .event{padding:6px 14px 14px;gap:0}
+#page .real .event strong{font-size:18px}
+.event .fieldNote{margin-top:12px;padding:12px;font-size:14px}
+.real .reading aside{display:none}
+#page .real .overview summary{min-height:40px}
+#page .real #dayName{font-size:clamp(26px,7.5vw,34px);line-height:1.08}
+#page .real .postcard img{width:67%}
+}
+@media(max-width:365px){.openDays span svg{display:none}.openDays{font-size:12px}.openDays>svg{display:none}.real .switcher button{font-size:10px}}
+.stopcheck input{appearance:none;border:1.5px solid #78928e;border-radius:50%;width:24px;height:24px;cursor:pointer;display:grid;place-content:center}
+.stopcheck input:checked{background:#006e65;border-color:#006e65}
+.stopcheck input:checked:after{content:'✓';color:white;font:16px DM}
+#page .real .postcard span{text-transform:uppercase}
+#page .real .event a:hover{text-decoration:underline}
+#page .real .event a{gap:7px}
+#page .real .daylist button:hover{background:#e7efea;opacity:1}
+@media(min-width:761px) and (max-width:990px){.real .switcher{gap:15px}.real .switcher button{font-size:13px}.real .switcher button span{display:none}.dayoption img{width:38px;height:44px}}
