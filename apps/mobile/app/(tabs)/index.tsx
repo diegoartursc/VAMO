@@ -311,7 +311,7 @@ export default function HomeScreen() {
                         title="New Itineraries"
                         subtitle="Freshly published plans from local experts."
                         itineraries={newItineraries}
-                        seeAllLabel="Explore all →"
+                        seeAllLabel="Explore"
                         onSeeAll={() => goToItineraries({ sort: 'newest' })}
                         onOpenItinerary={(id) => openItinerary(id, 'new')}
                     />
