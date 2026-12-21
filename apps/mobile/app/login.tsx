@@ -219,7 +219,7 @@ export default function LoginScreen() {
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 {/* Header gradiente */}
                 <LinearGradient
-                    colors={['#1A3263', '#28C9BF']}
+                    colors={['#102e37', '#006e65']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.header}
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     },
     card: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         marginTop: -20,
@@ -268,8 +268,9 @@ const styles = StyleSheet.create({
         paddingTop: 32,
     },
     title: {
-        fontSize: 24,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay',
+        fontSize: 28,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 6,
     },

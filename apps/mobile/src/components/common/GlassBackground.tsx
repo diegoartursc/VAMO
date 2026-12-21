@@ -32,7 +32,7 @@ export function GlassBackground({ children, screen }: GlassBackgroundProps) {
             />
 
             {/* Decorative Nebula/Gradients */}
-            <View style={[styles.nebula, { top: -100, left: -100, backgroundColor: 'rgba(40, 201, 191, 0.15)' }]} />
+            <View style={[styles.nebula, { top: -100, left: -100, backgroundColor: 'rgba(0,110,101, 0.15)' }]} />
             <View style={[styles.nebula, { bottom: -150, right: -150, backgroundColor: 'rgba(99, 102, 241, 0.15)' }]} />
 
             {/* Glass Overlay for the whole screen if needed */}

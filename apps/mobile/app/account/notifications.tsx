@@ -141,7 +141,7 @@ const s = StyleSheet.create({
     infoCard: { padding: 16, marginBottom: 20 },
     infoText: { fontSize: 14, lineHeight: 21, color: theme.colors.text.primary },
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, overflow: 'hidden',
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },

@@ -215,7 +215,7 @@ export default function RegisterScreen() {
         >
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <LinearGradient
-                    colors={['#1A3263', '#28C9BF']}
+                    colors={['#102e37', '#006e65']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.header}
@@ -264,14 +264,14 @@ const styles = StyleSheet.create({
     tagline: { fontSize: 13, color: 'rgba(255,255,255,0.8)', textAlign: 'center' },
     card: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         marginTop: -20,
         padding: 28,
         paddingTop: 32,
     },
-    title: { fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginBottom: 20 },
+    title: { fontFamily: 'VamoDisplay', fontSize: 28, fontWeight: '400', color: theme.colors.text.primary, marginBottom: 20 },
     errorBox: {
         flexDirection: 'row', alignItems: 'center', gap: 8,
         backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12,

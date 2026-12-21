@@ -28,7 +28,8 @@ import VamoLogo from '../../src/components/common/VamoLogo';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import DecisionAssistant from '../../src/components/home/DecisionAssistant';
 import { DestinationImageCarousel } from '../../src/components/home/DestinationImageCarousel';
-import { CTACarousel } from '../../src/components/home/CTACarousel';
+import { hover, hoverZoom } from '../../src/utils/hover';
+import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
 import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
@@ -116,6 +117,7 @@ const HeroHeader = ({
                         {shortcuts.map((shortcut) => (
                             <TouchableOpacity
                                 key={shortcut.label}
+                                {...hover('chip')}
                                 style={styles.heroShortcutCard}
                                 onPress={() => onShortcutPress(shortcut.params)}
                                 activeOpacity={0.85}
@@ -327,7 +329,7 @@ export default function HomeScreen() {
                     </View>
                     <View style={styles.quizContent}>
                         <Text style={styles.quizTitle}>Not sure where to go?</Text>
-                        <Text style={styles.quizSubtitle}>Find the perfect itinerary in 3 steps</Text>
+                        <Text style={styles.quizSubtitle}>Answer 3 questions and see your best matches first</Text>
                     </View>
                     <Icon name="chevron-right" size={20} color={theme.colors.text.tertiary} />
                 </TouchableOpacity>
@@ -335,7 +337,7 @@ export default function HomeScreen() {
                 {/* 4. Roteiros em Destaque */}
                 <HomeItinerarySection
                     title="Featured Itineraries"
-                    subtitle="The top-rated and community-verified picks on VAMO."
+                    subtitle="Day-by-day plans written by people who made the trip."
                     itineraries={featuredItineraries}
                     onSeeAll={() => goToItineraries()}
                     onOpenItinerary={(id) => openItinerary(id, 'featured')}
@@ -385,12 +387,15 @@ export default function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
+                                    {...hover('card')}
                                     // Em % do espaço real: medir pela janela ignora a barra de rolagem e joga o último card para baixo.
                                     style={[styles.destinationCard, viewport >= 920 ? { flexBasis: popularDestinations.length > 4 ? '30%' : '22%', maxWidth: popularDestinations.length > 4 ? '33%' : '25%', height: 200 } : { flexBasis: '45%', maxWidth: '50%' }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
-                                    <DestinationImageCarousel images={dest.images} />
+                                    <View {...hoverZoom()} style={StyleSheet.absoluteFill}>
+                                        <DestinationImageCarousel images={dest.images} />
+                                    </View>
                                     <LinearGradient
                                         colors={['transparent', 'rgba(0,0,0,0.55)']}
                                         style={StyleSheet.absoluteFillObject}
@@ -405,9 +410,9 @@ export default function HomeScreen() {
                     </View>
                 )}
 
-                {/* 7. CTA Carousel */}
+                {/* 7. Convite para virar roteirista */}
                 <View style={{ marginTop: 20 }}>
-                    <CTACarousel />
+                    <SellItinerariesCard />
                 </View>
 
                 {/* 8. Institutional Footer/Why Different */}

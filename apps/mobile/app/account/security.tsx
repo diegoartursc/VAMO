@@ -141,7 +141,7 @@ const s = StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.colors.surfaceLight },
     scroll: { padding: 20, paddingBottom: 60, gap: 14 },
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, padding: 16,
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },

@@ -18,7 +18,7 @@ import { analytics } from '../../services/analytics';
 import { theme } from '../../theme/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = Math.round(SCREEN_WIDTH * 0.82);
+const CARD_WIDTH = Math.min(Math.round(SCREEN_WIDTH * 0.82), 380);
 const CARD_GAP = theme.spacing.md;
 
 interface RecommendedCreatorsSectionProps {
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
         paddingRight: theme.spacing.md,
     },
     cardSkeleton: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: theme.borderRadius.lg,
         padding: 16,
         borderWidth: 1,

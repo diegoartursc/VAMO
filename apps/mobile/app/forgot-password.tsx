@@ -72,7 +72,7 @@ export default function ForgotPasswordScreen() {
     if (sentTo) {
         return (
             <AuthScreenShell>
-                <View style={[s.stateIcon, { backgroundColor: 'rgba(40,201,191,0.12)' }]}>
+                <View style={[s.stateIcon, { backgroundColor: 'rgba(0,110,101,0.12)' }]}>
                     <Ionicons name="mail-unread-outline" size={30} color={theme.colors.primary} />
                 </View>
                 <Text style={s.stateTitle}>Check your email</Text>

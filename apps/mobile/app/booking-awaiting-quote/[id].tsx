@@ -98,9 +98,9 @@ export default function BookingAwaitingQuoteScreen() {
                         {booking.timeline.map((step, index) => {
                             const isLast = index === booking.timeline.length - 1;
                             const statusColor = step.status === 'completed' ? '#16A34A'
-                                : step.status === 'in_progress' ? '#0891B2' : '#CBD5E1';
+                                : step.status === 'in_progress' ? '#0891B2' : '#c3cfca';
                             const bgColor = step.status === 'completed' ? '#DCFCE7'
-                                : step.status === 'in_progress' ? '#CFFAFE' : '#F1F5F9';
+                                : step.status === 'in_progress' ? '#CFFAFE' : '#e7ece6';
                             return (
                                 <View key={step.id} style={styles.timelineStep}>
                                     <View style={styles.timelineLeft}>
@@ -186,7 +186,7 @@ export default function BookingAwaitingQuoteScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F8F9FA' },
+    container: { flex: 1, backgroundColor: '#f3f5ef' },
     errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
     errorText: { fontSize: 18, color: theme.colors.text.secondary, marginTop: 12, marginBottom: 24 },
     errorButton: { paddingHorizontal: 24, paddingVertical: 12, backgroundColor: theme.colors.primary, borderRadius: 8 },
@@ -287,8 +287,8 @@ const styles = StyleSheet.create({
     // View Package Button
     viewPackageButton: {
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-        gap: 8, backgroundColor: '#F1F5F9', borderRadius: 12,
-        paddingVertical: 16, borderWidth: 1, borderColor: '#E2E8F0',
+        gap: 8, backgroundColor: '#e7ece6', borderRadius: 12,
+        paddingVertical: 16, borderWidth: 1, borderColor: '#d8dfda',
     },
     viewPackageButtonText: { color: theme.colors.primary, fontSize: 15, fontWeight: '600' },
 });

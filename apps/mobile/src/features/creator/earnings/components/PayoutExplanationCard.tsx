@@ -79,7 +79,7 @@ export function PayoutExplanationCard() {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.borderLight,

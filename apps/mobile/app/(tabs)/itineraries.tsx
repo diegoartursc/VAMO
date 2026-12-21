@@ -10,7 +10,8 @@ import { CREATOR_REPUTATION_LEVELS } from '../../src/gamification';
 import { IconicSearchBar } from '../../src/components/search/IconicSearchBar';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import { useSearch } from '../../src/hooks/useSearch';
-import { CTACarousel } from '../../src/components/home/CTACarousel';
+import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
+import { parseQuizAnswers, sortByQuiz } from '../../src/utils/quizMatch';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { ItineraryCard } from '../../src/components/cards/ItineraryCard';
 import { CATEGORIES } from '../../src/constants/categories';
@@ -94,11 +95,13 @@ export default function ItinerariesScreen() {
         category: categoryParam,
         intent: intentParam,
         destination: destinationParam,
+        quiz: quizParam,
     } = useLocalSearchParams<{
         sort?: string;
         category?: string;
         intent?: string;
         destination?: string;
+        quiz?: string;
     }>();
     const {
         filters,
@@ -136,10 +139,15 @@ export default function ItinerariesScreen() {
         }
     }, [categoryParam, intentParam, destinationParam]);
 
+    const quizAnswers = useMemo(() => parseQuizAnswers(quizParam), [quizParam]);
+    const showingQuiz = quizAnswers.length > 0 && activeSort === DEFAULT_SORT && !hasActiveFilters;
+
     const itinerariesToShow = useMemo(() => {
         const base = hasActiveFilters ? filteredItineraries : allItineraries;
-        return sortItineraries(base.filter(isPublicItinerary), activeSort);
-    }, [activeSort, hasActiveFilters, filteredItineraries, allItineraries]);
+        const sorted = sortItineraries(base.filter(isPublicItinerary), activeSort);
+        // Respostas do quiz valem enquanto a pessoa não escolher outra ordenação.
+        return activeSort === DEFAULT_SORT ? sortByQuiz(sorted, quizAnswers) : sorted;
+    }, [activeSort, hasActiveFilters, filteredItineraries, allItineraries, quizAnswers]);
 
     /** Zera TODOS os filtros — inclusive a faixa de duração (volta a "Qualquer"). */
     const handleClearAllFilters = useCallback(() => {
@@ -151,6 +159,11 @@ export default function ItinerariesScreen() {
             ...getDurationRange(DEFAULT_DURATION_PRESET),
         });
     }, [applyFilters, setSelectedCategory, setTravelIntent]);
+
+    // Cada quiz começa do zero: filtros de uma busca anterior esconderiam roteiros.
+    useEffect(() => {
+        if (quizParam) handleClearAllFilters();
+    }, [quizParam]);
 
     const activeCategoryLabel = useMemo(() => {
         if (selectedCategories.length === 0) return undefined;
@@ -164,7 +177,9 @@ export default function ItinerariesScreen() {
     // Título reflete apenas filtros reais — nunca a ordenação. A ordenação
     // aparece como subtexto pra não dar a impressão de que "Melhor avaliados"
     // está limitando a lista.
-    const sectionTitle = activeCategoryLabel
+    const sectionTitle = showingQuiz
+        ? 'Your best matches'
+        : activeCategoryLabel
         ? `${activeCategoryLabel} itineraries`
         : filters.destination
         ? `Itineraries in ${filters.destination}`
@@ -375,67 +390,9 @@ export default function ItinerariesScreen() {
                     </View>
                 </View>
 
-                {/* 4️⃣ Community Coming Soon */}
+                {/* Convite para virar roteirista */}
                 <View style={styles.section}>
-                    <View style={styles.communityCard}>
-                        {/* Header */}
-                        <View style={styles.communityHeader}>
-                            <Icon name="users" size={24} color={theme.colors.primary} />
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.communityTitle}>Community</Text>
-                                <Text style={styles.communitySubtitle}>Chat with real travelers</Text>
-                            </View>
-                            <View style={styles.comingSoonBadge}>
-                                <Text style={styles.comingSoonText}>Coming Soon</Text>
-                            </View>
-                        </View>
-
-                        {/* Preview entries - faded */}
-                        <View style={styles.communityPreview}>
-                            {[
-                                { icon: 'landmark' as IconName, name: 'Paris', type: 'Chat', members: 234, user: 'Diego Artur', msg: 'Just got back! The Eiffel Tower at night is unmissable...' },
-                                { icon: 'compass' as IconName, name: 'Cancún', type: 'Chat', members: 189, user: 'Maria Clara', msg: 'Anyone know the best time to go?' },
-                                { icon: 'mountain' as IconName, name: 'Machu Picchu', type: 'Itinerary', members: 67, user: 'Pedro Henrique', msg: 'Remember to bring coca tea for the altitude!' },
-                            ].map((item, idx) => (
-                                <View key={idx} style={[styles.communityEntry, idx < 2 && styles.communityEntryBorder]}>
-                                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.surfaceLight, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Icon name={item.icon} size={20} color={theme.colors.primary} />
-                                    </View>
-                                    <View style={styles.communityEntryContent}>
-                                        <Text style={styles.communityEntryName}>{item.name}</Text>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                            <Icon name="users" size={11} color={theme.colors.primary} />
-                                            <Text style={styles.communityEntryMeta}>
-                                                {item.type} • {item.members} members
-                                            </Text>
-                                        </View>
-                                        <Text style={styles.communityEntryMsg} numberOfLines={1}>
-                                            <Text style={styles.communityEntryUser}>{item.user}: </Text>
-                                            {item.msg}
-                                        </Text>
-                                    </View>
-                                </View>
-                            ))}
-                        </View>
-
-                        {/* CTA */}
-                        <View style={styles.communityFooter}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <Icon name="bell" size={14} color={theme.colors.text.secondary} />
-                                <Text style={styles.communityFooterText}>
-                                    Want to be notified when it launches?
-                                </Text>
-                            </View>
-                            <TouchableOpacity style={styles.communityNotifyButton}>
-                                <Text style={styles.communityNotifyText}>Notify me!</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-
-                {/* CTA Carousel - Auto-Play */}
-                <View style={styles.section}>
-                    <CTACarousel />
+                    <SellItinerariesCard />
                 </View>
 
                 <View style={{ height: 40 }} />
@@ -460,7 +417,7 @@ export default function ItinerariesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
     },
     gradientHeader: {
         paddingTop: 60,
@@ -480,8 +437,8 @@ const styles = StyleSheet.create({
         marginBottom: theme.spacing.sm,
     },
     headerTitle: {
-        fontSize: 24,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 29,
+        fontWeight: '400',
         color: theme.colors.text.inverse,
         marginBottom: 4,
     },
@@ -526,8 +483,8 @@ const styles = StyleSheet.create({
     },
     sortChipTextActive: { color: '#fff' },
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 24,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 4,
     },
@@ -554,7 +511,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.borderLight,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
     },
     listStateTitle: {
         marginTop: 10,
@@ -658,113 +615,5 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: theme.colors.primary,
         fontWeight: '500',
-    },
-    // Community Teaser Card
-    communityCard: {
-        backgroundColor: theme.colors.background,
-        borderRadius: theme.borderRadius.lg,
-        overflow: 'hidden',
-        ...theme.shadows.medium,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    communityHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 16,
-        gap: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.borderLight,
-    },
-    communityIcon: {
-        fontSize: 28,
-    },
-    communityTitle: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-    },
-    communitySubtitle: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        marginTop: 2,
-    },
-    comingSoonBadge: {
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: theme.borderRadius.full,
-    },
-    comingSoonText: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-    },
-    communityPreview: {
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        opacity: 0.55,
-    },
-    communityEntry: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 14,
-        gap: 12,
-    },
-    communityEntryBorder: {
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.borderLight,
-    },
-    communityEntryEmoji: {
-        fontSize: 36,
-    },
-    communityEntryContent: {
-        flex: 1,
-    },
-    communityEntryName: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-        marginBottom: 2,
-    },
-    communityEntryMeta: {
-        fontSize: 12,
-        color: theme.colors.primary,
-        fontWeight: '600',
-        marginBottom: 4,
-    },
-    communityEntryMsg: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        lineHeight: 18,
-    },
-    communityEntryUser: {
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-    },
-    communityFooter: {
-        alignItems: 'center',
-        paddingVertical: 16,
-        paddingHorizontal: 16,
-        borderTopWidth: 1,
-        borderTopColor: theme.colors.borderLight,
-        gap: 10,
-    },
-    communityFooterText: {
-        fontSize: 14,
-        color: theme.colors.text.secondary,
-    },
-    communityNotifyButton: {
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 24,
-        paddingVertical: 10,
-        borderRadius: theme.borderRadius.full,
-    },
-    communityNotifyText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#FFFFFF',
     },
 });

@@ -121,7 +121,7 @@ export default function BudgetStyleGuideSheet({
 const styles = StyleSheet.create({
     backdrop: {
         ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(16, 32, 64, 0.5)',
+        backgroundColor: 'rgba(6,31,45, 0.5)',
     },
     sheet: {
         position: 'absolute',
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 4,
         borderRadius: 999,
-        backgroundColor: '#CBD5E1',
+        backgroundColor: '#c3cfca',
         alignSelf: 'center',
         marginBottom: 12,
     },

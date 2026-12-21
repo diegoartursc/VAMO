@@ -71,8 +71,8 @@ const MODULE_BADGE_CONFIG: Record<string, { label: string; icon: IconName }> = {
 };
 
 // Full module details (for "O que você vai receber" sections in preview/detail)
-const NAVY = '#1A3263';
-const TEAL = '#28C9BF';
+const NAVY = '#102e37';
+const TEAL = '#006e65';
 const NAVY_BG = '#F0F4F8';
 const TEAL_BG = '#F0FAF9';
 

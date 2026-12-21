@@ -15,6 +15,7 @@ import { safeBack } from '../../../utils/navigation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../../theme/theme';
+import { DESKTOP_BAND_COLORS, desktopStyles, useDesktop } from '../../../hooks/useDesktop';
 import { Icon } from '../../../components/common/Icons';
 import { haptics } from '../../../services/haptics';
 import { getCreatorEarnings, getCreatorPayoutStatus, createCreatorOnboardingLink } from '../../../services/api';
@@ -134,9 +135,10 @@ export default function EarningsScreen() {
     );
 
     const isLoading = state === 'loading' && !summary;
+    const { content, page } = useDesktop('detail');
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="light-content" />
             <Header onBack={() => safeBack(router, '/(tabs)/profile')} />
 
@@ -147,7 +149,7 @@ export default function EarningsScreen() {
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.scrollContent}
+                    contentContainerStyle={[styles.scrollContent, content]}
                     refreshControl={
                         <RefreshControl
                             refreshing={refreshing}
@@ -268,13 +270,15 @@ export default function EarningsScreen() {
 }
 
 function Header({ onBack }: { onBack: () => void }) {
+    const { isDesktop, content } = useDesktop('detail');
     return (
         <LinearGradient
-            colors={['#1A3263', '#162A55']}
+            colors={isDesktop ? DESKTOP_BAND_COLORS : ['#102e37', '#1b4d54']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.header}
+            style={[styles.header, isDesktop && desktopStyles.band, isDesktop && { paddingHorizontal: 0 }]}
         >
+            <View style={[content, isDesktop && { paddingHorizontal: 20 }]}>
             <View style={styles.headerTopRow}>
                 <TouchableOpacity
                     onPress={onBack}
@@ -287,15 +291,16 @@ function Header({ onBack }: { onBack: () => void }) {
                     <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
                 </TouchableOpacity>
                 <View style={styles.poweredByBadge}>
-                    <Icon name="shield-check" size={11} color="#28C9BF" />
+                    <Icon name="shield-check" size={11} color="#adf3de" />
                     <Text style={styles.poweredByText}>Powered by Stripe</Text>
                 </View>
             </View>
 
-            <Text style={styles.headerTitle}>My Earnings</Text>
+            <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>My Earnings</Text>
             <Text style={styles.headerSubtitle}>
                 Track your itinerary sales, pending balance and upcoming payouts.
             </Text>
+            </View>
         </LinearGradient>
     );
 }
@@ -363,19 +368,19 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 999,
-        backgroundColor: 'rgba(40,201,191,0.16)',
+        backgroundColor: 'rgba(173,243,222,0.12)',
         borderWidth: 1,
-        borderColor: 'rgba(40,201,191,0.35)',
+        borderColor: 'rgba(173,243,222,0.35)',
     },
     poweredByText: {
         fontSize: 10.5,
         fontWeight: '700',
-        color: '#A7F0EB',
+        color: '#adf3de',
         letterSpacing: 0.4,
     },
     headerTitle: {
-        fontSize: 26,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 30,
+        fontWeight: '400',
         color: '#FFFFFF',
         letterSpacing: -0.5,
     },
@@ -423,7 +428,7 @@ const styles = StyleSheet.create({
         color: theme.colors.text.tertiary,
     },
     salesCard: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.borderLight,

@@ -367,7 +367,7 @@ const CoverCarouselInner = ({
         if (fillParent) return null;
         return (
             <LinearGradient
-                colors={['#1A3263', '#28C9BF']}
+                colors={['#102e37', '#006e65']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.placeholder, { height: resolvedHeight }, { borderRadius }]}

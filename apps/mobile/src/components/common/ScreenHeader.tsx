@@ -78,7 +78,7 @@ const s = StyleSheet.create({
     },
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     backBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-    title: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800', color: theme.colors.text.primary },
+    title: { flex: 1, textAlign: 'center', fontFamily: 'VamoDisplay', fontSize: 21, fontWeight: '400', color: theme.colors.text.primary },
     subtitle: { fontSize: 13, color: theme.colors.text.secondary, marginTop: 6, lineHeight: 18, paddingHorizontal: 4 },
 });
 

@@ -147,7 +147,7 @@ const s = StyleSheet.create({
     },
     sectionTitle: { fontSize: 15, fontWeight: '800', color: theme.colors.text.primary },
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, overflow: 'hidden',
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },
@@ -157,7 +157,7 @@ const s = StyleSheet.create({
     faqQ: { flex: 1, fontSize: 14.5, fontWeight: '600', color: theme.colors.text.primary },
     faqA: { fontSize: 13.5, color: theme.colors.text.secondary, lineHeight: 20, marginTop: 10 },
     supportCard: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, padding: 20, alignItems: 'center',
         borderWidth: 1, borderColor: theme.colors.borderLight,
         marginTop: 4,

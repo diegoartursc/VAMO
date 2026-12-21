@@ -135,7 +135,7 @@ function ThumbnailTile({ url, offset, onPress }: { url: string | null; offset: n
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: theme.borderRadius.lg,
         padding: 16,
         borderWidth: 1,

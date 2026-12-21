@@ -23,20 +23,33 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
     // @ts-ignore — <style> é HTML válido no Expo Web
     <style>{`
         .vamo-picker-focus-ring:focus-within {
-            outline: 2px solid #28C9BF;
+            outline: 2px solid #006e65;
             outline-offset: 2px;
         }
+        input:focus, textarea:focus { outline: none; }
         /* Computador: resposta ao mouse e foco de teclado na cor da marca. */
         @media (min-width: 920px) {
             input:focus-visible, textarea:focus-visible {
-                outline: 2px solid #28C9BF;
+                outline: 2px solid #006e65;
                 outline-offset: 3px;
                 border-radius: 6px;
             }
         }
-        @media (min-width: 920px) and (hover: hover) {
-            [role="button"], [role="link"], [tabindex="0"] { transition: filter .15s ease; }
-            [role="button"]:hover, [role="link"]:hover, [tabindex="0"]:hover { filter: brightness(.96); }
+        /* Mouse: mesmos efeitos do protótipo. Só em quem tem mouse, não em toque. */
+        @media (hover: hover) and (pointer: fine) {
+            [role="button"], [role="link"], [tabindex="0"], [data-hover] {
+                transition: opacity .2s ease, background-color .2s ease, filter .2s ease !important;
+            }
+            /* Só o elemento clicável mais interno responde: fundos de janela e cartões ficam de fora. */
+            [tabindex="0"]:not([data-hover]):not(:empty):not(:has([tabindex="0"])):not(input):not(textarea):hover { opacity: .8 !important; }
+            [data-hover="chip"]:hover { background-color: rgba(255,255,255,.2) !important; }
+            [data-hover="button"]:hover { filter: brightness(.82); }
+            [data-hoverzoom] { transition: transform .55s ease; }
+            [data-hover="card"]:hover [data-hoverzoom] { transform: scale(1.04); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            [data-hoverzoom] { transition: none; }
+            [data-hover="card"]:hover [data-hoverzoom] { transform: none; }
         }
     `}</style>
 ) : null;

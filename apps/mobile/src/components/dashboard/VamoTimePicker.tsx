@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 4,
         borderRadius: 999,
-        backgroundColor: '#CBD5E1',
+        backgroundColor: '#c3cfca',
         marginBottom: 12,
     },
     title: {

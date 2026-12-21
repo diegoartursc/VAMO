@@ -134,8 +134,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     headerTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.title,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
     },
     content: {
@@ -156,8 +157,9 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     heroTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.hero,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         textAlign: 'center',
         marginBottom: 8,
@@ -220,8 +222,9 @@ const styles = StyleSheet.create({
         marginTop: 32,
     },
     faqTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.title,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 16,
     },

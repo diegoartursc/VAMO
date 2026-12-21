@@ -160,14 +160,14 @@ const s = StyleSheet.create({
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
         paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1, borderColor: theme.colors.border,
     },
     chipActive: { backgroundColor: theme.colors.primary + '14', borderColor: theme.colors.primary },
     chipText: { fontSize: 13, fontWeight: '500', color: theme.colors.text.secondary },
     chipTextActive: { color: theme.colors.primary, fontWeight: '700' },
     input: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1, borderColor: theme.colors.border,
         borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14,
         fontSize: 15, color: theme.colors.text.primary,

@@ -16,6 +16,8 @@ export const DESKTOP_WIDTH = {
     form: 640,
     /** Textos corridos e listas simples. */
     reading: 860,
+    /** Detalhes longos com cartões (roteiro comprado, recebimentos). */
+    detail: 1000,
     /** Listagens, painéis e detalhes de roteiro. */
     page: 1240,
 } as const;

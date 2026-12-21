@@ -6,6 +6,7 @@ import { safeBack } from '../../../src/utils/navigation';
 import { sanitizeReturnPath } from '../../../src/utils/creatorProfile';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../../src/theme/theme';
+import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../../src/hooks/useDesktop';
 import { getCreatorById, CreatorDetail } from '../../../src/services/api';
 import { VerifiedBadge } from '../../../src/components/creator/VerifiedBadge';
 import { CreatorAvatar } from '../../../src/components/common/CreatorAvatar';
@@ -18,7 +19,7 @@ import { haptics } from '../../../src/services/haptics';
 type LoadErrorKind = 'not_found' | 'network';
 
 function formatAverageRating(value: number | null | undefined): string {
-    if (value === null || value === undefined) return 'Novo';
+    if (value === null || value === undefined) return 'New';
     return value.toFixed(1);
 }
 
@@ -35,6 +36,8 @@ export default function CreatorDetailScreen() {
         else safeBack(router, '/(tabs)');
     }, [returnPath, router]);
     const insets = useSafeAreaInsets();
+    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - 40, 300, 20) : undefined;
     const [creator, setCreator] = useState<CreatorDetail | null>(null);
     const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
     const [isFollowing, setIsFollowing] = useState(false);
@@ -83,17 +86,17 @@ export default function CreatorDetailScreen() {
     // Renderizado dentro do ScrollView principal para que capa/avatar/nome
     // rolem junto com o resto do conteúdo — só o botão de voltar é fixo.
     const renderHeader = () => (
-        <View style={styles.header}>
+        <View style={[styles.header, isDesktop && desktopStyles.band]}>
             {creator?.coverUrl ? (
                 <>
                     <Image source={{ uri: creator.coverUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
                     <LinearGradient
-                        colors={['rgba(15,32,67,0.35)', 'rgba(15,32,67,0.65)']}
+                        colors={['rgba(6,31,45,0.35)', 'rgba(6,31,45,0.65)']}
                         style={StyleSheet.absoluteFill}
                     />
                 </>
             ) : (
-                <LinearGradient colors={theme.colors.gradients.institutional as any} style={StyleSheet.absoluteFill} />
+                <LinearGradient colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.institutional) as any} style={StyleSheet.absoluteFill} />
             )}
 
             {creator ? (
@@ -138,7 +141,7 @@ export default function CreatorDetailScreen() {
     );
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             {/* Único controle de navegação fixo — capa/avatar/nome rolam
                 normalmente, então o botão precisa do próprio contraste
                 (fundo translúcido) para continuar legível em qualquer ponto. */}
@@ -183,7 +186,7 @@ export default function CreatorDetailScreen() {
                     {renderHeader()}
 
                     {/* CTAs — "Ver roteiros" é a ação principal, "Seguir" é secundário */}
-                    <View style={styles.actionButtons}>
+                    <View style={[styles.actionButtons, content, isDesktop && { maxWidth: 520 }]}>
                         <TouchableOpacity style={styles.primaryButton} onPress={() => { haptics.light(); scrollToItineraries(); }}>
                             <Text style={styles.primaryButtonText}>View itineraries</Text>
                         </TouchableOpacity>
@@ -198,6 +201,7 @@ export default function CreatorDetailScreen() {
                     </View>
 
                     {/* Stats */}
+                    <View style={isDesktop && content}>
                     <View style={styles.statsContainer}>
                         <View style={styles.stat}>
                             <Text style={styles.statValue}>{creator.stats.itinerariesCount}</Text>
@@ -224,10 +228,12 @@ export default function CreatorDetailScreen() {
                         )}
                     </View>
 
+                    </View>
+
                     {/* Destinos — derivados dos roteiros publicados, nunca de campo manual */}
                     {publishedDestinations.length > 0 && (
-                        <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>Destinations with published itineraries</Text>
+                        <View style={[styles.section, content]}>
+                            <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>Destinations with published itineraries</Text>
                             <View style={styles.chipsRow}>
                                 {publishedDestinations.map((d) => (
                                     <View key={d} style={styles.chip}><Text style={styles.chipText}>{d}</Text></View>
@@ -238,15 +244,16 @@ export default function CreatorDetailScreen() {
 
                     {/* Roteiros disponíveis */}
                     <View
-                        style={styles.section}
+                        style={[styles.section, content]}
                         onLayout={(e) => { itinerariesY.current = e.nativeEvent.layout.y; }}
                     >
-                        <Text style={styles.sectionTitle}>Available itineraries</Text>
+                        <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>Available itineraries</Text>
                         {creator.itineraries.length > 0 ? (
-                            <View style={{ gap: 16 }}>
+                            <View style={isDesktop ? desktopStyles.grid : { gap: 16 }}>
                                 {creator.itineraries.map((it) => (
                                     <ItineraryCard
                                         key={it.id}
+                                        width={cardWidth}
                                         itinerary={{ ...it, creator: { id: creator.id, name: creator.name, avatar: creator.avatar } }}
                                         onPress={() => router.push(`/(tabs)/itinerary/${it.id}` as any)}
                                     />
@@ -287,7 +294,7 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(15,32,67,0.55)',
+        backgroundColor: 'rgba(6,31,45,0.55)',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 10,
@@ -318,8 +325,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
     },
     name: {
-        fontSize: 22,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 27,
+        fontWeight: '400',
         color: theme.colors.text.inverse,
         textAlign: 'center',
     },
@@ -437,8 +444,8 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     sectionTitle: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 22,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 12,
     },

@@ -19,8 +19,8 @@ export default function WhyDifferent() {
         },
         {
             icon: '✓',
-            title: 'No risk',
-            description: 'Verified itineraries + secure checkout'
+            title: 'Secure checkout',
+            description: 'Payments processed by Stripe'
         }
     ];
 

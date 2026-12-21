@@ -59,7 +59,7 @@ const s = StyleSheet.create({
     heroTagline: { fontSize: 14, color: theme.colors.text.secondary, marginTop: 6, textAlign: 'center' },
     card: {
         flexDirection: 'row', gap: 14,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, padding: 16, marginBottom: 12,
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },

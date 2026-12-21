@@ -51,7 +51,7 @@ const DEFAULT_MAX_MODULES = 3;
 /** Padding horizontal do painel — precisa bater com `styles.panel`. */
 export const PANEL_PADDING_HORIZONTAL = 10;
 /** Coluna fixa do rótulo — mantém "Style" e "Includes" alinhados verticalmente. */
-const LABEL_COLUMN_WIDTH = 44;
+const LABEL_COLUMN_WIDTH = 52;
 const LABEL_GAP = 8;
 
 export function ItinerarySummaryPanel({

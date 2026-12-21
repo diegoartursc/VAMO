@@ -108,7 +108,7 @@ export default function ResetPasswordScreen() {
     if (status === 'success') {
         return (
             <AuthScreenShell>
-                <View style={[s.stateIcon, { backgroundColor: 'rgba(40,201,191,0.12)' }]}>
+                <View style={[s.stateIcon, { backgroundColor: 'rgba(0,110,101,0.12)' }]}>
                     <Ionicons name="checkmark-circle-outline" size={34} color={theme.colors.primary} />
                 </View>
                 <Text style={s.stateTitle}>Password changed successfully</Text>

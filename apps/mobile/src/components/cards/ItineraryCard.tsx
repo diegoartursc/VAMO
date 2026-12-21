@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'r
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/theme';
+import { hover, hoverZoom } from '../../utils/hover';
 import { Icon } from '../common/Icons';
 import { CoverCarousel } from '../common/CoverCarousel';
 import { VerifiedBadge } from '../creator/VerifiedBadge';
@@ -132,6 +133,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
 
     return (
         <TouchableOpacity
+            {...hover('card')}
             style={[styles.card, width ? { width } : {}]}
             onPress={onPress}
             activeOpacity={0.92}
@@ -143,19 +145,21 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                     quase inteira (contain), e as sobras são preenchidas
                     com o próprio fundo blurred — sem barra preta/branca,
                     sem corte agressivo do destino. */}
-                <CoverCarousel
-                    images={getCoverImages(itinerary)}
-                    // Largura da capa = largura do card menos a borda dos dois
-                    // lados. Sem isso o carrossel usava a largura da JANELA e,
-                    // no desktop, a capa 4:3 de um card de 300px ficava com
-                    // ~1440px de altura.
-                    width={Math.max(1, cardWidth - CARD_BORDER_WIDTH * 2)}
-                    aspectRatio={4 / 3}
-                    focalPoint={getCoverFocalPoint(itinerary)}
-                    coverMode="containWithBlurredBg"
-                    dotsBottom={44}
-                    showCounter={false}
-                />
+                <View {...hoverZoom()}>
+                    <CoverCarousel
+                        images={getCoverImages(itinerary)}
+                        // Largura da capa = largura do card menos a borda dos dois
+                        // lados. Sem isso o carrossel usava a largura da JANELA e,
+                        // no desktop, a capa 4:3 de um card de 300px ficava com
+                        // ~1440px de altura.
+                        width={Math.max(1, cardWidth - CARD_BORDER_WIDTH * 2)}
+                        aspectRatio={4 / 3}
+                        focalPoint={getCoverFocalPoint(itinerary)}
+                        coverMode="containWithBlurredBg"
+                        dotsBottom={44}
+                        showCounter={false}
+                    />
+                </View>
 
                 {/* Gradiente inferior na imagem para leitura */}
                 <LinearGradient
@@ -324,7 +328,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: theme.borderRadius.xl,
         overflow: 'hidden',
         marginBottom: 20,
@@ -336,6 +340,7 @@ const styles = StyleSheet.create({
     // ── Imagem ──
     imageWrapper: {
         position: 'relative',
+        overflow: 'hidden',
     },
     imageGradient: {
         position: 'absolute',
@@ -510,7 +515,7 @@ const styles = StyleSheet.create({
         borderRadius: 22,
         borderWidth: 1.5,
         borderColor: theme.colors.primary + '40',
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
     },

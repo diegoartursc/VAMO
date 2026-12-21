@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         borderWidth: 2,
         borderColor: theme.colors.border,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
     },
     intentCardActive: {
         borderColor: theme.colors.primary,

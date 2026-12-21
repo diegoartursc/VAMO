@@ -63,7 +63,7 @@ export default function DecisionAssistant({ visible, onClose }: DecisionAssistan
             setAnswers([]);
 
             // Always navigate to itineraries
-            router.push(`/(tabs)/itineraries`);
+            router.push({ pathname: '/(tabs)/itineraries', params: { quiz: newAnswers.join(',') } });
         }
     };
 
@@ -116,7 +116,7 @@ export default function DecisionAssistant({ visible, onClose }: DecisionAssistan
 
                     {/* Footer hint */}
                     <Text style={styles.hint}>
-                        Let's find the ideal itinerary for you
+                        We'll show the itineraries that match your answers first
                     </Text>
                 </View>
             </BlurView>
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         padding: 18,
         borderRadius: 16,
         borderWidth: 1,
