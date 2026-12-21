@@ -24,6 +24,7 @@ import { Href, Link, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BASE_CURRENCY, CREATOR_SHARE_PERCENT, formatMoney } from '@vamo/shared/itinerary';
+import { OPERATED_BY, SUPPORT_EMAIL } from '@vamo/shared/legal';
 
 import VamoButton from '../../components/common/VamoButton';
 import VamoLogo from '../../components/common/VamoLogo';
@@ -343,14 +344,14 @@ export default function WelcomeScreen() {
                     <View>
                         <VamoLogo size={88} />
                         <Body style={{ fontSize: 14, lineHeight: 21, color: ON_NIGHT, marginTop: 8 }}>© 2026 VAMO. All rights reserved.</Body>
-                        <Body style={{ fontSize: 13, lineHeight: 20, color: '#a9c0bd' }}>VAMO is operated by Araujos Business LLC</Body>
+                        <Body style={{ fontSize: 13, lineHeight: 20, color: '#a9c0bd' }}>{OPERATED_BY}</Body>
                     </View>
                     <View style={s.footerLinks}>
                         <TextLink href={'/legal/terms' as Href} label="Terms" />
                         <TextLink href={'/legal/privacy' as Href} label="Privacy" />
                         <TextLink href={'/legal/refunds' as Href} label="Refunds" />
                         <TextLink href="/help" label="Help" />
-                        <TextLink href={'mailto:contact@vamotrips.com' as Href} label="contact@vamotrips.com" />
+                        <TextLink href={`mailto:${SUPPORT_EMAIL}` as Href} label={SUPPORT_EMAIL} />
                     </View>
                 </View>
             </View>
