@@ -11,7 +11,7 @@ import {
     SafeAreaView,
     ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { notify } from '../../src/utils/notify';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -31,6 +31,7 @@ import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
 import { CoverCarousel } from '../../src/components/common/CoverCarousel';
+import { isFirstVisit, markWelcomeSeen } from '../../src/features/welcome/firstVisit';
 
 
 const { width } = Dimensions.get('window');
@@ -130,7 +131,18 @@ const HeroHeader = ({
 
 
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
-export default function HomeScreen() {
+/** Primeira visita no navegador passa antes pela página de boas-vindas. */
+export default function HomeRoute() {
+    const firstVisit = isFirstVisit();
+    useEffect(() => {
+        // Chegou à Home sem precisar da página (link direto, sessão salva):
+        // não mostrar depois, no meio do uso.
+        if (!firstVisit) markWelcomeSeen();
+    }, [firstVisit]);
+    return firstVisit ? <Redirect href="/welcome" /> : <HomeScreen />;
+}
+
+function HomeScreen() {
     const router = useRouter();
     const {
         applyFilters,
