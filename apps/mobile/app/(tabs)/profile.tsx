@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    Platform, Dimensions, Animated, Share,
+    Dimensions, Animated, Share,
     Image, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,6 +10,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
+import { WEB_BASE_URL } from '../../src/services/sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -23,7 +24,6 @@ import {
     updateMyCover,
     type TravelerPassportStats,
 } from '../../src/services/api';
-import { openExternalUrl as openSafeExternalUrl } from '../../src/utils/externalLinks';
 import { confirm } from '../../src/utils/confirm';
 import { notify } from '../../src/utils/notify';
 import { calculateTravelerProgress } from '../../src/gamification';
@@ -227,24 +227,12 @@ export default function ProfileScreen() {
         console.log('[profile] isAuthenticated:', isAuthenticated, '| userId:', user?.travelerId, '| email:', user?.email);
     }, [isAuthenticated, user]);
 
-    const openExternalUrl = async (url: string, fallbackMessage = 'We couldn\'t open this link right now.') => {
-        await openSafeExternalUrl(url, { fallbackMessage });
-    };
-
-    const handleRateApp = () => {
-        haptics.success();
-        const storeUrl = Platform.OS === 'ios'
-            ? 'https://apps.apple.com/app/id1234567890'
-            : 'https://play.google.com/store/apps/details?id=com.vamo';
-        openExternalUrl(storeUrl, 'The app store isn\'t available right now.');
-    };
-
     const handleShareApp = async () => {
         haptics.light();
         try {
             await Share.share({
                 title: 'VAMO',
-                message: 'Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. https://vamo.app',
+                message: `Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. ${WEB_BASE_URL}`,
             });
         } catch {
             notify({ title: 'Share', message: 'We couldn\'t open sharing right now.', variant: 'error' });
@@ -679,11 +667,10 @@ export default function ProfileScreen() {
                     </View>
                 </View>
 
-                {/* ══════════ RATING ══════════ */}
+                {/* ══════════ SHARE ══════════ */}
                 <View style={styles.sectionSpaced}>
-                    <Text style={styles.sectionTitle}>Rating</Text>
+                    <Text style={styles.sectionTitle}>Share</Text>
                     <View style={styles.sectionCard}>
-                        <SettingItem icon="star" title="Rate the app" onPress={handleRateApp} />
                         <SettingItem icon="share" title="Share with friends" onPress={handleShareApp} isLast />
                     </View>
                 </View>
