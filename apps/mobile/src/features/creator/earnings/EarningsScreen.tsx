@@ -1,3 +1,4 @@
+import {StudioHeading} from '../../../components/v6/Studio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     ActivityIndicator,
@@ -269,40 +270,8 @@ export default function EarningsScreen() {
     );
 }
 
-function Header({ onBack }: { onBack: () => void }) {
-    const { isDesktop, content } = useDesktop('detail');
-    return (
-        <LinearGradient
-            colors={isDesktop ? DESKTOP_BAND_COLORS : ['#102e37', '#1b4d54']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.header, isDesktop && desktopStyles.band, isDesktop && { paddingHorizontal: 0 }]}
-        >
-            <View style={[content, isDesktop && { paddingHorizontal: 20 }]}>
-            <View style={styles.headerTopRow}>
-                <TouchableOpacity
-                    onPress={onBack}
-                    style={styles.backButton}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    hitSlop={8}
-                >
-                    <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
-                </TouchableOpacity>
-                <View style={styles.poweredByBadge}>
-                    <Icon name="shield-check" size={11} color="#adf3de" />
-                    <Text style={styles.poweredByText}>Powered by Stripe</Text>
-                </View>
-            </View>
-
-            <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>My Earnings</Text>
-            <Text style={styles.headerSubtitle}>
-                Track your itinerary sales, pending balance and upcoming payouts.
-            </Text>
-            </View>
-        </LinearGradient>
-    );
+function Header({onBack}:{onBack:()=>void}){
+    return <StudioHeading title="Earnings" subtitle="Powered by Stripe · Track your itinerary sales, pending balance and upcoming payouts." onBack={onBack}/>;
 }
 
 function LoadingState() {

@@ -1,3 +1,4 @@
+import {Actions,Box,Btn,H3,P} from '../../../components/v6';
 /**
  * Seções do Portal do Roteirista (/created-itineraries) que vieram do antigo
  * CreatorDashboard do Perfil: hero azul institucional com saudação, card de
@@ -25,30 +26,11 @@ export function CreatorPortalHero({
     onCreate: () => void;
     onSeeList: () => void;
 }) {
-    return (
-        <LinearGradient
-            colors={['#102e37', '#1b4d54']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={s.hero}
-        >
-            <Text style={s.heroEyebrow}>CREATOR PORTAL</Text>
-            <Text style={s.heroTitle}>{userName ? `Hi, ${userName}` : 'Creator Portal'}</Text>
-            <Text style={s.heroSubtitle}>
-                Manage your itineraries, track sales and see how your experiences perform.
-            </Text>
-            <View style={[s.heroCtas, isWide ? s.heroCtasWide : s.heroCtasNarrow]}>
-                <TouchableOpacity style={[s.heroBtn, s.heroPrimary]} onPress={onCreate} activeOpacity={0.85}>
-                    <Ionicons name="add-circle-outline" size={16} color={theme.colors.secondary} />
-                    <Text style={s.heroPrimaryText}>New itinerary</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[s.heroBtn, s.heroSecondary]} onPress={onSeeList} activeOpacity={0.85}>
-                    <Ionicons name="albums-outline" size={16} color="#fff" />
-                    <Text style={s.heroSecondaryText}>My itineraries</Text>
-                </TouchableOpacity>
-            </View>
-        </LinearGradient>
-    );
+    return <Box>
+        <H3 first>{userName ? 'Hi, '+userName : 'Creator studio'}</H3>
+        <P>Manage your itineraries, track sales and see how your experiences perform.</P>
+        <Actions><Btn label="New itinerary" onPress={onCreate}/><Btn soft label="My itineraries" onPress={onSeeList}/></Actions>
+    </Box>;
 }
 
 /**

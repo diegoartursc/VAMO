@@ -1,3 +1,6 @@
+import {Head,Box,Small,H3,Btn,Actions,Crumb,Gallery,C,Blank,Page,Loading} from '../src/components/v6';
+import MediaLightbox from '../src/components/common/MediaLightbox';
+import {getAllPhotos} from '../src/utils/itineraryMedia';
 /**
  * VAMO Mobile — Prévia do Roteiro
  *
@@ -152,6 +155,7 @@ function buildManualEntries(form: ItineraryFormState) {
 
 export default function ItineraryPreviewScreen() {
     const router = useRouter();
+    const [viewPhoto,setViewPhoto]=React.useState<number|null>(null);
     const { isDesktop, content, page, contentWidth } = useDesktop('detail');
     const { user } = useAuth();
     const [form, setForm] = useState<ItineraryFormState | null>(null);
@@ -214,32 +218,10 @@ export default function ItineraryPreviewScreen() {
     // Hooks devem ser chamados em ordem consistente — manter antes de qualquer early return.
     const manualEntries = useMemo(() => form ? buildManualEntries(form) : [], [form]);
 
-    if (loading) {
-        return (
-            <View style={[styles.container, { alignItems: 'center', justifyContent: 'center' }]}>
-                <ActivityIndicator color={theme.colors.primary} />
-            </View>
-        );
-    }
-
-    if (!form) {
-        return (
-            <View style={[styles.container, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
-                <Ionicons name="alert-circle-outline" size={48} color={theme.colors.text.tertiary} />
-                <Text style={{ marginTop: 12, fontSize: 16, color: theme.colors.text.secondary, textAlign: 'center' }}>
-                    We couldn't load the preview. Go back to editing and try again.
-                </Text>
-                <TouchableOpacity onPress={() => safeBack(router, '/created-itineraries')} style={[styles.ghostBtn, { marginTop: 20 }]}>
-                    <Text style={styles.ghostBtnText}>Back</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    }
-
-    // ─── Derivados (mesma lógica da tela pública) ──────────────────
-    // Usa getCoverImages (utilitário central que cobre highlightPhotos +
-    // images + mediaUrls e dedup). CoverCarousel mostra fallback elegante
-    // quando o array volta vazio — sem precisar de URL placeholder.
+    if (loading) return <Page><Loading label="Loading preview…"/></Page>;
+    if (!form) return <Page fallback="/created-itineraries"><Blank icon="BookOpen" title="Preview unavailable"
+        text="We couldn’t load the preview. Go back to editing and try again."
+        action="Back to editing" onPress={()=>safeBack(router,'/created-itineraries')}/></Page>;
     const heroSafe = getCoverImages(form);
 
     const priceNumber = form.price > 0 ? form.price : 0;
@@ -297,55 +279,12 @@ export default function ItineraryPreviewScreen() {
             <StatusBar barStyle="light-content" />
 
             <ScrollView style={styles.scrollView} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
-                {/* ── HERO (idêntico ao detalhe público) ── */}
-                <View style={[styles.heroContainer, isDesktop && styles.heroDesktop]}>
-                    <CoverCarousel
-                        images={heroSafe}
-                        height={420}
-                        width={isDesktop ? contentWidth : undefined}
-                        focalPoint={getCoverFocalPoint(form)}
-                        panEnabled={false}
-                    />
-                    <LinearGradient
-                        colors={['transparent', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.6)']}
-                        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 }}
-                        pointerEvents="none"
-                    />
-
-                    <BlurView intensity={80} tint="dark" style={styles.navBlur}>
-                        <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/created-itineraries')}>
-                            <Ionicons name="arrow-back" size={24} color="#fff" />
-                        </TouchableOpacity>
-                        <View style={styles.navActions}>
-                            {/* Ações desabilitadas na prévia */}
-                            <TouchableOpacity
-                                style={[styles.navIconButton, styles.navIconDisabled]}
-                                onPress={showDisabledHint}
-                                activeOpacity={0.85}
-                            >
-                                <Ionicons name="heart-outline" size={22} color="rgba(255,255,255,0.55)" />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.navIconButton, styles.navIconDisabled]}
-                                onPress={showDisabledHint}
-                                activeOpacity={0.85}
-                            >
-                                <Ionicons name="share-outline" size={22} color="rgba(255,255,255,0.55)" />
-                            </TouchableOpacity>
-                        </View>
-                    </BlurView>
-
-                    {/* Badge discreta de prévia */}
-                    <View style={styles.previewBadgeWrap} pointerEvents="none">
-                        <View style={styles.previewBadge}>
-                            <Ionicons name="eye-outline" size={13} color="#102e37" />
-                            <Text style={styles.previewBadgeText}>Preview</Text>
-                        </View>
-                    </View>
-                </View>
-
-                {/* ── CONTENT SHEET ── */}
-                <View style={[styles.contentSheet, isDesktop && styles.sheetDesktop]}>
+                <View style={{paddingHorizontal:20,paddingTop:24,backgroundColor:C.paper}}>
+                    <Crumb fallback="/created-itineraries"/>
+                    <Gallery photos={heroSafe} onOpen={setViewPhoto}/>
+                    {viewPhoto!==null&&<MediaLightbox media={getAllPhotos(form)} initialIndex={viewPhoto} title={form.title} onClose={()=>setViewPhoto(null)}/>}
+                    <Head title={form.destination||'Itinerary preview'} eyebrow={'Preview · '+(form.duration||0)+' days'}/>
+                    <Actions><Btn label="Favorite" icon="Heart" soft onPress={showDisabledHint}/><Btn label="Share" soft icon="ArrowUpRight" onPress={showDisabledHint}/></Actions>
                     {/* Aviso de modo prévia (discreto, no topo do conteúdo) */}
                     <View style={styles.previewNotice}>
                         <Ionicons name="information-circle" size={16} color={theme.colors.primary} />
@@ -410,51 +349,14 @@ export default function ItineraryPreviewScreen() {
                     </View>
 
                     {/* Preço + CTA (desabilitados) */}
-                    <LinearGradient
-                        colors={['#102e37', '#1b4d54']}
-                        style={styles.priceSection}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                    >
-                        <View>
-                            <Text style={[styles.priceLabel, { color: 'rgba(255,255,255,0.65)' }]}>Complete itinerary</Text>
-                            <View style={styles.priceRow}>
-                                <Text style={[styles.priceSymbol, { color: '#adf3de' }]}>{getCurrencySymbol(form.currency)}</Text>
-                                <Text style={[styles.priceValue, { color: '#FFFFFF' }]}>
-                                    {effectivePrice > 0
-                                        ? effectivePrice.toFixed(2)
-                                        : '—'}
-                                </Text>
-                            </View>
-                            {promoNumber > 0 && priceNumber > 0 ? (
-                                <Text style={styles.priceStrikethrough}>
-                                    de {formatMoney(priceNumber)}
-                                </Text>
-                            ) : null}
-                            <Text style={[styles.priceNote, { color: 'rgba(255,255,255,0.5)' }]}>
-                                • {effectivePrice > 0 ? 'Instant access after purchase' : 'Set a sale price'}
-                            </Text>
-                        </View>
-                        <View style={styles.priceCtas}>
-                            <TouchableOpacity
-                                style={[styles.cartCta, styles.ctaDisabled]}
-                                onPress={showDisabledHint}
-                                activeOpacity={0.7}
-                            >
-                                <Ionicons name="cart-outline" size={20} color="rgba(255,255,255,0.45)" />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.buyButton, styles.ctaDisabled]}
-                                onPress={showDisabledHint}
-                                activeOpacity={0.7}
-                            >
-                                <Ionicons name="lock-closed" size={14} color="#fff" />
-                                <Text style={styles.buyButtonText}>Buy Now</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </LinearGradient>
-                    <Text style={styles.disabledHint}>Unavailable in preview — actions are enabled after approval</Text>
-
+                    <Box>
+                       <Small>Complete itinerary</Small>
+                       <H3>{effectivePrice>0?formatMoney(effectivePrice,form.currency):'Set a sale price'}</H3>
+                       {promoNumber>0&&priceNumber>0&&<Small>Previously {formatMoney(priceNumber,form.currency)}</Small>}
+                       {effectivePrice>0&&<Small>Instant access after purchase</Small>}
+                       <Actions><Btn label="Buy now" onPress={showDisabledHint}/><Btn label="Add to cart" soft onPress={showDisabledHint}/></Actions>
+                       <Small>Unavailable in preview — actions are enabled after approval</Small>
+                    </Box>
                     {/* Aviso: Produto Digital */}
                     <View style={styles.productNotice}>
                         <Ionicons name="information-circle" size={18} color={theme.colors.primary} />
