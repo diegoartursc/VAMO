@@ -60,7 +60,7 @@ const CURRENCY_SYMBOL: Record<string, string> = CURRENCIES.reduce(
     {} as Record<string, string>,
 );
 
-function pickDisplayCost(data: any): string | null {
+export function pickDisplayCost(data: any): string | null {
     if (!data || typeof data !== 'object') return null;
 
     // 1. Shape canônico novo: data.cost = { value, currency }
