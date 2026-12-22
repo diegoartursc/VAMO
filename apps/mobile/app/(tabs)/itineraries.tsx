@@ -1,33 +1,28 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../src/hooks/useDesktop';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../../src/theme/theme';
 import { RecommendedCreatorsSection } from '../../src/components/creator/RecommendedCreatorsSection';
-import { ErrorState } from '../../src/components/common/ErrorState';
 import { CREATOR_REPUTATION_LEVELS } from '../../src/gamification';
-import { IconicSearchBar } from '../../src/components/search/IconicSearchBar';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import { useSearch } from '../../src/hooks/useSearch';
 import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
 import { parseQuizAnswers, sortByQuiz } from '../../src/utils/quizMatch';
-import { Icon, IconName } from '../../src/components/common/Icons';
-import { ItineraryCard } from '../../src/components/cards/ItineraryCard';
+import { ItineraryGrid } from '../../src/components/cards/ItineraryCard';
+import { Blank, C, Fold, Ic, ListHead, Loading, Page, SANS, TrustLine, useV6 } from '../../src/components/v6';
 import { CATEGORIES } from '../../src/constants/categories';
 import { DEFAULT_DURATION_PRESET, getDurationRange } from '../../src/constants/durationPresets';
 import { isPublicItinerary } from '../../src/utils/searchUtils';
 
 // Critérios de ORDENAÇÃO (não filtro). Cada opção apenas reorganiza a
 // lista — nunca esconde resultados. "relevance" é o estado padrão.
-const SORT_OPTIONS: { key: string; label: string; icon: IconName }[] = [
-    { key: 'relevance', label: 'Most relevant',  icon: 'compass' },
-    { key: 'popular',   label: 'Most popular',   icon: 'star' },
-    { key: 'sales',     label: 'Best sellers',    icon: 'shopping-cart' },
-    { key: 'rating',    label: 'Top rated', icon: 'award' },
-    { key: 'newest',    label: 'What\'s new',        icon: 'gem' },
-    { key: 'price_asc', label: 'Lowest price',      icon: 'wallet' },
-    { key: 'price_desc',label: 'Highest price',      icon: 'trophy' },
+const SORT_OPTIONS: { key: string; label: string }[] = [
+    { key: 'relevance', label: 'Most relevant' },
+    { key: 'popular',   label: 'Most popular' },
+    { key: 'sales',     label: 'Best sellers' },
+    { key: 'rating',    label: 'Top rated' },
+    { key: 'newest',    label: 'What\'s new' },
+    { key: 'price_asc', label: 'Lowest price' },
+    { key: 'price_desc',label: 'Highest price' },
 ];
 
 const SORT_LABELS: Record<string, string> = Object.fromEntries(
@@ -96,12 +91,15 @@ export default function ItinerariesScreen() {
         intent: intentParam,
         destination: destinationParam,
         quiz: quizParam,
+        run: quizRun,
     } = useLocalSearchParams<{
         sort?: string;
         category?: string;
         intent?: string;
         destination?: string;
         quiz?: string;
+        /** Muda a cada quiz terminado, mesmo com respostas iguais às anteriores. */
+        run?: string;
     }>();
     const {
         filters,
@@ -163,7 +161,7 @@ export default function ItinerariesScreen() {
     // Cada quiz começa do zero: filtros de uma busca anterior esconderiam roteiros.
     useEffect(() => {
         if (quizParam) handleClearAllFilters();
-    }, [quizParam]);
+    }, [quizParam, quizRun]);
 
     const activeCategoryLabel = useMemo(() => {
         if (selectedCategories.length === 0) return undefined;
@@ -174,446 +172,136 @@ export default function ItinerariesScreen() {
         return `${labels.slice(0, 2).join(' or ')} +${labels.length - 2}`;
     }, [selectedCategories]);
 
-    // Título reflete apenas filtros reais — nunca a ordenação. A ordenação
-    // aparece como subtexto pra não dar a impressão de que "Melhor avaliados"
-    // está limitando a lista.
-    const sectionTitle = showingQuiz
+    // Título reflete apenas filtros reais, nunca a ordenação.
+    const title = showingQuiz
         ? 'Your best matches'
+        : filters.destination
+        ? `Results for “${filters.destination}”`
         : activeCategoryLabel
         ? `${activeCategoryLabel} itineraries`
-        : filters.destination
-        ? `Itineraries in ${filters.destination}`
-        : 'Itineraries found';
+        : hasActiveFilters
+        ? 'Itineraries found'
+        : 'All itineraries';
 
-    const sortLabel = SORT_LABELS[activeSort] ?? SORT_LABELS[DEFAULT_SORT];
-    const resultsCount = itinerariesToShow.length;
-
-    const { isDesktop, content, page, contentWidth } = useDesktop();
-    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - theme.spacing.md * 2, 300, 20) : undefined;
+    const { pad } = useV6();
 
     return (
-        <View style={[styles.container, page]}>
-            {/* Header with Gradient */}
-            <LinearGradient
-                colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.institutional) as unknown as [string, string]}
-                style={[styles.gradientHeader, isDesktop && desktopStyles.band, isDesktop && styles.headerDesktop]}
+        <View style={styles.container}>
+            <Page
+                crumb={false}
+                overlay={(
+                    <SearchModal
+                        visible={searchModalVisible}
+                        onClose={() => setSearchModalVisible(false)}
+                        onSearch={(newFilters) => {
+                            applyFilters(newFilters);
+                            setSearchModalVisible(false);
+                        }}
+                        context="itineraries"
+                        initialFilters={filters}
+                    />
+                )}
             >
-                <View style={[styles.headerContent, content]}>
-                    <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>Traveler Itineraries</Text>
-                    <Text style={styles.headerSubtitle}>
-                        Explore detailed itineraries from people who've lived each destination
-                    </Text>
-                </View>
-            </LinearGradient>
-
-            {/* Iconic Search Bar */}
-            <View style={[styles.searchWrapper, content]}>
-                <IconicSearchBar
-                    placeholder="Find traveler itineraries"
-                    onPress={() => setSearchModalVisible(true)}
-                />
-            </View>
-
-            <ScrollView style={styles.content} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
-                {/* Ordenação — chips que só reorganizam, nunca filtram a lista */}
-                <View style={[styles.sortChipsRow, page]}>
-                    <Text style={styles.sortChipsLabel}>Sort by</Text>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-                    >
-                        {SORT_OPTIONS.map((f) => {
-                            const active = activeSort === f.key;
-                            return (
-                                <TouchableOpacity
-                                    key={f.key}
-                                    style={[styles.sortChip, active && styles.sortChipActive]}
-                                    onPress={() => setActiveSort(f.key)}
-                                    activeOpacity={0.85}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected: active }}
-                                >
-                                    <Icon
-                                        name={f.icon}
-                                        size={14}
-                                        color={active ? '#fff' : theme.colors.primary}
-                                        strokeWidth={2.2}
-                                    />
-                                    <Text style={[styles.sortChipText, active && styles.sortChipTextActive]}>
-                                        {f.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </ScrollView>
-                </View>
-
-                {/* 1. Lista pública de roteiros digitais */}
-                <View style={styles.section}>
-                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                        <View style={{ flex: 1 }}>
-                            <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>{sectionTitle}</Text>
-                            {!loading && resultsCount > 0 && (
-                                <Text style={styles.sectionMeta}>
-                                    {resultsCount} {resultsCount === 1 ? 'itinerary' : 'itineraries'}
-                                    {'  ·  '}
-                                    Sorted by <Text style={styles.sectionMetaStrong}>{sortLabel}</Text>
-                                </Text>
-                            )}
-                        </View>
-                        {hasActiveFilters && (
-                            <TouchableOpacity
-                                onPress={handleClearAllFilters}
-                            >
-                                <Text style={{ color: theme.colors.primary, fontSize: 13, fontWeight: '600' }}>
-                                    Clear filters
-                                </Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-
-                    {loading ? (
-                        <View style={styles.listState}>
-                            <ActivityIndicator color={theme.colors.primary} />
-                            <Text style={styles.listStateText}>Loading digital itineraries...</Text>
-                        </View>
-                    ) : error ? (
-                        <View style={styles.listState}>
-                            <ErrorState
-                                compact
-                                title="Couldn't load itineraries"
-                                message={error}
-                                onRetry={reload}
-                            />
-                        </View>
-                    ) : itinerariesToShow.length === 0 ? (
-                        <View style={styles.listState}>
-                            <Icon name="search" size={32} color={theme.colors.text.tertiary} />
-                            <Text style={styles.listStateTitle}>
-                                {hasActiveFilters
-                                    ? 'No itineraries found for the selected filters.'
-                                    : 'No itineraries available yet.'}
-                            </Text>
-                            <Text style={styles.listStateText}>
-                                {hasActiveFilters
-                                    ? 'Adjust the filters or explore all active itineraries.'
-                                    : 'New itineraries will be published here soon.'}
-                            </Text>
-                            {hasActiveFilters && (
-                                <TouchableOpacity
-                                    style={styles.listStateButton}
-                                    onPress={handleClearAllFilters}
-                                    activeOpacity={0.85}
-                                >
-                                    <Text style={styles.listStateButtonText}>Clear filters</Text>
-                                </TouchableOpacity>
-                            )}
-                        </View>
-                    ) : (
-                        <View style={isDesktop && [desktopStyles.grid, styles.gridDesktop]}>
-                            {itinerariesToShow.map((itinerary) => (
-                                <ItineraryCard
-                                    key={itinerary.id}
-                                    width={cardWidth}
-                                    itinerary={itinerary}
-                                    onPress={() => router.push(`/itinerary/${itinerary.id}`)}
-                                />
-                            ))}
-                        </View>
-                    )}
-                </View>
-
-                {/* 2️⃣ Criadores recomendados — componente próprio (busca, estado,
-                    copy contextual e analytics isolados de itineraries.tsx). */}
-                <RecommendedCreatorsSection
-                    destination={filters.destination || undefined}
-                    categories={selectedCategories.length ? selectedCategories : undefined}
-                    hasResults={itinerariesToShow.length > 0}
-                    hasActiveFilters={hasActiveFilters}
-                    onOpenCreator={(creatorId) => router.push(`/creator/${creatorId}`)}
-                    onOpenItinerary={(itineraryId) => router.push(`/itinerary/${itineraryId}`)}
+                <ListHead
+                    title={title}
+                    action={hasActiveFilters ? 'Clear filters' : 'Back to search'}
+                    icon={hasActiveFilters ? 'X' : 'ArrowLeft'}
+                    iconFirst
+                    onPress={hasActiveFilters ? handleClearAllFilters : () => router.push('/')}
                 />
 
-                {/* 3️⃣ Reputação dos Roteiristas (Trilha do Roteirista) */}
-                <View style={styles.section}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Icon name="shield-check" size={18} color={theme.colors.primary} strokeWidth={2} />
-                        <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>Creator Reputation</Text>
-                    </View>
-                    <Text style={styles.sectionSubtitle}>
-                        Understand the level of experience and trust behind each itinerary — the same track used on each creator's profile.
-                    </Text>
+                {/* Ordenação só reorganiza; "Filters" abre a busca com destino, duração e categorias. */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginHorizontal: -pad, marginBottom: 22 }}
+                    contentContainerStyle={{ gap: 7, paddingHorizontal: pad }}
+                >
+                    <Pill label="Filters" icon onPress={() => setSearchModalVisible(true)} />
+                    {SORT_OPTIONS.map((option) => (
+                        <Pill
+                            key={option.key}
+                            label={option.label}
+                            selected={activeSort === option.key}
+                            onPress={() => setActiveSort(option.key)}
+                        />
+                    ))}
+                </ScrollView>
 
-                    {/* Trilha vertical: passo numerado + linha conectando os níveis.
-                        Config vem 100% de CREATOR_REPUTATION_LEVELS (fonte única
-                        compartilhada com backend) — nada escrito manualmente aqui. */}
-                    <View style={[styles.badgesGrid, isDesktop && desktopStyles.grid]}>
-                        {CREATOR_REPUTATION_LEVELS.map((config, index) => {
-                            const isLast = index === CREATOR_REPUTATION_LEVELS.length - 1;
-                            const a11yLabel = `Level ${index + 1} of ${CREATOR_REPUTATION_LEVELS.length}: ${config.label}. ${config.description}`
-                                + (config.manualOnly ? ' Assigned manually by the VAMO team.' : '');
-                            return (
-                                <View key={config.level} style={[styles.badgeExplanation, isDesktop && styles.badgeDesktop]} accessibilityRole="text" accessibilityLabel={a11yLabel}>
-                                    <View style={styles.trailIconColumn}>
-                                        <View style={[styles.reputationChip, { backgroundColor: config.bgColor }]}>
-                                            <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
-                                                {config.icon}
-                                            </Text>
-                                        </View>
-                                        <View style={[styles.trailStepBadge, { backgroundColor: config.color }]}>
-                                            <Text style={styles.trailStepText}>{index + 1}</Text>
-                                        </View>
-                                        {!isLast && !isDesktop && <View style={styles.trailConnector} />}
-                                    </View>
-                                    <View style={{ flex: 1 }}>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                            <Text style={{ fontSize: 14, fontWeight: '700', color: config.color }}>
-                                                {config.label}
-                                            </Text>
-                                            {config.manualOnly && (
-                                                <View style={styles.manualBadge}>
-                                                    <Text style={styles.manualBadgeText}>VAMO Selection</Text>
-                                                </View>
-                                            )}
-                                        </View>
-                                        <Text style={styles.badgeDescription}>
-                                            {config.description}
-                                        </Text>
-                                        <Text style={styles.badgeCriteria}>
-                                            {config.criteriaSummary}
-                                        </Text>
-                                    </View>
-                                </View>
-                            );
-                        })}
-                    </View>
+                {loading ? (
+                    <Loading label="Loading itineraries..." />
+                ) : error ? (
+                    <Blank icon="Search" title="Couldn't load itineraries" text={error} action="Try again" onPress={reload} />
+                ) : itinerariesToShow.length === 0 ? (
+                    <Blank
+                        icon="Search"
+                        title="No trips found"
+                        text={hasActiveFilters ? 'Try another destination or change the filters.' : 'New itineraries will be published here soon.'}
+                        action={hasActiveFilters ? 'Clear filters' : undefined}
+                        onPress={handleClearAllFilters}
+                    />
+                ) : (
+                    <ItineraryGrid itineraries={itinerariesToShow} onOpen={(id) => router.push(`/itinerary/${id}`)} />
+                )}
+
+                <View style={{ marginTop: 34, marginHorizontal: -16 }}>
+                    <RecommendedCreatorsSection
+                        destination={filters.destination || undefined}
+                        categories={selectedCategories.length ? selectedCategories : undefined}
+                        hasResults={itinerariesToShow.length > 0}
+                        hasActiveFilters={hasActiveFilters}
+                        onOpenCreator={(creatorId) => router.push(`/creator/${creatorId}`)}
+                        onOpenItinerary={(itineraryId) => router.push(`/itinerary/${itineraryId}`)}
+                    />
                 </View>
 
-                {/* Convite para virar roteirista */}
-                <View style={styles.section}>
+                {/* Níveis de reputação: textos vêm de CREATOR_REPUTATION_LEVELS (fonte única). */}
+                <Fold title="Creator Reputation: what each level means">
+                    {CREATOR_REPUTATION_LEVELS.map((level, index) => (
+                        <View key={level.level} style={styles.level} accessibilityRole="text">
+                            <Text style={{ fontSize: 20 }}>{level.icon}</Text>
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.levelName}>
+                                    {index + 1}. {level.label}{level.manualOnly ? ' · VAMO Selection' : ''}
+                                </Text>
+                                <Text style={styles.levelText}>{level.description}</Text>
+                                <Text style={[styles.levelText, { color: C.muted }]}>{level.criteriaSummary}</Text>
+                            </View>
+                        </View>
+                    ))}
+                </Fold>
+
+                <View style={{ marginTop: 34, marginBottom: 34 }}>
                     <SellItinerariesCard />
                 </View>
-
-                <View style={{ height: 40 }} />
-            </ScrollView>
-            {/* Search Modal */}
-            <SearchModal
-                visible={searchModalVisible}
-                onClose={() => setSearchModalVisible(false)}
-                onSearch={(newFilters) => {
-                    applyFilters(newFilters);
-                    setSearchModalVisible(false);
-                }}
-                context="itineraries"
-                initialFilters={filters}
-            />
+                <TrustLine />
+            </Page>
         </View>
     );
 }
 
-
+function Pill({ label, selected, icon, onPress }: { label: string; selected?: boolean; icon?: boolean; onPress: () => void }) {
+    return (
+        <TouchableOpacity
+            style={[styles.pill, selected && { backgroundColor: C.chosen, borderColor: C.green }]}
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !!selected }}
+        >
+            {icon && <Ic name="SlidersHorizontal" size={16} />}
+            <Text style={styles.pillText}>{label}</Text>
+        </TouchableOpacity>
+    );
+}
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: theme.colors.background,
+    container: { flex: 1, backgroundColor: C.paper },
+    pill: {
+        flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 40, paddingHorizontal: 14,
+        borderRadius: 32, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
     },
-    gradientHeader: {
-        paddingTop: 60,
-        paddingBottom: 20,
-        borderBottomLeftRadius: 24,
-        borderBottomRightRadius: 24,
-    },
-    headerDesktop: { paddingBottom: 48 },
-    gridDesktop: { marginTop: 16 },
-    badgeDesktop: { flexBasis: '46%', flexGrow: 1, borderWidth: 1, borderColor: '#e3ebe6' },
-    searchWrapper: {
-        marginTop: -28,
-        marginBottom: theme.spacing.md,
-    },
-    headerContent: {
-        paddingHorizontal: theme.spacing.md,
-        marginBottom: theme.spacing.sm,
-    },
-    headerTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 29,
-        fontWeight: '400',
-        color: theme.colors.text.inverse,
-        marginBottom: 4,
-    },
-    headerSubtitle: {
-        fontSize: 14,
-        color: theme.colors.text.inverse,
-        opacity: 0.9,
-    },
-    content: {
-        flex: 1,
-    },
-    section: {
-        padding: theme.spacing.md,
-    },
-    sortChipsRow: {
-        paddingTop: 10,
-        paddingBottom: 12,
-        backgroundColor: 'transparent',
-        gap: 8,
-    },
-    sortChipsLabel: {
-        paddingHorizontal: 16,
-        fontSize: 11,
-        fontWeight: '700',
-        letterSpacing: 0.6,
-        color: theme.colors.text.tertiary,
-        textTransform: 'uppercase',
-    },
-    sortChip: {
-        flexDirection: 'row', alignItems: 'center', gap: 6,
-        paddingHorizontal: 14, paddingVertical: 8,
-        backgroundColor: '#fff',
-        borderRadius: 9999,
-        borderWidth: 1, borderColor: theme.colors.borderLight,
-    },
-    sortChipActive: {
-        backgroundColor: theme.colors.primary,
-        borderColor: theme.colors.primary,
-    },
-    sortChipText: {
-        fontSize: 13, fontWeight: '600', color: theme.colors.text.primary,
-    },
-    sortChipTextActive: { color: '#fff' },
-    sectionTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 24,
-        fontWeight: '400',
-        color: theme.colors.text.primary,
-        marginBottom: 4,
-    },
-    sectionMeta: {
-        fontSize: 12,
-        color: theme.colors.text.secondary,
-        marginBottom: 6,
-    },
-    sectionMetaStrong: {
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-    },
-    sectionSubtitle: {
-        fontSize: 14,
-        color: theme.colors.text.secondary,
-        marginBottom: 10,
-    },
-    listState: {
-        minHeight: 150,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 28,
-        paddingHorizontal: 18,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-        backgroundColor: theme.colors.surface,
-    },
-    listStateTitle: {
-        marginTop: 10,
-        fontSize: 15,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-        textAlign: 'center',
-    },
-    listStateText: {
-        marginTop: 8,
-        color: theme.colors.text.secondary,
-        fontSize: 13,
-        textAlign: 'center',
-    },
-    listStateButton: {
-        marginTop: 14,
-        borderRadius: 10,
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-    },
-    listStateButtonText: {
-        color: '#FFFFFF',
-        fontSize: 13,
-        fontWeight: '700',
-    },
-    badgesGrid: {
-        gap: theme.spacing.sm,
-    },
-    badgeExplanation: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.md,
-        backgroundColor: theme.colors.background,
-        padding: theme.spacing.md,
-        borderRadius: theme.borderRadius.md,
-    },
-    badgeDescription: {
-        flex: 1,
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-    },
-    badgeCriteria: {
-        fontSize: 11,
-        color: theme.colors.text.tertiary,
-        marginTop: 3,
-        fontStyle: 'italic',
-    },
-    reputationChip: {
-        width: 44,
-        height: 44,
-        borderRadius: theme.borderRadius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    trailIconColumn: {
-        alignItems: 'center',
-        position: 'relative',
-    },
-    trailStepBadge: {
-        position: 'absolute',
-        top: -4,
-        right: -4,
-        width: 16,
-        height: 16,
-        borderRadius: 8,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1.5,
-        borderColor: theme.colors.background,
-    },
-    trailStepText: {
-        fontSize: 9,
-        fontWeight: '800',
-        color: '#fff',
-    },
-    trailConnector: {
-        position: 'absolute',
-        top: 44,
-        width: 2,
-        height: theme.spacing.sm + 2,
-        backgroundColor: theme.colors.borderLight,
-    },
-    manualBadge: {
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.borderRadius.full,
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    manualBadgeText: {
-        fontSize: 10,
-        fontWeight: '700',
-        color: theme.colors.text.secondary,
-    },
-    toggleButton: {
-        paddingVertical: theme.spacing.sm,
-    },
-    toggleButtonText: {
-        fontSize: 15,
-        color: theme.colors.primary,
-        fontWeight: '500',
-    },
+    pillText: { fontFamily: SANS, fontSize: 13, color: C.ink },
+    level: { flexDirection: 'row', gap: 12, paddingVertical: 10 },
+    levelName: { fontFamily: SANS, fontSize: 14, fontWeight: '600', color: C.ink },
+    levelText: { fontFamily: SANS, fontSize: 13, lineHeight: 20, color: C.body, marginTop: 2 },
 });

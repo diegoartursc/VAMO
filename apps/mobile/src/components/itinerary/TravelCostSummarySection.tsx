@@ -77,9 +77,6 @@ export function TravelCostSummarySection({
         <View style={styles.card}>
             {/* ── Bloco 1: resumo geral ── */}
             <View style={styles.headerRow}>
-                <View style={styles.headerIcon}>
-                    <Icon name="wallet" size={18} color={theme.colors.primaryDark} />
-                </View>
                 <Text style={styles.title}>Trip cost reference</Text>
             </View>
 
@@ -116,7 +113,7 @@ export function TravelCostSummarySection({
                         </>
                     )}
                     {(isPureVerified || isPureEstimated) && (
-                        <Text style={[styles.progressLabel, { color: isPureVerified ? theme.colors.verified : theme.colors.info, fontWeight: '700' }]}>
+                        <Text style={[styles.progressLabel, { color: isPureVerified ? theme.colors.verified : theme.colors.info, fontWeight: '600' }]}>
                             {isPureVerified ? '100% verified' : '100% estimated'}
                             {summary.missingCategories.length > 0 && (
                                 ` · ${summary.missingCategories.length} ${summary.missingCategories.length === 1 ? 'category without an amount' : 'categories without an amount'}`
@@ -315,13 +312,13 @@ export default TravelCostSummarySection;
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.borderRadius.lg,
-        padding: theme.spacing.md,
-        marginBottom: theme.spacing.md,
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        padding: 22,
+        marginTop: 28,
+        marginBottom: 18,
         borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-        ...theme.shadows.small,
+        borderColor: '#d8dfda',
     },
     headerRow: {
         flexDirection: 'row',
@@ -329,18 +326,11 @@ const styles = StyleSheet.create({
         gap: 10,
         marginBottom: 12,
     },
-    headerIcon: {
-        width: 32,
-        height: 32,
-        borderRadius: theme.borderRadius.sm,
-        backgroundColor: 'rgba(0,110,101, 0.12)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
     title: {
         flex: 1,
-        fontSize: 15,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay',
+        fontSize: 30,
+        letterSpacing: -1.1,
         color: theme.colors.text.primary,
     },
     emptyText: {
@@ -349,8 +339,8 @@ const styles = StyleSheet.create({
         lineHeight: 18,
     },
     totalValue: {
-        fontSize: 26,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay',
+        fontSize: 38,
         color: theme.colors.secondary,
         marginBottom: 8,
     },
@@ -374,7 +364,7 @@ const styles = StyleSheet.create({
     },
     progressLabel: {
         marginTop: 6,
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: '600',
         color: theme.colors.text.secondary,
     },
@@ -386,9 +376,9 @@ const styles = StyleSheet.create({
     },
     conversionWarningText: {
         flex: 1,
-        fontSize: 11,
+        fontSize: 13,
         color: theme.colors.warning,
-        lineHeight: 15,
+        lineHeight: 19,
     },
     divider: {
         height: 1,
@@ -417,27 +407,27 @@ const styles = StyleSheet.create({
     },
     categoryLabel: {
         flex: 1,
-        fontSize: 13.5,
-        fontWeight: '700',
+        fontSize: 15,
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     categoryAmount: {
-        fontSize: 13.5,
-        fontWeight: '800',
+        fontSize: 15,
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     categorySub: {
-        fontSize: 11.5,
+        fontSize: 13,
         color: theme.colors.text.secondary,
         marginTop: 2,
     },
     categoryMeta: {
-        fontSize: 11,
+        fontSize: 13,
         color: theme.colors.text.tertiary,
         marginTop: 2,
     },
     conversionGapText: {
-        fontSize: 11,
+        fontSize: 13,
         color: theme.colors.warning,
         marginTop: 2,
     },
@@ -448,11 +438,11 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
     statusText: {
-        fontSize: 11.5,
-        fontWeight: '700',
+        fontSize: 13,
+        fontWeight: '600',
     },
     statusMixedDetail: {
-        fontSize: 11,
+        fontSize: 13,
         color: theme.colors.text.tertiary,
     },
     // ── Categorias sem valor ──
@@ -467,7 +457,7 @@ const styles = StyleSheet.create({
     },
     missingText: {
         flex: 1,
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: '600',
         color: theme.colors.text.tertiary,
     },
@@ -480,13 +470,13 @@ const styles = StyleSheet.create({
     },
     simTitle: {
         fontSize: 14,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     simHelper: {
-        fontSize: 12,
+        fontSize: 14,
         color: theme.colors.text.secondary,
-        lineHeight: 17,
+        lineHeight: 20,
         marginBottom: 10,
     },
     simStepperRow: {
@@ -525,7 +515,7 @@ const styles = StyleSheet.create({
         minWidth: 28,
         textAlign: 'center',
         fontSize: 15,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     simSummaryRow: {
@@ -544,13 +534,13 @@ const styles = StyleSheet.create({
         marginHorizontal: 10,
     },
     simSummaryLabel: {
-        fontSize: 11,
+        fontSize: 13,
         color: theme.colors.text.tertiary,
         fontWeight: '600',
     },
     simSummaryValue: {
         fontSize: 16,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     simSummaryValueGroup: {
@@ -564,8 +554,8 @@ const styles = StyleSheet.create({
     },
     disclaimerText: {
         flex: 1,
-        fontSize: 11,
-        lineHeight: 15,
+        fontSize: 13,
+        lineHeight: 19,
         color: theme.colors.text.tertiary,
     },
 });

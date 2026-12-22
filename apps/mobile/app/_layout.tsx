@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { FavoriteAnimationProvider } from '../src/components/providers/FavoriteAnimationProvider';
 import { NotificationProvider } from '../src/components/providers/NotificationProvider';
@@ -7,6 +8,7 @@ import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
+import { applyWebBaseFont } from '../src/utils/webFont';
 import { DesktopShell } from '../src/components/desktop/DesktopShell';
 
 /**
@@ -52,6 +54,8 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
 ) : null;
 
 export default function RootLayout() {
+    useEffect(applyWebBaseFont, []);
+
     return (
         <AuthProvider>
             <FavoritesProvider>
