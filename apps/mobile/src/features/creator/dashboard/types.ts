@@ -96,13 +96,8 @@ export const EMPTY_MESSAGES: Record<FilterTab, { icon: string; title: string; te
     paused:         { icon: 'play-outline',          title: 'No paused itineraries',  text: 'Your published itineraries are all active.' },
 };
 
-/**
- * Largura máxima do conteúdo no web/desktop. Container centralizado evita que
- * cards estiquem na tela inteira. Use com alignSelf:'center' + width:'100%'.
- */
-export const DASHBOARD_MAX_WIDTH = 1160;
-/** A partir desta largura tratamos como layout "desktop/web largo". */
-export const WIDE_BREAKPOINT = 900;
+/** Reexportados da fonte única em `src/layout/breakpoints`. */
+export { DASHBOARD_MAX_WIDTH, WIDE_BREAKPOINT } from '../../../layout/breakpoints';
 
 // ─── Respostas dos dashboards de vendas/avaliações ──────────────
 // Espelham GET /api/itineraries/dashboard/sales e /dashboard/reviews.

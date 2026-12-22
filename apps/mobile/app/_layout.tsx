@@ -7,6 +7,7 @@ import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
+import { DesktopAppShell } from '../src/components/layout/DesktopAppShell';
 
 /**
  * CSS global injetado apenas no Web. Hoje cobre:
@@ -24,6 +25,18 @@ const WebGlobalStyles = Platform.OS === 'web' ? (
             outline: 2px solid #28C9BF;
             outline-offset: 2px;
         }
+        @media (hover: hover) and (pointer: fine) {
+            [role="button"], [role="link"], a, button {
+                cursor: pointer;
+            }
+            [role="button"]:hover, [role="link"]:hover, a:hover, button:hover {
+                filter: brightness(0.97);
+            }
+        }
+        :focus-visible {
+            outline: 2px solid #28C9BF;
+            outline-offset: 2px;
+        }
     `}</style>
 ) : null;
 
@@ -37,6 +50,7 @@ export default function RootLayout() {
                             <VamoConfirmHost>
                                 {WebGlobalStyles}
                                 <StatusBar style="dark" />
+                                <DesktopAppShell>
                                 <Stack screenOptions={{ headerShown: false }}>
                                     <Stack.Screen name="(tabs)" />
                                     <Stack.Screen name="login" />
@@ -65,6 +79,7 @@ export default function RootLayout() {
                                     <Stack.Screen name="help/index" />
                                     <Stack.Screen name="help/contact-support" />
                                 </Stack>
+                                </DesktopAppShell>
                             </VamoConfirmHost>
                         </FavoriteAnimationProvider>
                     </NotificationProvider>

@@ -4,14 +4,17 @@ import { theme } from '../../src/theme/theme';
 import { SearchProvider } from '../../src/contexts/SearchContext';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { useCart } from '../../src/hooks/useCart';
+import { useIsDesktop } from '../../src/hooks/useIsDesktop';
 
 export default function TabsLayout() {
     // `cartCount` = disponíveis + indisponíveis (já-comprados ficam fora).
     // Fonte única em useCart, alinhada com o que a tela do carrinho renderiza.
     const { cartCount } = useCart();
+    const isDesktop = useIsDesktop();
     return (
         <SearchProvider>
             <Tabs
+                tabBar={isDesktop ? () => null : undefined}
                 screenOptions={{
                     headerShown: false,
                     tabBarActiveTintColor: theme.colors.primary,

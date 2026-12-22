@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/theme';
-
-const { width } = Dimensions.get('window');
+import { useIsDesktop } from '../../hooks/useIsDesktop';
+import { READING_MAX_WIDTH } from '../../layout/breakpoints';
 
 interface IconicSearchBarProps {
     placeholder: string;
@@ -14,11 +14,14 @@ interface IconicSearchBarProps {
 }
 
 export function IconicSearchBar({ placeholder, onPress, overlapsHero = false }: IconicSearchBarProps) {
+    const { width } = useWindowDimensions();
+    const isDesktop = useIsDesktop();
     return (
         <TouchableOpacity
             style={[
                 styles.container,
-                overlapsHero ? styles.overlapsHero : styles.standardPosition
+                overlapsHero ? styles.overlapsHero : styles.standardPosition,
+                isDesktop && { maxWidth: READING_MAX_WIDTH, width: Math.min(READING_MAX_WIDTH, width - 48), alignSelf: 'center' },
             ]}
             onPress={onPress}
             activeOpacity={0.8}

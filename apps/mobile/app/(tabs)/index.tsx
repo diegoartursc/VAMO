@@ -5,11 +5,11 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
-    Dimensions,
     Platform,
     StatusBar,
     SafeAreaView,
     ActivityIndicator,
+    useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { notify } from '../../src/utils/notify';
@@ -32,8 +32,6 @@ import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySec
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
 import { CoverCarousel } from '../../src/components/common/CoverCarousel';
 
-
-const { width } = Dimensions.get('window');
 
 const isPublicItinerary = (itinerary: any) => {
     const status = String(itinerary?.status ?? itinerary?.approvalStatus ?? 'active').toLowerCase();
@@ -132,6 +130,7 @@ const HeroHeader = ({
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
 export default function HomeScreen() {
     const router = useRouter();
+    const { width } = useWindowDimensions();
     const {
         applyFilters,
         filters,
@@ -374,7 +373,7 @@ export default function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
-                                    style={styles.destinationCard}
+                                    style={[styles.destinationCard, { width: (width - 52) / 2 }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
@@ -479,23 +478,23 @@ const styles = StyleSheet.create({
     },
     orbitalLine1: {
         position: 'absolute',
-        width: width * 1.5,
-        height: width * 1.5,
-        borderRadius: width,
+        width: '150%',
+        height: '150%',
+        borderRadius: 9999,
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.05)',
-        top: -width * 0.8,
-        left: -width * 0.2,
+        top: '-80%',
+        left: '-20%',
     },
     orbitalLine2: {
         position: 'absolute',
-        width: width * 1.2,
-        height: width * 1.2,
-        borderRadius: width,
+        width: '120%',
+        height: '120%',
+        borderRadius: 9999,
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.08)',
-        top: -width * 0.5,
-        right: -width * 0.4,
+        top: '-50%',
+        right: '-40%',
     },
     headerContent: {
         paddingHorizontal: 24,
@@ -945,7 +944,6 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     destinationCard: {
-        width: (width - 52) / 2,
         height: 140,
         borderRadius: 16,
         overflow: 'hidden',

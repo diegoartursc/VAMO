@@ -5,10 +5,10 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
-    Dimensions,
     StatusBar,
     Platform,
     ActivityIndicator,
+    useWindowDimensions,
 } from 'react-native';
 import { useShareItinerary } from '../../../src/hooks/useShareItinerary';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -57,9 +57,10 @@ import { features } from '../../../src/config/features';
 import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences, getCurrencySymbol } from '@vamo/shared/itinerary';
 import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGuideSheet';
 
-const { width, height } = Dimensions.get('window');
-
 export default function ItineraryDetailScreen() {
+    const { width, height } = useWindowDimensions();
+    void width;
+    void height;
     const { id, showSuccess } = useLocalSearchParams<{ id: string; showSuccess?: string }>();
     const itineraryId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
