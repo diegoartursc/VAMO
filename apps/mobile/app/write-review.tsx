@@ -15,8 +15,6 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { theme } from '../src/theme/theme';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { Icon } from '../src/components/common/Icons';
 import { ErrorState } from '../src/components/common/ErrorState';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,7 +33,6 @@ export default function WriteReviewScreen() {
     const params = useLocalSearchParams<{ itineraryId: string }>();
     const itineraryId = Array.isArray(params.itineraryId) ? params.itineraryId[0] : params.itineraryId;
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('form');
     const { user, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
 
     const [itinerary, setItinerary] = useState<any | null>(null);
@@ -305,28 +302,24 @@ export default function WriteReviewScreen() {
     const creatorName = itinerary.creator?.name ?? 'VAMO Creator';
 
     return (
-        <View style={[styles.container, page, isDesktop && { paddingTop: 0 }]}>
+        <View style={styles.container}>
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            {isDesktop ? (
-                <ScreenHeader title={existingReview ? 'Edit Review' : 'Rate Itinerary'} fallback="/(tabs)/my-trips" size="form" />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/my-trips')}>
-                        <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <Text style={styles.headerTitle}>
-                        {existingReview ? 'Edit Review' : 'Rate Itinerary'}
-                    </Text>
-                    <View style={{ width: 40 }} />
-                </View>
-            )}
+            <View style={styles.header}>
+                <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/my-trips')}>
+                    <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>
+                    {existingReview ? 'Edit Review' : 'Rate Itinerary'}
+                </Text>
+                <View style={{ width: 40 }} />
+            </View>
 
             <ScrollView
                 style={styles.scrollView}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={[styles.scrollContent, content]}
+                contentContainerStyle={styles.scrollContent}
                 keyboardShouldPersistTaps="handled"
             >
                 {/* Itinerary Info Card */}
@@ -344,7 +337,7 @@ export default function WriteReviewScreen() {
                             📍 {itinerary.destination}, {itinerary.country}
                         </Text>
                         <Text style={styles.itineraryCreator}>
-                            by {creatorName}
+                            por {creatorName}
                         </Text>
                     </View>
                 </View>
@@ -442,7 +435,7 @@ export default function WriteReviewScreen() {
                                 ))}
                             </View>
                             <View style={styles.previewHeader}>
-                                <View style={[styles.previewAvatar, { backgroundColor: '#006e65' }]}>
+                                <View style={[styles.previewAvatar, { backgroundColor: '#0D9488' }]}>
                                     <Text style={styles.previewAvatarText}>{(user?.name || 'V').charAt(0).toUpperCase()}</Text>
                                 </View>
                                 <View>
@@ -511,8 +504,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     headerTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 21,
-        fontWeight: '400',
+        fontSize: 17,
+        fontWeight: '700',
         color: theme.colors.text.primary,
     },
     scrollView: { flex: 1 },

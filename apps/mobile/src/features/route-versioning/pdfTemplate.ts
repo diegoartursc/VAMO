@@ -11,7 +11,7 @@
  * Princípios:
  *  - HTML self-contained: nenhum recurso externo (fontes/CSS/imagens
  *    remotas) — o PDF renderiza igual offline e em qualquer device.
- *  - Brand consistente: teal #006e65 e navy #102e37, mesmo da paleta
+ *  - Brand consistente: teal #28C9BF e navy #1A3263, mesmo da paleta
  *    mobile/site.
  *  - Sem mídia do viajante: apenas conteúdo textual entra no PDF
  *    (decisão explícita: arquivos pessoais ficam fora).
@@ -580,7 +580,7 @@ const PDF_CSS = `
     html, body { margin: 0; padding: 0; }
     body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-        color: #102e37;
+        color: #1A3263;
         font-size: 12pt;
         line-height: 1.5;
         background: #fff;
@@ -588,7 +588,7 @@ const PDF_CSS = `
     }
     /* Header */
     .header {
-        border-bottom: 3px solid #006e65;
+        border-bottom: 3px solid #28C9BF;
         padding-bottom: 18px;
         margin-bottom: 24px;
         position: relative;
@@ -597,7 +597,7 @@ const PDF_CSS = `
         margin: 0 0 6px;
         font-size: 26pt;
         line-height: 1.15;
-        color: #102e37;
+        color: #1A3263;
         font-weight: 700;
         padding-right: 180px;
     }
@@ -610,8 +610,8 @@ const PDF_CSS = `
         margin-top: 12px;
         padding: 10px 14px;
         background: #F4FBFB;
-        border-left: 3px solid #006e65;
-        color: #102e37;
+        border-left: 3px solid #28C9BF;
+        color: #1A3263;
         font-size: 10pt;
         line-height: 1.5;
         border-radius: 4px;
@@ -627,8 +627,8 @@ const PDF_CSS = `
         color: #fff;
         letter-spacing: 0.3px;
     }
-    .variant-badge.original { background: #102e37; }
-    .variant-badge.personalized { background: #006e65; }
+    .variant-badge.original { background: #1A3263; }
+    .variant-badge.personalized { background: #28C9BF; }
     /* Sections */
     .section {
         margin-bottom: 28px;
@@ -636,7 +636,7 @@ const PDF_CSS = `
     }
     .section-title {
         font-size: 16pt;
-        color: #102e37;
+        color: #1A3263;
         font-weight: 700;
         margin: 0 0 14px;
         padding-bottom: 6px;
@@ -645,20 +645,20 @@ const PDF_CSS = `
     /* Custos */
     .cost-group { margin-bottom: 14px; page-break-inside: avoid; }
     .cost-group-title {
-        font-size: 12pt; color: #00574f; font-weight: 700;
+        font-size: 12pt; color: #1FA89F; font-weight: 700;
         margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.3px;
     }
     .cost-item { padding: 6px 0; border-bottom: 1px solid #EEF3F7; }
     .cost-item-head { display: flex; justify-content: space-between; gap: 12px; }
-    .cost-item-title { color: #102e37; }
-    .cost-item-value { color: #102e37; font-weight: 600; white-space: nowrap; }
-    .cost-conv { color: #506469; font-weight: 400; }
-    .cost-base { font-size: 10pt; color: #506469; margin-top: 2px; }
+    .cost-item-title { color: #1A3263; }
+    .cost-item-value { color: #1A3263; font-weight: 600; white-space: nowrap; }
+    .cost-conv { color: #64748B; font-weight: 400; }
+    .cost-base { font-size: 10pt; color: #64748B; margin-top: 2px; }
     .cost-total {
-        margin-top: 12px; padding-top: 10px; border-top: 2px solid #006e65;
-        display: flex; justify-content: space-between; font-size: 13pt; color: #102e37;
+        margin-top: 12px; padding-top: 10px; border-top: 2px solid #28C9BF;
+        display: flex; justify-content: space-between; font-size: 13pt; color: #1A3263;
     }
-    .cost-disclaimer { font-size: 9.5pt; color: #6f8284; margin: 8px 0 0; }
+    .cost-disclaimer { font-size: 9.5pt; color: #94A3B8; margin: 8px 0 0; }
     /* Cards */
     .card {
         border: 1px solid #E0EAF0;
@@ -678,13 +678,13 @@ const PDF_CSS = `
     .card h3 {
         margin: 0;
         font-size: 13pt;
-        color: #102e37;
+        color: #1A3263;
         font-weight: 600;
         flex: 1;
     }
     .field {
         font-size: 10.5pt;
-        color: #102e37;
+        color: #1A3263;
         margin: 2px 0;
     }
     .field-label {
@@ -695,16 +695,16 @@ const PDF_CSS = `
         margin: 8px 0 0;
         font-size: 11pt;
         line-height: 1.5;
-        color: #102e37;
+        color: #1A3263;
     }
     .tip {
         margin: 8px 0 0;
         font-size: 10.5pt;
-        color: #102e37;
+        color: #1A3263;
         background: #F4FBFB;
         padding: 8px 10px;
         border-radius: 4px;
-        border-left: 3px solid #006e65;
+        border-left: 3px solid #28C9BF;
     }
     /* Day */
     .day {
@@ -713,7 +713,7 @@ const PDF_CSS = `
     }
     .day-title {
         font-size: 13pt;
-        color: #006e65;
+        color: #28C9BF;
         margin: 0 0 6px;
         font-weight: 700;
     }
@@ -725,12 +725,12 @@ const PDF_CSS = `
     }
     .day-desc {
         font-size: 11pt;
-        color: #102e37;
+        color: #1A3263;
         margin: 0 0 10px;
     }
     .day-activities { padding-left: 0; }
     .activity {
-        border-left: 3px solid #006e65;
+        border-left: 3px solid #28C9BF;
         padding: 8px 12px;
         margin-bottom: 8px;
         background: #FAFCFD;
@@ -747,12 +747,12 @@ const PDF_CSS = `
     .activity-title {
         font-weight: 600;
         font-size: 11.5pt;
-        color: #102e37;
+        color: #1A3263;
         flex: 1;
     }
     .activity-time {
         font-size: 10pt;
-        color: #006e65;
+        color: #28C9BF;
         font-weight: 600;
     }
     /* Tip-only card */
@@ -760,7 +760,7 @@ const PDF_CSS = `
     .tip-text {
         margin: 0;
         font-size: 11pt;
-        color: #102e37;
+        color: #1A3263;
         flex: 1;
     }
     /* Checklist */
@@ -776,12 +776,12 @@ const PDF_CSS = `
         padding: 8px 10px;
         border-bottom: 1px solid #E0EAF0;
         font-size: 11pt;
-        color: #102e37;
+        color: #1A3263;
         page-break-inside: avoid;
     }
     .check-box {
         font-size: 14pt;
-        color: #006e65;
+        color: #28C9BF;
     }
     .check-text { flex: 1; }
     .check-cat {
@@ -802,8 +802,8 @@ const PDF_CSS = `
         letter-spacing: 0.3px;
         white-space: nowrap;
     }
-    .badge-added { background: #006e65; }
-    .badge-edited { background: #102e37; }
+    .badge-added { background: #28C9BF; }
+    .badge-edited { background: #1A3263; }
     /* Footer */
     .footer {
         margin-top: 36px;
@@ -813,7 +813,7 @@ const PDF_CSS = `
         color: #4A5876;
         text-align: center;
     }
-    .footer strong { color: #102e37; }
+    .footer strong { color: #1A3263; }
 `;
 
 // ─── API pública ────────────────────────────────────────────────────

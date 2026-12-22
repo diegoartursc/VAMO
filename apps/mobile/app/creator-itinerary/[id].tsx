@@ -14,7 +14,6 @@ import { safeBack } from '../../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
-import { DESKTOP_BAND_COLORS, desktopStyles, useDesktop } from '../../src/hooks/useDesktop';
 import { haptics } from '../../src/services/haptics';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { confirm } from '../../src/utils/confirm';
@@ -48,13 +47,13 @@ interface FullItinerary {
 
 // ─── Status display config ─────────────────────────────────────
 const STATUS = {
-    draft:          { label: 'Draft',     color: '#506469', bg: '#e7ece6', icon: 'create-outline',           gradient: ['#506469', '#6f8284'] },
+    draft:          { label: 'Draft',     color: '#64748B', bg: '#F1F5F9', icon: 'create-outline',           gradient: ['#64748B', '#94A3B8'] },
     pending_review: { label: 'Under review',   color: '#D97706', bg: '#FEF3C7', icon: 'time-outline',             gradient: ['#D97706', '#F59E0B'] },
-    approved:       { label: 'Approved',     color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle-outline', gradient: ['#10343c', '#006e65'] },
-    active:         { label: 'Published',    color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle',         gradient: ['#10343c', '#006e65'] },
+    approved:       { label: 'Approved',     color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle-outline', gradient: ['#059669', '#10B981'] },
+    active:         { label: 'Published',    color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle',         gradient: ['#059669', '#10B981'] },
     rejected:       { label: 'Rejected',    color: '#DC2626', bg: '#FEE2E2', icon: 'close-circle-outline',     gradient: ['#DC2626', '#EF4444'] },
     paused:         { label: 'Paused',      color: '#9333EA', bg: '#F3E8FF', icon: 'pause-circle-outline',     gradient: ['#9333EA', '#A855F7'] },
-    archived:       { label: 'Archived',    color: '#6f8284', bg: '#F8FAFC', icon: 'archive-outline',          gradient: ['#6f8284', '#c3cfca'] },
+    archived:       { label: 'Archived',    color: '#94A3B8', bg: '#F8FAFC', icon: 'archive-outline',          gradient: ['#94A3B8', '#CBD5E1'] },
 } as const;
 
 // ─── Metric tile ───────────────────────────────────────────────
@@ -80,7 +79,6 @@ const mt = StyleSheet.create({
 // ─── Main screen ───────────────────────────────────────────────
 export default function CreatorItineraryScreen() {
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('reading');
     const { id } = useLocalSearchParams<{ id: string }>();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
 
@@ -234,7 +232,7 @@ export default function CreatorItineraryScreen() {
     const totalSales = (itinerary.sales ?? []).length;
 
     return (
-        <View style={[s.root, page]}>
+        <View style={s.root}>
             <StatusBar barStyle="light-content" />
 
             {/* ── Gradient header with status ── */}
@@ -244,7 +242,6 @@ export default function CreatorItineraryScreen() {
                 end={{ x: 1, y: 1 }}
                 style={s.header}
             >
-                <View style={[content, isDesktop && { paddingHorizontal: 20 }]}>
                 <TouchableOpacity style={s.backBtn} onPress={() => safeBack(router, '/created-itineraries')}>
                     <Ionicons name="arrow-back" size={22} color="#fff" />
                 </TouchableOpacity>
@@ -253,17 +250,16 @@ export default function CreatorItineraryScreen() {
                         <Ionicons name={cfg.icon as any} size={16} color="#fff" />
                         <Text style={s.statusLabel}>{cfg.label}</Text>
                     </View>
-                    <Text style={[s.headerTitle, isDesktop && desktopStyles.titleOnBand]} numberOfLines={2}>{itinerary.title}</Text>
+                    <Text style={s.headerTitle} numberOfLines={2}>{itinerary.title}</Text>
                     <Text style={s.headerMeta}>
-                        {itinerary.destination}, {itinerary.country} · {itinerary.duration} {itinerary.duration === 1 ? 'day' : 'days'} · {formatMoney(itinerary.price)}
+                        {itinerary.destination}, {itinerary.country} · {itinerary.duration} dias · {formatMoney(itinerary.price)}
                     </Text>
-                </View>
                 </View>
             </LinearGradient>
 
             <Animated.ScrollView
                 style={{ flex: 1, opacity: fadeAnim }}
-                contentContainerStyle={[s.scroll, content]}
+                contentContainerStyle={s.scroll}
                 showsVerticalScrollIndicator={false}
             >
                 {/* ── Nota de reprovação ── */}
@@ -315,7 +311,7 @@ export default function CreatorItineraryScreen() {
                 {/* ── Rascunho ── */}
                 {itinerary.status === 'draft' && (
                     <View style={s.draftCard}>
-                        <Ionicons name="create-outline" size={20} color="#506469" />
+                        <Ionicons name="create-outline" size={20} color="#64748B" />
                         <View style={{ flex: 1 }}>
                             <Text style={s.draftTitle}>Draft not submitted</Text>
                             <Text style={s.draftText}>Complete it and submit for review to publish in the marketplace.</Text>
@@ -329,7 +325,7 @@ export default function CreatorItineraryScreen() {
                         <Text style={s.sectionTitle}>Performance</Text>
                         <View style={s.metricsRow}>
                             <MetricTile icon="cart-outline" value={String(totalSales)} label="sales" color={theme.colors.primary} />
-                            <MetricTile icon="cash-outline" value={formatMoney(totalRevenue)} label="revenue" color={theme.colors.success} />
+                            <MetricTile icon="cash-outline" value={formatMoney(totalRevenue)} label="receita" color={theme.colors.success} />
                             {itinerary.rating > 0 && (
                                 <MetricTile icon="star" value={itinerary.rating.toFixed(1)} label="review" color="#F59E0B" />
                             )}
@@ -449,7 +445,7 @@ const s = StyleSheet.create({
     headerContent: { gap: 6 },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     statusLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.9)', textTransform: 'uppercase', letterSpacing: 0.5 },
-    headerTitle: { fontFamily: 'VamoDisplay', fontSize: 27, fontWeight: '400', color: '#fff', lineHeight: 31 },
+    headerTitle: { fontSize: 22, fontWeight: '800', color: '#fff', lineHeight: 28 },
     headerMeta: { fontSize: 13, color: 'rgba(255,255,255,0.75)' },
 
     // Scroll content

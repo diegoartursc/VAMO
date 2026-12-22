@@ -1,11 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ActivityIndicator, Image, Platform, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+    View, Text, StyleSheet, ScrollView, TouchableOpacity,
+    Platform, Dimensions, Animated, Share,
+    Image, ActivityIndicator,
+} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter, useFocusEffect, type Href } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { formatMoney } from '@vamo/shared/itinerary';
-import { PUBLIC_WEB_URL, STORE_URLS } from '../../src/config/links';
+import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { Icon, IconName } from '../../src/components/common/Icons';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useFavorites } from '../../src/hooks/useFavorites';
 import { useCart } from '../../src/hooks/useCart';
@@ -21,9 +27,7 @@ import { openExternalUrl as openSafeExternalUrl } from '../../src/utils/external
 import { confirm } from '../../src/utils/confirm';
 import { notify } from '../../src/utils/notify';
 import { calculateTravelerProgress } from '../../src/gamification';
-import {
-    Actions, Box, Btn, C, Feature, Fold, H3, Head, Ic, LinkRow, Metrics, P, Page, Small, Split, T,
-} from '../../src/components/v6';
+import { CreatorPortalEntryCard } from '../../src/features/creator/dashboard/CreatorPortalEntryCard';
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3333/api';
 // Chaves namespeadas por travelerId — sem isso, dois usuários no mesmo
@@ -67,11 +71,15 @@ interface CreatorStatsSummary {
     itineraries: CreatorItinerarySummary[];
 }
 
+const { width } = Dimensions.get('window');
+
+
 export default function ProfileScreen() {
     const router = useRouter();
     const { user, accessToken, isAuthenticated, isLoading, logout, updateUser } = useAuth();
     const { favorites, isLoading: favoritesLoading } = useFavorites();
     const { cartCount } = useCart();
+    const fadeAnim = useRef(new Animated.Value(0)).current;
 
     // ─── Stats do criador (só p/ detectar roteirista + micro-resumo do card) ──
     const [creatorStats, setCreatorStats] = useState<CreatorStatsSummary | null>(null);
@@ -173,6 +181,15 @@ export default function ProfileScreen() {
     /** Bumps a cada upload pra forçar reload da Image (evita cache da URL anterior). */
     const [imageCacheBust, setImageCacheBust] = useState(0);
 
+    // Fade in on mount
+    useEffect(() => {
+        Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 400,
+            useNativeDriver: true,
+        }).start();
+    }, []);
+
     // Reusa o fetch dos contadores do viajante. Roda em login/logout E sempre
     // que a tela ganha foco — assim o "Meus Roteiros" e "Reviews" do header
     // ficam fresh logo depois que o usuário compra/avalia em outra aba.
@@ -214,10 +231,11 @@ export default function ProfileScreen() {
         await openSafeExternalUrl(url, { fallbackMessage });
     };
 
-    const storeUrl = STORE_URLS[Platform.OS === 'ios' ? 'ios' : 'android'];
     const handleRateApp = () => {
         haptics.success();
-        if (!storeUrl) return;
+        const storeUrl = Platform.OS === 'ios'
+            ? 'https://apps.apple.com/app/id1234567890'
+            : 'https://play.google.com/store/apps/details?id=com.vamo';
         openExternalUrl(storeUrl, 'The app store isn\'t available right now.');
     };
 
@@ -226,7 +244,7 @@ export default function ProfileScreen() {
         try {
             await Share.share({
                 title: 'VAMO',
-                message: `Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. ${PUBLIC_WEB_URL}`,
+                message: 'Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. https://vamo.app',
             });
         } catch {
             notify({ title: 'Share', message: 'We couldn\'t open sharing right now.', variant: 'error' });
@@ -335,6 +353,11 @@ export default function ProfileScreen() {
         }
     };
 
+    const handleStatPress = (type: 'itineraries' | 'saved') => {
+        haptics.light();
+        router.push(type === 'itineraries' ? '/(tabs)/my-trips' : '/(tabs)/saved');
+    };
+
     // Passaporte VAMO — todas as contagens são do PRÓPRIO usuário logado.
     const profileCompleted = passportStats?.profileCompleted ?? !!(user?.name && user?.email && user?.avatar);
     const savedCount = passportStats?.savedCount ?? favorites.length;
@@ -361,168 +384,718 @@ export default function ProfileScreen() {
         maxPublishedItineraryQualityScore: passportStats?.maxPublishedItineraryQualityScore ?? maxPublishedQuality,
     });
 
-    // Sem login.
+    // Não logado: mostrar tela de login prompt
     if (!isLoading && !isAuthenticated) {
         return (
-            <Page fallback="/">
-                <Head title="Profile" eyebrow="Your account" />
-                <Box>
-                    <H3 first>Welcome to VAMO</H3>
-                    <P>Sign in to access your profile, saved itineraries, cart and trips.</P>
-                    <Btn label="Sign in" onPress={() => router.push('/login')} />
-                    <LinkRow title="Create a free account" onPress={() => router.push('/register')} last />
-                </Box>
-                <Box>
-                    <H3 first>About</H3>
-                    <LinkRow title="How it works" onPress={() => router.push('/how-it-works')} />
-                    <LinkRow title="About VAMO" onPress={() => router.push('/about-vamo')} />
-                    <LinkRow title="Help center" onPress={() => router.push('/help')} last />
-                </Box>
-            </Page>
+            <View style={[styles.container, { alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
+                <Icon name="circle-user" size={64} color={theme.colors.primary} />
+                <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginTop: 20, marginBottom: 8, textAlign: 'center' }}>
+                    Welcome to VAMO
+                </Text>
+                <Text style={{ fontSize: 15, color: theme.colors.text.secondary, textAlign: 'center', lineHeight: 22, marginBottom: 32 }}>
+                    Sign in to access your profile, saved itineraries, cart and trips.
+                </Text>
+                <TouchableOpacity
+                    style={{ backgroundColor: theme.colors.primary, borderRadius: 14, paddingHorizontal: 32, paddingVertical: 14, marginBottom: 12 }}
+                    onPress={() => router.push('/login')}
+                >
+                    <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>Sign in</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => router.push('/register')}>
+                    <Text style={{ fontSize: 14, color: theme.colors.primary, fontWeight: '600' }}>Create a free account →</Text>
+                </TouchableOpacity>
+            </View>
         );
     }
 
-    const go = (href: Href) => { haptics.light(); router.push(href); };
-    const firstLocked = travelerProgress.missions.findIndex((m) => m.locked);
-    const cover = user?.coverUrl ? `${user.coverUrl}?t=${imageCacheBust}` : require('../../assets/editorial/18.webp');
-
     return (
-        <Page fallback="/">
-            <Feature image={cover} title={user?.name || 'User'} eyebrow="Traveler · VAMO account">
-                <View style={styles.identity}>
+        <View style={styles.container}>
+            <Animated.ScrollView
+                showsVerticalScrollIndicator={false}
+                style={{ opacity: fadeAnim }}
+            >
+                {/* ══════════ 1. HEADER (cover + avatar) ══════════ */}
+                {/* Sem coverUrl: usa o gradient azul institucional original.
+                    Com coverUrl: a Image cobre toda a área e o gradient vira
+                    overlay sutil para manter legibilidade do nome/email. */}
+                <View style={styles.header}>
+                    {user?.coverUrl ? (
+                        <>
+                            <Image
+                                source={{ uri: `${user.coverUrl}?t=${imageCacheBust}` }}
+                                style={StyleSheet.absoluteFill}
+                                resizeMode="cover"
+                            />
+                            <LinearGradient
+                                colors={['rgba(15,32,67,0.35)', 'rgba(15,32,67,0.65)']}
+                                style={StyleSheet.absoluteFill}
+                            />
+                        </>
+                    ) : (
+                        <LinearGradient
+                            colors={theme.colors.gradients.institutional as unknown as [string, string]}
+                            style={StyleSheet.absoluteFill}
+                        />
+                    )}
+
+                    {/* Botão "change cover" no canto sup. direito do header. */}
                     <TouchableOpacity
-                        style={styles.avatar}
-                        onPress={() => { haptics.light(); pickAndUpload('avatar'); }}
-                        disabled={avatarUploading}
-                        accessibilityRole="button"
-                        accessibilityLabel="Change profile photo"
-                    >
-                        {avatarUploading ? <ActivityIndicator size="small" color="#fff" />
-                            : user?.avatar ? <Image source={{ uri: `${user.avatar}?t=${imageCacheBust}` }} style={styles.avatarImage} />
-                            : <Ic name="UserRound" color="#fff" />}
-                    </TouchableOpacity>
-                    <T style={styles.email}>{user?.email || ''}</T>
-                </View>
-                <Actions style={{ marginBottom: 0 }}>
-                    <Btn light label="Edit profile" onPress={() => go('/account/personal-data')} />
-                    <Btn
-                        light
-                        label={isCreator ? 'Creator studio' : 'Become a creator'}
-                        onPress={() => go(isCreator ? '/created-itineraries' : '/become-creator')}
-                    />
-                    <Btn
-                        light
-                        loading={coverUploading}
-                        label={user?.coverUrl ? 'Change cover' : 'Add cover'}
+                        style={styles.editCoverButton}
                         onPress={() => { haptics.light(); pickAndUpload('cover'); }}
-                    />
-                </Actions>
-            </Feature>
-            <Split
-                left={(
-                    <>
-                        <Box>
-                            <H3 first>Your travels</H3>
-                            <LinkRow title="My itineraries" right={purchasedCount === null ? undefined : String(purchasedCount)} onPress={() => go('/my-trips')} />
-                            <LinkRow title="Favorites" right={favoritesLoading ? undefined : String(favorites.length)} onPress={() => go('/saved')} />
-                            <LinkRow title="My questions" onPress={() => go('/my-questions')} />
-                            <LinkRow title="My reviews" onPress={() => go('/my-reviews')} last />
-                        </Box>
-                        <Box>
-                            <H3 first>Creator studio</H3>
-                            <P>
-                                {isCreator
-                                    ? 'Manage your itineraries, sales, reviews and performance in one place.'
-                                    : 'Create itineraries, share your experience and track your results in one place.'}
-                            </P>
-                            {isCreator && !!creatorStats && creatorStats.totalItineraries > 0 && (
-                                <Metrics items={[
-                                    [creatorStats.totalItineraries, creatorStats.totalItineraries === 1 ? 'Itinerary' : 'Itineraries'],
-                                    [creatorStats.totalSales, creatorStats.totalSales === 1 ? 'Sale' : 'Sales'],
-                                    [formatMoney(creatorStats.totalEarnings), 'Earned'],
-                                ]} />
-                            )}
-                            <Actions style={{ marginBottom: 0 }}>
-                                {isCreator && <Btn label="Open the studio" onPress={() => go('/created-itineraries')} />}
-                                <Btn
-                                    soft={isCreator}
-                                    label={isCreator ? 'New itinerary' : 'Become a creator'}
-                                    onPress={() => go(isCreator ? '/new-itinerary' : '/become-creator')}
-                                />
-                            </Actions>
-                        </Box>
-                        <Box>
-                            <H3 first>VAMO Passport</H3>
-                            <P>Complete missions, earn stamps and level up your journey as a traveler.</P>
-                            <T style={{ fontWeight: '600' }}>
-                                {travelerProgress.levelConfig.label}
-                            </T>
-                            <Small>{travelerProgress.subtitle}</Small>
-                            <View style={styles.track}>
-                                <View style={[styles.fill, { width: `${Math.round(travelerProgress.progressPct * 100)}%` }]} />
+                        disabled={coverUploading}
+                        accessibilityLabel="Change cover photo"
+                    >
+                        {coverUploading
+                            ? <ActivityIndicator size="small" color="#fff" />
+                            : <Icon name="camera" size={14} color="#fff" />}
+                        <Text style={styles.editCoverText}>
+                            {coverUploading ? 'Uploading…' : (user?.coverUrl ? 'Change cover' : 'Add cover')}
+                        </Text>
+                    </TouchableOpacity>
+
+                    <View style={styles.headerContent}>
+                        <View style={styles.avatarContainer}>
+                            <View style={styles.avatarCircle}>
+                                {user?.avatar ? (
+                                    <Image
+                                        source={{ uri: `${user.avatar}?t=${imageCacheBust}` }}
+                                        style={styles.avatarImage}
+                                        resizeMode="cover"
+                                    />
+                                ) : (
+                                    <Icon name="circle-user" size={40} color="#FFFFFF" />
+                                )}
                             </View>
-                            <Small>
-                                {travelerProgress.nextLevelConfig
-                                    ? `Next stamp: ${travelerProgress.nextLevelConfig.label} · ${travelerProgress.xp}/${travelerProgress.nextLevelConfig.minXp} XP`
-                                    : `Max level reached · ${travelerProgress.xp} XP`}
-                                {` · ${travelerProgress.completedMissions}/${travelerProgress.totalCurrentLevelMissions} missions`}
-                            </Small>
-                            <Fold title="Missions">
-                                {travelerProgress.missions.map((mission, index) => {
-                                    const done = mission.completed && !mission.locked;
-                                    return (
-                                        <View key={mission.key} style={[styles.mission, mission.locked && { opacity: 0.55 }]}>
-                                            <Ic name={done ? 'Check' : 'LockKeyhole'} size={18} color={C.green} />
-                                            <View style={{ flex: 1 }}>
-                                                {index === firstLocked && <Small>Next level</Small>}
-                                                <T>{mission.label}</T>
-                                                {!!mission.hint && !done && <Small>{mission.hint}</Small>}
+                            <TouchableOpacity
+                                style={styles.editAvatarButton}
+                                onPress={() => { haptics.light(); pickAndUpload('avatar'); }}
+                                disabled={avatarUploading}
+                                accessibilityLabel="Change profile photo"
+                            >
+                                {avatarUploading
+                                    ? <ActivityIndicator size="small" color="#fff" />
+                                    : <Icon name="edit" size={12} color="#FFF" />}
+                            </TouchableOpacity>
+                        </View>
+                        <Text style={styles.userName}>{user?.name || 'User'}</Text>
+                        <Text style={styles.userEmail}>{user?.email || ''}</Text>
+                        <View style={styles.sinceBadge}>
+                            <Icon name="calendar" size={12} color="rgba(255,255,255,0.8)" />
+                            <Text style={styles.sinceText}>VAMO Account</Text>
+                        </View>
+                    </View>
+                </View>
+
+                {/* ══════════ 2. QUICK STATS (Viajante) — área única ══════════ */}
+                {/* Perfil é área geral do usuário: sempre mostra os stats do
+                    viajante. Gestão de roteirista vive no Portal (card abaixo). */}
+                <View style={styles.statsRow}>
+                    <TouchableOpacity style={styles.statCard} onPress={() => handleStatPress('itineraries')}>
+                        <Icon name="book-open" size={22} color={theme.colors.primary} />
+                        <Text style={styles.statValue}>{purchasedCount === null ? '—' : purchasedCount}</Text>
+                        <Text style={styles.statLabel}>My Itineraries</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.statCard} onPress={() => handleStatPress('saved')}>
+                        <Icon name="heart" size={22} color={theme.colors.primary} />
+                        <Text style={styles.statValue}>{favoritesLoading ? '—' : favorites.length}</Text>
+                        <Text style={styles.statLabel}>Saved</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* ══════════ SHORTCUTS ══════════ */}
+                <View style={styles.shortcutsRow}>
+                    <TouchableOpacity
+                        style={styles.shortcutButton}
+                        onPress={() => router.push('/(tabs)/my-trips')}
+                    >
+                        <Icon name="book-open" size={18} color={theme.colors.primary} />
+                        <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>My Itineraries</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.shortcutButton}
+                        onPress={() => router.push('/(tabs)/saved')}
+                    >
+                        <Icon name="heart" size={18} color={theme.colors.primary} />
+                        <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>Favorites</Text>
+                    </TouchableOpacity>
+                </View>
+                <View style={[styles.shortcutsRow, { marginTop: 8 }]}>
+                    <TouchableOpacity
+                        style={styles.shortcutButton}
+                        onPress={() => { haptics.light(); router.push('/my-reviews'); }}
+                    >
+                        <Icon name="star" size={18} color={theme.colors.primary} />
+                        <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>Reviews</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.shortcutButton}
+                        onPress={() => { haptics.light(); router.push('/my-questions'); }}
+                    >
+                        <Icon name="message-circle" size={18} color={theme.colors.primary} />
+                        <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>Questions</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* ══════════ CENTRAL DO ROTEIRISTA (card único de entrada) ══════════ */}
+                {/* Único ponto de entrada para criação/administração de roteiros
+                    no Perfil. Posicionada logo após os atalhos do viajante para
+                    ficar visível sem precisar rolar até o fim. O dashboard
+                    completo vive em /created-itineraries. */}
+                <CreatorPortalEntryCard
+                    isCreator={isCreator}
+                    stats={creatorStats ? {
+                        totalItineraries: creatorStats.totalItineraries,
+                        totalSales: creatorStats.totalSales,
+                        totalRevenue: creatorStats.totalRevenue,
+                        totalEarnings: creatorStats.totalEarnings,
+                    } : null}
+                    onEnterPortal={() => { haptics.light(); router.push('/created-itineraries'); }}
+                    onCreate={() => {
+                        haptics.medium();
+                        router.push(isCreator ? '/new-itinerary' : '/become-creator');
+                    }}
+                />
+
+                {/* ══════════ 3. PASSAPORTE VAMO ══════════ */}
+                <View style={styles.sectionSpaced}>
+                    <View style={styles.sectionTitleRow}>
+                        <Icon name="globe" size={16} color={theme.colors.primary} />
+                        <Text style={styles.sectionTitle}>VAMO Passport</Text>
+                        <Text style={styles.journeyProgress}>{travelerProgress.completedMissions}/{travelerProgress.totalCurrentLevelMissions}</Text>
+                    </View>
+                    <Text style={styles.passportSubtitle}>
+                        Complete missions, earn stamps and level up your journey as a traveler.
+                    </Text>
+                    <View style={styles.sectionCard}>
+                        {/* Nível atual */}
+                        <View style={styles.passportLevelRow}>
+                            <View style={[styles.passportLevelIcon, { backgroundColor: travelerProgress.levelConfig.bgColor }]}>
+                                <Text style={{ fontSize: 26 }}>{travelerProgress.levelConfig.icon}</Text>
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.passportLevelLabel}>{travelerProgress.levelConfig.label}</Text>
+                                {/* Subtítulo dinâmico: varia conforme nível + fase do progresso. */}
+                                <Text style={styles.passportLevelDesc} numberOfLines={3}>
+                                    {travelerProgress.subtitle}
+                                </Text>
+                            </View>
+                        </View>
+
+                        {/* Progresso até o próximo nível */}
+                        <View style={styles.progressBarContainer}>
+                            <View style={[styles.progressBarFill, { width: `${Math.round(travelerProgress.progressPct * 100)}%` }]} />
+                        </View>
+                        <Text style={styles.passportNextText}>
+                            {travelerProgress.nextLevelConfig
+                                ? `Next stamp: ${travelerProgress.nextLevelConfig.label} · ${travelerProgress.xp}/${travelerProgress.nextLevelConfig.minXp} XP`
+                                : `Max level reached · ${travelerProgress.xp} XP`}
+                        </Text>
+
+                        {/* Carimbos / missões do nível atual (+ prévia bloqueada do próximo) */}
+                        <View style={styles.stampsDivider} />
+                        {travelerProgress.missions.map((mission, idx) => {
+                            const firstLockedIdx = travelerProgress.missions.findIndex(m => m.locked);
+                            const showNextLabel = mission.locked && idx === firstLockedIdx;
+                            const isDone = mission.completed && !mission.locked;
+                            return (
+                                <React.Fragment key={mission.key}>
+                                    {showNextLabel && (
+                                        <Text style={styles.nextLevelLabel}>Next level</Text>
+                                    )}
+                                    <View
+                                        style={[
+                                            styles.milestoneRow,
+                                            idx === travelerProgress.missions.length - 1 && styles.milestoneRowLast,
+                                            mission.locked && styles.milestoneRowLocked,
+                                        ]}
+                                    >
+                                        {isDone ? (
+                                            <View style={styles.stampDone}>
+                                                <Icon name="verified" size={15} color="#fff" />
                                             </View>
-                                            <Small>
-                                                {typeof mission.target === 'number' && !done ? `${mission.progress ?? 0}/${mission.target} · ` : ''}
-                                                +{mission.xp} XP
-                                            </Small>
+                                        ) : (
+                                            <View style={styles.stampPending}>
+                                                <Icon name="lock" size={13} color={theme.colors.text.tertiary} />
+                                            </View>
+                                        )}
+                                        <View style={{ flex: 1 }}>
+                                            <Text style={[
+                                                styles.milestoneLabel,
+                                                !isDone && styles.milestoneLabelLocked,
+                                            ]}>
+                                                {mission.label}
+                                            </Text>
+                                            {!!mission.hint && !isDone && (
+                                                <Text style={styles.missionHint} numberOfLines={2}>{mission.hint}</Text>
+                                            )}
                                         </View>
-                                    );
-                                })}
-                            </Fold>
-                        </Box>
-                    </>
-                )}
-                right={(
-                    <Box>
-                        <H3 first>Account</H3>
-                        <LinkRow title="Personal details" onPress={() => go('/account/personal-data')} />
-                        <LinkRow title="Notifications" onPress={() => go('/account/notifications')} />
-                        <LinkRow title="Security" onPress={() => go('/account/security')} />
-                        <LinkRow title="How it works" onPress={() => go('/how-it-works')} />
-                        <LinkRow title="About VAMO" onPress={() => go('/about-vamo')} />
-                        <LinkRow title="Help center" onPress={() => go('/help')} />
-                        <LinkRow title="Terms of Use" onPress={() => go({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} />
-                        <LinkRow title="Privacy Policy" onPress={() => go({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })} />
-                        <LinkRow title="Refund Policy" onPress={() => go({ pathname: '/legal/[doc]', params: { doc: 'refunds' } })} />
-                        <LinkRow title="Share with friends" onPress={handleShareApp} />
-                        {!!storeUrl && <LinkRow title="Rate the app" onPress={handleRateApp} />}
-                        {/* Exclusão real, com senha, na tela de segurança. */}
-                        <LinkRow title="Delete account" onPress={() => go('/account/security')} />
-                        <LinkRow title={loggingOut ? 'Signing out…' : 'Sign out'} onPress={() => { void handleLogout(); }} last />
-                    </Box>
-                )}
-            />
-            <Small>VAMO v1.0.0</Small>
-        </Page>
+                                        <View style={styles.missionRight}>
+                                            {/* Progresso X/Y quando há meta numérica e ainda não concluída */}
+                                            {typeof mission.target === 'number' && !isDone && (
+                                                <Text style={styles.missionProgress}>
+                                                    {mission.progress ?? 0}/{mission.target}
+                                                </Text>
+                                            )}
+                                            <Text style={[styles.missionXp, isDone && styles.missionXpDone]}>
+                                                +{mission.xp}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                </React.Fragment>
+                            );
+                        })}
+                    </View>
+                </View>
+
+                {/* ══════════ 4. CONTA ══════════ */}
+                <View style={styles.sectionSpaced}>
+                    <Text style={styles.sectionTitle}>Account</Text>
+                    <View style={styles.sectionCard}>
+                        <SettingItem icon="circle-user" title="Personal data" onPress={() => {
+                            haptics.light(); router.push('/account/personal-data');
+                        }} />
+                        <SettingItem icon="bell" title="Notifications" onPress={() => {
+                            haptics.light(); router.push('/account/notifications');
+                        }} />
+                        <SettingItem icon="shield-check" title="Security" onPress={() => {
+                            haptics.light(); router.push('/account/security');
+                        }} isLast />
+                    </View>
+                </View>
+
+                {/* ══════════ 5. ABOUT ══════════ */}
+                <View style={styles.sectionSpaced}>
+                    <Text style={styles.sectionTitle}>About</Text>
+                    <View style={styles.sectionCard}>
+                        <SettingItem icon="help" title="How it works" onPress={() => {
+                            haptics.light(); router.push('/how-it-works');
+                        }} />
+                        <SettingItem icon="info" title="About VAMO" onPress={() => {
+                            haptics.light(); router.push('/about-vamo');
+                        }} />
+                        <SettingItem icon="message-circle" title="Help Center" onPress={() => {
+                            haptics.light(); router.push('/help');
+                        }} isLast />
+                    </View>
+                </View>
+
+                {/* ══════════ RATING ══════════ */}
+                <View style={styles.sectionSpaced}>
+                    <Text style={styles.sectionTitle}>Rating</Text>
+                    <View style={styles.sectionCard}>
+                        <SettingItem icon="star" title="Rate the app" onPress={handleRateApp} />
+                        <SettingItem icon="share" title="Share with friends" onPress={handleShareApp} isLast />
+                    </View>
+                </View>
+
+                {/* ══════════ 7. LEGAL ══════════ */}
+                <View style={styles.sectionSpaced}>
+                    <Text style={styles.sectionTitle}>Legal</Text>
+                    <View style={styles.sectionCard}>
+                        <SettingItem icon="file" title="Terms of Use" onPress={() => {
+                            haptics.light(); router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } });
+                        }} />
+                        <SettingItem icon="shield-check" title="Privacy Policy" onPress={() => {
+                            haptics.light(); router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } });
+                        }} />
+                        <SettingItem icon="file" title="Refund Policy" onPress={() => {
+                            haptics.light(); router.push({ pathname: '/legal/[doc]', params: { doc: 'refunds' } });
+                        }} />
+                        <SettingItem icon="trash" title="Delete account" titleColor={theme.colors.error} onPress={() => {
+                            // Exclusão real, com senha, na tela de segurança.
+                            haptics.warning();
+                            router.push('/account/security');
+                        }} isLast />
+                    </View>
+                </View>
+
+                {/* ══════════ SAIR DA CONTA (less prominent than Delete) ══════════ */}
+                <TouchableOpacity
+                    style={[styles.logoutButton, loggingOut && { opacity: 0.55 }]}
+                    onPress={() => { void handleLogout(); }}
+                    disabled={loggingOut}
+                    accessibilityLabel="Sign out"
+                >
+                    <Icon name="logout" size={18} color={theme.colors.text.tertiary} />
+                    <Text style={styles.logoutText}>
+                        {loggingOut ? 'Signing out…' : 'Sign out'}
+                    </Text>
+                </TouchableOpacity>
+
+                {/* Version */}
+                <Text style={styles.versionText}>VAMO v1.0.0</Text>
+
+                <View style={{ height: 40 }} />
+            </Animated.ScrollView>
+        </View>
     );
 }
 
+// ── Setting Item ────────────────────────────────────────
+function SettingItem({
+    icon, title, value, onPress, isLast = false, titleColor, iconColor,
+}: {
+    icon: string; title: string; value?: string; onPress?: () => void;
+    isLast?: boolean; titleColor?: string; iconColor?: string;
+}) {
+    return (
+        <TouchableOpacity
+            style={[styles.settingItem, isLast && styles.settingItemLast]}
+            onPress={onPress}
+            activeOpacity={0.6}
+        >
+            <View style={styles.settingLeft}>
+                <Icon
+                    name={icon as IconName}
+                    size={20}
+                    color={iconColor || titleColor || theme.colors.text.secondary}
+                />
+                <Text style={[styles.settingTitle, titleColor && { color: titleColor }]}>{title}</Text>
+            </View>
+            <View style={styles.settingRight}>
+                {value && <Text style={styles.settingValue} numberOfLines={1}>{value}</Text>}
+                <Icon name="chevron-right" size={18} color={theme.colors.text.tertiary} />
+            </View>
+        </TouchableOpacity>
+    );
+}
+
+// ── Main Styles ─────────────────────────────────────────
 const styles = StyleSheet.create({
-    identity: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    avatar: {
-        width: 48, height: 48, borderRadius: 24, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
-        backgroundColor: 'rgba(16,46,55,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)',
+    container: {
+        flex: 1,
+        backgroundColor: theme.colors.surface,
+    },
+
+    // Header
+    header: {
+        paddingTop: 60, paddingBottom: 28,
+        alignItems: 'center',
+        borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
+        overflow: 'hidden',
+        // Garante altura mínima quando o cover é uma imagem (sem altura
+        // intrínseca por padding interno).
+        minHeight: 260,
+    },
+    headerContent: {
+        alignItems: 'center', width: '100%',
+    },
+    avatarContainer: { position: 'relative', marginBottom: 12 },
+    avatarCircle: {
+        width: 80, height: 80, borderRadius: 40,
+        backgroundColor: 'rgba(255,255,255,0.25)',
+        alignItems: 'center', justifyContent: 'center',
+        borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)',
+        overflow: 'hidden',
     },
     avatarImage: { width: '100%', height: '100%' },
-    email: { color: '#fff', flex: 1 },
-    track: { height: 6, borderRadius: 3, backgroundColor: '#d8e6e1', overflow: 'hidden', marginVertical: 12 },
-    fill: { height: '100%', backgroundColor: C.green },
-    mission: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
+    avatarEmoji: { fontSize: 40 },
+    editAvatarButton: {
+        position: 'absolute', bottom: 0, right: -4,
+        width: 26, height: 26, borderRadius: 13,
+        backgroundColor: theme.colors.primary,
+        alignItems: 'center', justifyContent: 'center',
+        borderWidth: 2, borderColor: '#FFF',
+    },
+    editCoverButton: {
+        position: 'absolute', top: 14, right: 14,
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        backgroundColor: 'rgba(0,0,0,0.42)',
+        paddingHorizontal: 12, paddingVertical: 7,
+        borderRadius: 18,
+        borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+        zIndex: 2,
+    },
+    editCoverText: {
+        fontSize: 12, fontWeight: '600', color: '#fff',
+    },
+    userName: {
+        fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 4,
+    },
+    userEmail: {
+        fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 10,
+    },
+    sinceBadge: {
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        backgroundColor: 'rgba(255,255,255,0.15)',
+        paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20,
+    },
+    sinceText: {
+        fontSize: 12, color: 'rgba(255,255,255,0.85)', fontWeight: '600',
+    },
+    identityLine: {
+        fontSize: 13, color: 'rgba(255,255,255,0.7)',
+        marginTop: 10, textAlign: 'center',
+    },
+
+    // Stats — sem margin negativo. O efeito "floating cards sobre o
+    // gradiente" foi removido porque colidia com o seletor Viajante/
+    // Roteirista, criando ilusão visual de que os stat cards estavam
+    // dentro do seletor. Agora os stats ficam claramente abaixo do
+    // seletor, com respiro adequado.
+    statsRow: {
+        flexDirection: 'row', marginTop: 16, marginHorizontal: 20, gap: 10,
+    },
+    statCard: {
+        flex: 1, backgroundColor: theme.colors.background,
+        borderRadius: 16, paddingVertical: 16, alignItems: 'center',
+        borderWidth: 1, borderColor: theme.colors.borderLight,
+    },
+    statIcon: { fontSize: 24, marginBottom: 6 },
+    statValue: { fontSize: 22, fontWeight: '800', color: theme.colors.text.primary },
+    statLabel: { fontSize: 12, color: theme.colors.text.secondary, marginTop: 2 },
+
+    // Next Trip
+    nextTripContent: {
+        flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12,
+    },
+    nextTripLeft: { flex: 1 },
+    nextTripDestination: {
+        fontSize: 17, fontWeight: '700', color: theme.colors.text.primary, marginBottom: 4,
+    },
+    nextTripDate: { fontSize: 13, color: theme.colors.text.secondary },
+    nextTripStatusBadge: {
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        backgroundColor: theme.colors.success + '15',
+        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12,
+    },
+    statusDot: {
+        width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.success,
+    },
+    nextTripStatus: {
+        fontSize: 12, fontWeight: '600', color: theme.colors.success,
+    },
+    nextTripEmpty: {
+        alignItems: 'center', padding: 24, gap: 8,
+    },
+    nextTripEmptyText: {
+        fontSize: 14, color: theme.colors.text.secondary, textAlign: 'center',
+    },
+    nextTripExploreCta: {
+        marginTop: 4,
+    },
+    nextTripExploreText: {
+        fontSize: 14, fontWeight: '600', color: theme.colors.primary,
+    },
+
+    // Journey / Milestones
+    sectionTitleRow: {
+        flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+        paddingHorizontal: 4, marginBottom: 10,
+    },
+    journeyProgress: {
+        fontSize: 13, fontWeight: '700', color: theme.colors.primary,
+    },
+    progressBarContainer: {
+        height: 4, backgroundColor: theme.colors.borderLight,
+        borderRadius: 2, marginHorizontal: 16, marginTop: 14, marginBottom: 8,
+    },
+    progressBarFill: {
+        height: 4, backgroundColor: theme.colors.primary, borderRadius: 2,
+    },
+    milestoneRow: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        paddingVertical: 12, paddingHorizontal: 16,
+        borderBottomWidth: 1, borderBottomColor: theme.colors.borderLight,
+    },
+    milestoneRowLast: { borderBottomWidth: 0 },
+    milestoneLabel: {
+        fontSize: 14, fontWeight: '500', color: theme.colors.text.primary,
+    },
+    milestoneLabelLocked: {
+        color: theme.colors.text.tertiary,
+    },
+    // ── Passaporte VAMO ──────────────────────────────
+    passportSubtitle: {
+        fontSize: 13,
+        color: theme.colors.text.secondary,
+        marginTop: -4,
+        marginBottom: 12,
+        lineHeight: 18,
+    },
+    passportLevelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 12,
+        paddingTop: 12,
+    },
+    passportLevelIcon: {
+        width: 52,
+        height: 52,
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    passportLevelLabel: {
+        fontSize: 16,
+        fontWeight: '800',
+        color: theme.colors.text.primary,
+        letterSpacing: -0.3,
+    },
+    passportLevelDesc: {
+        fontSize: 12.5,
+        color: theme.colors.text.secondary,
+        marginTop: 2,
+        lineHeight: 17,
+    },
+    passportNextText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: theme.colors.primary,
+        marginHorizontal: 12,
+        marginTop: -4,
+        marginBottom: 4,
+    },
+    stampsDivider: {
+        height: 1,
+        backgroundColor: theme.colors.borderLight,
+        marginHorizontal: 12,
+        marginTop: 8,
+    },
+    stampDone: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: theme.colors.primary,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    stampPending: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: theme.colors.surfaceLight,
+        borderWidth: 1,
+        borderColor: theme.colors.borderLight,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    missionHint: {
+        fontSize: 11.5,
+        color: theme.colors.text.tertiary,
+        marginTop: 2,
+    },
+    missionRight: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    missionProgress: {
+        fontSize: 11,
+        fontWeight: '800',
+        color: theme.colors.text.secondary,
+        backgroundColor: theme.colors.surfaceLight,
+        borderRadius: 8,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        overflow: 'hidden',
+    },
+    missionXp: {
+        fontSize: 12,
+        fontWeight: '800',
+        color: theme.colors.text.tertiary,
+    },
+    missionXpDone: {
+        color: theme.colors.primary,
+    },
+    // Prévia bloqueada do próximo nível: visual discreto.
+    milestoneRowLocked: {
+        opacity: 0.55,
+    },
+    nextLevelLabel: {
+        fontSize: 10.5,
+        fontWeight: '800',
+        color: theme.colors.text.tertiary,
+        textTransform: 'uppercase',
+        letterSpacing: 0.6,
+        paddingHorizontal: 16,
+        marginTop: 12,
+        marginBottom: 2,
+    },
+
+    // Shortcuts
+    shortcutsRow: {
+        flexDirection: 'row', marginHorizontal: 20, marginTop: 20, gap: 10,
+    },
+    shortcutButton: {
+        flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+        gap: 8, backgroundColor: theme.colors.background,
+        paddingVertical: 14, borderRadius: 14,
+        borderWidth: 1.5, borderColor: theme.colors.primary + '40',
+    },
+    shortcutText: {
+        fontSize: 12, fontWeight: '600', color: theme.colors.primary,
+        flexShrink: 1,
+    },
+
+    // Sections
+    sectionSpaced: {
+        marginTop: 28, paddingHorizontal: 20,
+    },
+    sectionTitle: {
+        fontSize: 14, fontWeight: '700', color: theme.colors.text.tertiary,
+        textTransform: 'uppercase', letterSpacing: 0.5,
+        marginBottom: 10, marginLeft: 4,
+    },
+    sectionCard: {
+        backgroundColor: theme.colors.background,
+        borderRadius: 16, overflow: 'hidden',
+        ...theme.shadows.small,
+    },
+
+    // Setting Items
+    settingItem: {
+        flexDirection: 'row', justifyContent: 'space-between',
+        alignItems: 'center', paddingVertical: 16, paddingHorizontal: 16,
+        borderBottomWidth: 1, borderBottomColor: theme.colors.borderLight,
+    },
+    settingItemLast: { borderBottomWidth: 0 },
+    settingLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    settingIconStyle: { width: 24 },
+    settingTitle: {
+        fontSize: 15, fontWeight: '500', color: theme.colors.text.primary,
+    },
+    settingRight: {
+        flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: 160,
+    },
+    settingValue: {
+        fontSize: 14, color: theme.colors.text.tertiary,
+    },
+
+    // Minha Loja
+    storeItem: {
+        flexDirection: 'row', justifyContent: 'space-between',
+        alignItems: 'center', padding: 16,
+    },
+    storeLeft: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+    },
+    storeIconCircle: {
+        width: 44, height: 44, borderRadius: 22,
+        backgroundColor: theme.colors.primary + '12',
+        alignItems: 'center', justifyContent: 'center',
+    },
+    storeTitle: {
+        fontSize: 15, fontWeight: '600', color: theme.colors.text.primary,
+    },
+    storeSubtitle: {
+        fontSize: 12, color: theme.colors.text.secondary, marginTop: 2,
+    },
+
+    // Logout (less prominent than delete)
+    logoutButton: {
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+        gap: 6, marginHorizontal: 20, marginTop: 28,
+        paddingVertical: 12, borderRadius: 12,
+    },
+    logoutText: {
+        fontSize: 14, fontWeight: '500', color: theme.colors.text.tertiary,
+    },
+
+    // Version
+    versionText: {
+        textAlign: 'center', fontSize: 12,
+        color: theme.colors.text.tertiary, marginTop: 12,
+    },
 });

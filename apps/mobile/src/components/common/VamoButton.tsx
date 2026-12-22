@@ -94,7 +94,7 @@ export default function VamoButton({
                     paddingHorizontal: sz.padH,
                     borderRadius: sz.radius,
                     backgroundColor: palette.bg,
-                    borderColor: palette.border ?? undefined,
+                    borderColor: palette.border,
                     borderWidth: palette.border ? 1 : 0,
                 },
                 fullWidth && styles.fullWidth,

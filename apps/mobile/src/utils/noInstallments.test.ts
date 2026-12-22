@@ -40,7 +40,7 @@ test('1/2/3. o card de compra mostra o preço total, sem 12x nem "sem juros"', (
     const codigo = semComentarios(detalhe);
     assert.ok(!TERMOS_PARCELAMENTO.test(codigo), 'sobrou termo de parcelamento no detalhe');
     // O preço total continua lá.
-    assert.ok(/formatMoney\(price, itinerary\.currency\)/.test(codigo));
+    assert.ok(/priceValueText/.test(codigo) && /price\.toFixed\(2\)/.test(codigo));
     assert.ok(/Complete itinerary/.test(codigo));
 });
 

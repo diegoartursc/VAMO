@@ -443,7 +443,7 @@ export default function PurchasedPackageScreen() {
                                             )}
                                             {status === 'reviewing' && (
                                                 <TouchableOpacity
-                                                    style={[styles.reqDocUploadBtn, { backgroundColor: '#6f8284' }]}
+                                                    style={[styles.reqDocUploadBtn, { backgroundColor: '#94A3B8' }]}
                                                     onPress={() => Alert.alert('Under review', 'Your document is being reviewed by the agency.')}
                                                 >
                                                     <Ionicons name="hourglass-outline" size={14} color="#fff" />
@@ -601,11 +601,11 @@ export default function PurchasedPackageScreen() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: 8,
-                                backgroundColor: '#e7ece6',
+                                backgroundColor: '#F1F5F9',
                                 borderRadius: 12,
                                 paddingVertical: 16,
                                 borderWidth: 1,
-                                borderColor: '#d8dfda',
+                                borderColor: '#E2E8F0',
                             }}
                             onPress={() => router.push(`/package/${booking.packageId}`)}
                         >

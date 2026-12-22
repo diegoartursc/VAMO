@@ -58,13 +58,13 @@ export const isPendingRevisionOfPublished = (
 
 // ─── Status config ─────────────────────────────────────────────
 export const STATUS_CONFIG: Record<ItineraryStatus, { label: string; color: string; bg: string; icon: string }> = {
-    draft:          { label: 'Draft',  color: '#506469', bg: '#e7ece6', icon: 'create-outline' },
+    draft:          { label: 'Draft',  color: '#64748B', bg: '#F1F5F9', icon: 'create-outline' },
     pending_review: { label: 'Under review',color: '#D97706', bg: '#FEF3C7', icon: 'time-outline' },
     approved:       { label: 'Approved',  color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle-outline' },
     active:         { label: 'Published', color: '#059669', bg: '#D1FAE5', icon: 'checkmark-circle' },
     rejected:       { label: 'Rejected', color: '#DC2626', bg: '#FEE2E2', icon: 'close-circle-outline' },
     paused:         { label: 'Paused',   color: '#9333EA', bg: '#F3E8FF', icon: 'pause-circle-outline' },
-    archived:       { label: 'Archived', color: '#6f8284', bg: '#F8FAFC', icon: 'archive-outline' },
+    archived:       { label: 'Archived', color: '#94A3B8', bg: '#F8FAFC', icon: 'archive-outline' },
 };
 
 // ─── Filter tabs config ─────────────────────────────────────────

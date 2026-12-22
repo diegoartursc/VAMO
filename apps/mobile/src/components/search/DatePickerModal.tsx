@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     modal: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         paddingHorizontal: theme.spacing.lg,

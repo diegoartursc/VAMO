@@ -18,7 +18,6 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme } from '../theme/theme';
-import { Btn, H3 } from './v6';
 import { ErrorState } from './common/ErrorState';
 import { useAuth } from '../contexts/AuthContext';
 import { notify } from '../utils/notify';
@@ -163,7 +162,10 @@ export default function FAQSection({
 
     return (
         <View style={styles.container}>
-            <H3>Traveler questions</H3>
+            <View style={styles.header}>
+                <Ionicons name="help-circle" size={24} color={theme.colors.primary} />
+                <Text style={styles.title}>Questions about this itinerary</Text>
+            </View>
             <Text style={styles.subtitle}>
                 {creatorName
                     ? `Ask before you buy. ${creatorName} can answer your question.`
@@ -256,7 +258,7 @@ export default function FAQSection({
                                 {isExpanded && isAnswered && (
                                     <View style={styles.answerBlock}>
                                         <Text style={styles.answerLabel}>
-                                            Answer {creatorName ? `from ${creatorName}` : 'from the creator'}
+                                            Resposta {creatorName ? `from ${creatorName}` : 'from the creator'}
                                         </Text>
                                         <Text style={styles.answerText}>{q.answer!.text}</Text>
                                     </View>
@@ -283,19 +285,40 @@ export default function FAQSection({
                                 editable={!sending}
                             />
                             <View style={styles.composerFooter}>
-                                <Text style={styles.charCount}>{remaining} characters left</Text>
-                                <Btn label="Ask a question" onPress={handleSend} loading={sending} disabled={!draft.trim()} />
+                                <Text style={styles.charCount}>{remaining} caracteres restantes</Text>
+                                <TouchableOpacity
+                                    style={[styles.sendBtn, (sending || !draft.trim()) && styles.sendBtnDisabled]}
+                                    onPress={handleSend}
+                                    disabled={sending}
+                                    activeOpacity={0.85}
+                                >
+                                    {sending ? (
+                                        <ActivityIndicator size="small" color="#fff" />
+                                    ) : (
+                                        <Ionicons name="paper-plane" size={14} color="#fff" />
+                                    )}
+                                    <Text style={styles.sendBtnText}>
+                                        {sending ? 'Sending...' : 'Send question'}
+                                    </Text>
+                                </TouchableOpacity>
                             </View>
                         </>
                     ) : (
-                        <Btn
-                            soft
-                            label="Sign in to ask a question"
-                            onPress={() => router.push({
-                                pathname: '/login',
-                                params: itineraryId ? { next: itineraryPath } : undefined,
-                            })}
-                        />
+                        <TouchableOpacity
+                            style={styles.loginCta}
+                            onPress={() => {
+                                router.push({
+                                    pathname: '/login' as any,
+                                    params: itineraryId
+                                        ? { next: itineraryPath }
+                                        : undefined,
+                                });
+                            }}
+                            activeOpacity={0.85}
+                        >
+                            <Ionicons name="log-in-outline" size={16} color={theme.colors.primary} />
+                            <Text style={styles.loginCtaText}>Sign in to ask a question</Text>
+                        </TouchableOpacity>
                     )}
                 </View>
             )}
@@ -313,15 +336,42 @@ export default function FAQSection({
 }
 
 const styles = StyleSheet.create({
-    container: { marginTop: 8 },
+    container: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: theme.borderRadius.lg,
+        padding: theme.spacing.lg,
+        marginBottom: theme.spacing.md,
+        ...Platform.select({
+            web: { boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
+            default: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.06,
+                shadowRadius: 3,
+                elevation: 1,
+            },
+        }),
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        marginBottom: 4,
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: theme.colors.text.primary,
+    },
     subtitle: {
-        fontSize: 15,
+        fontSize: 13,
         color: theme.colors.text.secondary,
+        marginLeft: 34,
         marginBottom: 8,
         lineHeight: 18,
     },
-    list: { marginTop: 8 },
-    defaultBlock: { marginTop: 12, marginBottom: 4 },
+    list: { gap: 8, marginTop: 8 },
+    defaultBlock: { gap: 6, marginTop: 12, marginBottom: 4 },
     defaultHeader: {
         flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: 4, marginBottom: 6,
@@ -330,13 +380,26 @@ const styles = StyleSheet.create({
         fontSize: 11, fontWeight: '700', color: theme.colors.primary,
         textTransform: 'uppercase', letterSpacing: 0.5,
     },
-    defaultItem: {},
+    defaultItem: {
+        borderColor: theme.colors.primary + '20',
+        borderWidth: 1,
+        backgroundColor: theme.colors.primary + '06',
+    },
     loadingBox: { paddingVertical: 24, alignItems: 'center' },
     emptyBox: { paddingVertical: 18, paddingHorizontal: 4, alignItems: 'center', gap: 4 },
     emptyText: { fontSize: 14, color: theme.colors.text.secondary, textAlign: 'center' },
     emptyHint: { fontSize: 13, color: theme.colors.text.tertiary, textAlign: 'center' },
-    item: { paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: '#d8dfda' },
-    itemExpanded: {},
+    item: {
+        backgroundColor: theme.colors.surfaceLight || '#F8F9FA',
+        borderRadius: theme.borderRadius.md,
+        padding: 14,
+        borderWidth: 1,
+        borderColor: 'transparent',
+    },
+    itemExpanded: {
+        backgroundColor: '#F0F7FF',
+        borderColor: theme.colors.primary + '30',
+    },
     questionRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -345,9 +408,9 @@ const styles = StyleSheet.create({
     },
     questionText: {
         fontSize: 15,
+        fontWeight: '600',
         color: theme.colors.text.primary,
         lineHeight: 21,
-        flexShrink: 1,
     },
     questionTextExpanded: { color: theme.colors.primary },
     pendingBadge: {
@@ -387,16 +450,15 @@ const styles = StyleSheet.create({
         borderTopColor: theme.colors.borderLight,
     },
     input: {
-        backgroundColor: '#fff',
-        borderRadius: 11,
-        paddingVertical: 13,
-        paddingHorizontal: 14,
-        fontSize: 16,
+        backgroundColor: theme.colors.surfaceLight || '#F8F9FA',
+        borderRadius: theme.borderRadius.md,
+        padding: 12,
+        fontSize: 14,
         color: theme.colors.text.primary,
-        minHeight: 98,
+        minHeight: 80,
         textAlignVertical: 'top',
         borderWidth: 1,
-        borderColor: '#baccc7',
+        borderColor: theme.colors.borderLight,
     },
     composerFooter: {
         marginTop: 10,
@@ -406,6 +468,29 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     charCount: { fontSize: 11, color: theme.colors.text.tertiary },
+    sendBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: theme.colors.primary,
+        paddingHorizontal: 14,
+        paddingVertical: 9,
+        borderRadius: theme.borderRadius.md,
+    },
+    sendBtnDisabled: { opacity: 0.5 },
+    sendBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+    loginCta: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        paddingVertical: 12,
+        backgroundColor: theme.colors.primary + '10',
+        borderRadius: theme.borderRadius.md,
+        borderWidth: 1,
+        borderColor: theme.colors.primary + '30',
+    },
+    loginCtaText: { fontSize: 14, fontWeight: '600', color: theme.colors.primary },
     ownerNotice: {
         flexDirection: 'row',
         alignItems: 'center',

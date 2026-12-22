@@ -4,7 +4,6 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/theme';
-import { useDesktop } from '../../hooks/useDesktop';
 
 const { width } = Dimensions.get('window');
 
@@ -15,7 +14,6 @@ interface IconicSearchBarProps {
 }
 
 export function IconicSearchBar({ placeholder, onPress, overlapsHero = false }: IconicSearchBarProps) {
-    const { isDesktop } = useDesktop();
     return (
         <TouchableOpacity
             style={[
@@ -25,7 +23,7 @@ export function IconicSearchBar({ placeholder, onPress, overlapsHero = false }: 
             onPress={onPress}
             activeOpacity={0.8}
         >
-            <BlurView intensity={40} tint="light" style={[styles.blurContainer, isDesktop && styles.solid]}>
+            <BlurView intensity={40} tint="light" style={styles.blurContainer}>
                 {/* Search Icon */}
                 <Ionicons name="search" size={20} color="rgba(0,0,0,0.5)" style={styles.searchIcon} />
 
@@ -73,8 +71,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.5)',
     },
-    // No computador a barra cruza a faixa escura do título: fundo opaco.
-    solid: { backgroundColor: '#fff' },
     searchIcon: {
         marginRight: 10,
     },

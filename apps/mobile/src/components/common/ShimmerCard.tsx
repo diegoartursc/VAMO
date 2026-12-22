@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     imagePlaceholder: {
         width: '100%',
         height: 140,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
     },
     content: {
         padding: 14,
@@ -104,33 +104,33 @@ const styles = StyleSheet.create({
     agencyBadge: {
         width: 80,
         height: 20,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
     },
     rating: {
         width: 50,
         height: 20,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
     },
     titleLarge: {
         width: '90%',
         height: 16,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
         marginBottom: 6,
     },
     titleSmall: {
         width: '60%',
         height: 16,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
         marginBottom: 12,
     },
     meta: {
         width: '70%',
         height: 14,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
         marginBottom: 6,
     },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     tag: {
         width: 60,
         height: 24,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
     },
     footer: {
@@ -153,13 +153,13 @@ const styles = StyleSheet.create({
     price: {
         width: 100,
         height: 24,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 4,
     },
     button: {
         width: 100,
         height: 36,
-        backgroundColor: '#e5eee7',
+        backgroundColor: '#F0F2F5',
         borderRadius: 20,
     },
     shimmerContainer: {

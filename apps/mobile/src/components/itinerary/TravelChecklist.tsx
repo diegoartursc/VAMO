@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     },
     addItemInput: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderWidth: 1,
         borderColor: theme.colors.border,
         borderRadius: theme.borderRadius.md,

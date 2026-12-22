@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Clock, X } from 'lucide-react-native';
-import { desktopStyles, useDesktop } from '../../hooks/useDesktop';
 import { theme } from '../../theme/theme';
 import { haptics } from '../../services/haptics';
 import {
@@ -59,7 +58,6 @@ export default function VamoTimePicker({
     minuteStep = 5,
 }: VamoTimePickerProps): React.ReactElement {
     const insets = useSafeAreaInsets();
-    const { isDesktop } = useDesktop();
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<Mode>('hours');
     const [hour12, setHour12] = useState<number>(9);
@@ -241,10 +239,9 @@ export default function VamoTimePicker({
                     style={[
                         styles.sheet,
                         { paddingBottom: Math.max(insets.bottom + 12, 24) },
-                        isDesktop && desktopStyles.sheet,
                     ]}
                 >
-                    {!isDesktop && <View style={styles.handle} />}
+                    <View style={styles.handle} />
                     <Text style={styles.title}>Select time</Text>
 
                     {/* Time display */}
@@ -501,7 +498,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 4,
         borderRadius: 999,
-        backgroundColor: '#c3cfca',
+        backgroundColor: '#CBD5E1',
         marginBottom: 12,
     },
     title: {

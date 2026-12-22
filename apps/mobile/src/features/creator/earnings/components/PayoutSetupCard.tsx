@@ -62,7 +62,7 @@ export function PayoutSetupCard({ status, onPress }: Props) {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderRadius: 16,
         padding: 18,
         borderWidth: 1,

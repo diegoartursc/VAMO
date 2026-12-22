@@ -71,7 +71,7 @@ export function PackageCardSkeleton() {
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderRadius: theme.borderRadius.md,
         marginBottom: theme.spacing.md,
         ...theme.shadows.medium,

@@ -56,7 +56,7 @@ const BADGE_CONFIGS: Record<BadgeType, BadgeConfig> = {
     verified: {
         icon: '✅',
         label: 'Verified',
-        gradient: ['#006e65', '#00574f'],
+        gradient: ['#28C9BF', '#1FA89F'],
         textColor: '#FFFFFF',
     },
     new: {
