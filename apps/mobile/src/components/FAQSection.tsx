@@ -285,7 +285,7 @@ export default function FAQSection({
                                 editable={!sending}
                             />
                             <View style={styles.composerFooter}>
-                                <Text style={styles.charCount}>{remaining} caracteres restantes</Text>
+                                <Text style={styles.charCount}>{remaining} characters left</Text>
                                 <TouchableOpacity
                                     style={[styles.sendBtn, (sending || !draft.trim()) && styles.sendBtnDisabled]}
                                     onPress={handleSend}
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     emptyText: { fontSize: 14, color: theme.colors.text.secondary, textAlign: 'center' },
     emptyHint: { fontSize: 13, color: theme.colors.text.tertiary, textAlign: 'center' },
     item: {
-        backgroundColor: theme.colors.surfaceLight || '#F8F9FA',
+        backgroundColor: theme.colors.surfaceLight || '#f3f5ef',
         borderRadius: theme.borderRadius.md,
         padding: 14,
         borderWidth: 1,
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
         borderTopColor: theme.colors.borderLight,
     },
     input: {
-        backgroundColor: theme.colors.surfaceLight || '#F8F9FA',
+        backgroundColor: theme.colors.surfaceLight || '#f3f5ef',
         borderRadius: theme.borderRadius.md,
         padding: 12,
         fontSize: 14,

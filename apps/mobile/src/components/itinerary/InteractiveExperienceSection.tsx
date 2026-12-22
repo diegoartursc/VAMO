@@ -167,7 +167,7 @@ export const InteractiveExperienceSection: React.FC = () => {
                 <Pressable style={styles.modalBackdrop} onPress={() => setShowModal(false)}>
                     <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
                         <LinearGradient
-                            colors={['#1A3263', '#162A55']}
+                            colors={['#102e37', '#1b4d54']}
                             style={styles.modalHeader}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     },
     compareCardMine: {
         borderColor: theme.colors.primary,
-        backgroundColor: 'rgba(40, 201, 191, 0.06)',
+        backgroundColor: 'rgba(0,110,101, 0.06)',
     },
     compareHeader: {
         flexDirection: 'row',
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     // Modal
     modalBackdrop: {
         flex: 1,
-        backgroundColor: 'rgba(16, 32, 64, 0.55)',
+        backgroundColor: 'rgba(6,31,45, 0.55)',
         justifyContent: 'center',
         alignItems: 'center',
         padding: theme.spacing.lg,
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
         paddingVertical: 5,
         borderRadius: theme.borderRadius.full,
         borderWidth: 1,
-        borderColor: 'rgba(40, 201, 191, 0.3)',
+        borderColor: 'rgba(0,110,101, 0.3)',
     },
     badgeText: {
         fontSize: 11,

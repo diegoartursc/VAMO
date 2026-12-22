@@ -11,6 +11,8 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
+import { ScreenHeader } from '../src/components/common/ScreenHeader';
+import { useDesktop } from '../src/hooks/useDesktop';
 
 const VERIFICATION_STEPS = [
     {
@@ -33,21 +35,22 @@ const VERIFICATION_STEPS = [
 
 export default function VerificationExplainedScreen() {
     const router = useRouter();
+    const { isDesktop, content, page } = useDesktop('reading');
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            <View style={styles.header}>
+            {isDesktop ? <ScreenHeader title="Creator Verification" /> : <View style={styles.header}>
                 <TouchableOpacity onPress={() => safeBack(router, '/(tabs)/profile')} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Creator Verification</Text>
                 <View style={{ width: 40 }} />
-            </View>
+            </View>}
 
-            <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.content} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
                 {/* Hero */}
                 <View style={styles.heroSection}>
                     <View style={styles.shieldIcon}>
@@ -131,8 +134,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     headerTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.title,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
     },
     content: {
@@ -153,8 +157,9 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     heroTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.hero,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         textAlign: 'center',
         marginBottom: 8,
@@ -217,8 +222,9 @@ const styles = StyleSheet.create({
         marginTop: 32,
     },
     faqTitle: {
+        fontFamily: 'VamoDisplay',
         fontSize: theme.typography.sizes.title,
-        fontWeight: theme.typography.weights.bold,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 16,
     },

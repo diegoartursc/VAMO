@@ -18,6 +18,7 @@ import { safeBack } from '../../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
+import { desktopStyles, useDesktop } from '../../src/hooks/useDesktop';
 import { haptics } from '../../src/services/haptics';
 import { getReviews } from '../../src/services/api';
 import { Icon } from '../../src/components/common/Icons';
@@ -72,6 +73,7 @@ const HERO_HEIGHT = 340;
 export default function PurchasedItineraryScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const router = useRouter();
+    const { isDesktop, content, page } = useDesktop('detail');
     const {
         accessToken,
         user,
@@ -465,12 +467,12 @@ export default function PurchasedItineraryScreen() {
 
     // ─── RENDER ────────────────────────────────────────────
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="light-content" />
-            <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} bounces>
+            <ScrollView ref={scrollViewRef} contentContainerStyle={content} showsVerticalScrollIndicator={false} bounces>
 
                 {/* ══════════ HERO ══════════ */}
-                <View style={styles.heroBlock}>
+                <View style={[styles.heroBlock, isDesktop && styles.heroDesktop]}>
                     <Image source={{ uri: heroImage }} style={styles.heroImage} />
                     <LinearGradient
                         colors={theme.colors.gradients.hero as unknown as [string, string, string]}
@@ -528,7 +530,7 @@ export default function PurchasedItineraryScreen() {
                             transform: [{ translateY: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }],
                         },
                     ]}>
-                        <Text style={styles.heroTitle} numberOfLines={2}>{itinerary.title}</Text>
+                        <Text style={[styles.heroTitle, isDesktop && desktopStyles.titleOnBand]} numberOfLines={2}>{itinerary.title}</Text>
                         <View style={styles.heroDestRow}>
                             <Icon name="location" size={13} color="rgba(255,255,255,0.85)" />
                             <Text style={styles.heroDest}>{itinerary.destination}, {itinerary.country}</Text>
@@ -1323,6 +1325,7 @@ const styles = StyleSheet.create({
 
     // ── Hero ──
     heroBlock: { width: '100%', height: HERO_HEIGHT, position: 'relative' },
+    heroDesktop: { height: 400, marginTop: 24, borderRadius: 24, overflow: 'hidden' },
     heroImage: { width: '100%', height: '100%', resizeMode: 'cover' },
 
     purchasedBadge: {
@@ -1370,11 +1373,11 @@ const styles = StyleSheet.create({
         paddingBottom: 22,
     },
     heroTitle: {
-        fontSize: 24,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 29,
+        fontWeight: '400',
         color: '#fff',
         marginBottom: 8,
-        lineHeight: 30,
+        lineHeight: 33,
         letterSpacing: -0.3,
     },
     heroDestRow: {
@@ -2167,7 +2170,7 @@ const styles = StyleSheet.create({
         gap: 14,
     },
     onboardCard: {
-        backgroundColor: 'rgba(40, 201, 191, 0.08)',
+        backgroundColor: 'rgba(0,110,101, 0.08)',
         borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.primary + '33',

@@ -18,6 +18,7 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Icon } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { notify } from '../../src/utils/notify';
 
@@ -26,6 +27,7 @@ const CATEGORIES = [
 ];
 
 export default function ContactSupportScreen() {
+    const { content, page } = useDesktop('form');
     const { user } = useAuth();
 
     const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -69,9 +71,9 @@ export default function ContactSupportScreen() {
     };
 
     return (
-        <View style={s.container}>
-            <ScreenHeader title="Contact support" subtitle="Tell us what happened and our team will help." fallback="/help" />
-            <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
+        <View style={[s.container, page]}>
+            <ScreenHeader size="form" title="Contact support" subtitle="Tell us what happened and our team will help." fallback="/help" />
+            <ScrollView contentContainerStyle={[s.scroll, content]} keyboardShouldPersistTaps="handled">
                 {/* Categoria */}
                 <Text style={s.label}>Category</Text>
                 <View style={s.chips}>
@@ -154,14 +156,14 @@ const s = StyleSheet.create({
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
         paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1, borderColor: theme.colors.border,
     },
     chipActive: { backgroundColor: theme.colors.primary + '14', borderColor: theme.colors.primary },
     chipText: { fontSize: 13, fontWeight: '500', color: theme.colors.text.secondary },
     chipTextActive: { color: theme.colors.primary, fontWeight: '700' },
     input: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1, borderColor: theme.colors.border,
         borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14,
         fontSize: 15, color: theme.colors.text.primary,

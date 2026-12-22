@@ -49,6 +49,7 @@ import { uploadFile as uploadFileUrl } from '../src/utils/uploadFile';
 import { refreshAccessToken } from '../src/services/auth';
 import { isVideoUrl } from '../src/utils/itineraryMedia';
 import { theme } from '../src/theme/theme';
+import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 import { useAuth } from '../src/contexts/AuthContext';
 import { notify } from '../src/utils/notify';
@@ -196,6 +197,7 @@ function buildSteps(activeModules: ModuleKey[]): StepKey[] {
 
 export default function NewItineraryScreen() {
     const router = useRouter();
+    const { isDesktop, content, page } = useDesktop('reading');
     const { id: editId } = useLocalSearchParams<{ id?: string }>();
     const { accessToken, isAuthenticated, isLoading: authLoading, user } = useAuth();
     const travelerId = user?.travelerId ?? null;
@@ -557,7 +559,7 @@ export default function NewItineraryScreen() {
             </Modal>
 
             {/* Header */}
-            <View style={s.header}>
+            <View style={[s.header, isDesktop && s.headerDesktop]}>
                 <TouchableOpacity onPress={goBack} style={s.headerBtn}>
                     <Ionicons name={step === 1 ? 'close' : 'chevron-back'} size={24} color={theme.colors.text.primary} />
                 </TouchableOpacity>
@@ -584,7 +586,7 @@ export default function NewItineraryScreen() {
                 <ScrollView
                     ref={scrollRef}
                     style={s.scroll}
-                    contentContainerStyle={s.scrollContent}
+                    contentContainerStyle={[s.scrollContent, content]}
                     keyboardShouldPersistTaps="handled"
                 >
                     {stepKey === 'identity'     && <StepIdentity     form={form} update={updateForm} />}
@@ -616,6 +618,7 @@ export default function NewItineraryScreen() {
 
             {/* Footer CTA */}
             <View style={s.footer}>
+                <View style={content}>
                 {/* Na última etapa, se há pendências, o botão fica em estado warning */}
                 <TouchableOpacity
                     style={[
@@ -664,6 +667,7 @@ export default function NewItineraryScreen() {
                         </Text>
                     </View>
                 )}
+                </View>
             </View>
         </View>
     );
@@ -1223,7 +1227,7 @@ function StepIdentity({ form, update }: StepProps) {
                     numberOfLines={5}
                     textAlignVertical="top"
                 />
-                <Text style={s.charCounter}>{form.description.length} caracteres</Text>
+                <Text style={s.charCounter}>{form.description.length} characters</Text>
             </View>
 
             <View style={s.budgetLabelRow}>
@@ -1706,7 +1710,7 @@ function StepDays({ form, update }: StepProps) {
                     color={allComplete ? theme.colors.success : theme.colors.primary}
                 />
                 <Text style={s.daysProgressText}>
-                    {completed}/{duration} dias preenchidos
+                    {completed}/{duration} days filled in
                     {allComplete ? ' ✓' : ''}
                 </Text>
             </View>
@@ -3065,8 +3069,8 @@ const s = StyleSheet.create({
     },
     authTitle: {
         marginTop: 16,
-        fontSize: 20,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 24,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         textAlign: 'center',
     },
@@ -3086,6 +3090,7 @@ const s = StyleSheet.create({
         ...theme.shadows.button,
     },
     authButtonText: { fontSize: 15, fontWeight: '700', color: '#fff' },
+    headerDesktop: { paddingTop: 16, paddingBottom: 16, paddingHorizontal: 24 },
     header: {
         flexDirection: 'row', alignItems: 'center',
         paddingTop: Platform.OS === 'ios' ? 56 : 32,
@@ -3100,7 +3105,7 @@ const s = StyleSheet.create({
     scroll: { flex: 1 },
     scrollContent: { padding: 20, paddingBottom: 40 },
 
-    stepTitle: { fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginBottom: 6 },
+    stepTitle: { fontFamily: 'VamoDisplay', fontSize: 27, fontWeight: '400', color: theme.colors.text.primary, marginBottom: 6 },
     stepHint:  { fontSize: 14, color: theme.colors.text.secondary, marginBottom: 12, lineHeight: 20 },
 
     label: { fontSize: 13, fontWeight: '600', color: theme.colors.text.secondary, marginTop: 14, marginBottom: 6 },

@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
         color: '#1e293b',
     },
     placeholder: {
-        color: '#64748b',
+        color: '#506469',
         fontSize: 16,
     }
 });

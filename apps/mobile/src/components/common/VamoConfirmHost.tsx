@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     backdrop: {
-        backgroundColor: 'rgba(16, 32, 64, 0.55)',
+        backgroundColor: 'rgba(6,31,45, 0.55)',
     },
     sheet: {
         backgroundColor: theme.colors.surface,

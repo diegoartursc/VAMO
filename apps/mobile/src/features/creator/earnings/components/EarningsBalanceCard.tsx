@@ -14,7 +14,7 @@ interface Props {
 export function EarningsBalanceCard({ availableBalance, onManagePayouts }: Props) {
     return (
         <LinearGradient
-            colors={['#1A3263', '#162A55']}
+            colors={['#102e37', '#1b4d54']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.card}
@@ -22,7 +22,7 @@ export function EarningsBalanceCard({ availableBalance, onManagePayouts }: Props
             <View style={styles.headerRow}>
                 <Text style={styles.label}>Available balance</Text>
                 <View style={styles.iconWrap}>
-                    <Icon name="wallet" size={16} color="#28C9BF" />
+                    <Icon name="wallet" size={16} color="#adf3de" />
                 </View>
             </View>
 
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: 'rgba(40,201,191,0.18)',
+        backgroundColor: 'rgba(173,243,222,0.14)',
         alignItems: 'center',
         justifyContent: 'center',
     },

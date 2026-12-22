@@ -17,6 +17,8 @@ import { safeBack } from '../../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { getItineraryById } from '../../src/services/api';
 import { theme } from '../../src/theme/theme';
+import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { getCoverImages } from '../../src/utils/itineraryMedia';
 import { formatMoney } from '@vamo/shared/itinerary';
@@ -45,6 +47,7 @@ function digitsOnly(s: string) {
 
 export default function ItineraryContactScreen() {
     const router = useRouter();
+    const { isDesktop, content, page } = useDesktop('detail');
     const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
     const params = useLocalSearchParams<{ itineraryId: string; price: string; source?: string }>();
@@ -269,19 +272,47 @@ export default function ItineraryContactScreen() {
         );
     }
 
-    return (
-        <SafeAreaView style={styles.container}>
-            {/* Header */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => safeBack(router, '/(tabs)/cart')} style={styles.backButton} hitSlop={8}>
-                    <Ionicons name="chevron-back" size={24} color={theme.colors.text.primary} />
-                </TouchableOpacity>
-                <View style={styles.headerCenter}>
-                    <Text style={styles.headerTitle}>Itinerary Purchase</Text>
-                    <Text style={styles.headerSubtitle}>Step 1 of 2 · Details</Text>
-                </View>
-                <View style={{ width: 40 }} />
+    const purchaseBar = (
+        <View style={[styles.footer, isDesktop && styles.footerDesktop]}>
+            <View style={styles.footerInfo}>
+                <Text style={styles.footerLabel}>Total</Text>
+                <Text style={styles.footerPrice}>{formattedPrice}</Text>
             </View>
+            <TouchableOpacity
+                style={[styles.continueButton, submitting && styles.continueButtonDisabled]}
+                onPress={handleContinue}
+                activeOpacity={0.85}
+                disabled={submitting}
+            >
+                {submitting ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                    <>
+                        <Text style={styles.continueButtonText}>Go to payment</Text>
+                        <Ionicons name="arrow-forward" size={18} color="#fff" />
+                    </>
+                )}
+            </TouchableOpacity>
+        </View>
+    );
+
+    return (
+        <SafeAreaView style={[styles.container, page]}>
+            {/* Header */}
+            {isDesktop ? (
+                <ScreenHeader title="Itinerary Purchase" subtitle="Step 1 of 2 · Details" fallback="/(tabs)/cart" size="detail" />
+            ) : (
+                <View style={styles.header}>
+                    <TouchableOpacity onPress={() => safeBack(router, '/(tabs)/cart')} style={styles.backButton} hitSlop={8}>
+                        <Ionicons name="chevron-back" size={24} color={theme.colors.text.primary} />
+                    </TouchableOpacity>
+                    <View style={styles.headerCenter}>
+                        <Text style={styles.headerTitle}>Itinerary Purchase</Text>
+                        <Text style={styles.headerSubtitle}>Step 1 of 2 · Details</Text>
+                    </View>
+                    <View style={{ width: 40 }} />
+                </View>
+            )}
 
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
@@ -290,7 +321,7 @@ export default function ItineraryContactScreen() {
             >
                 <ScrollView
                     style={styles.scrollView}
-                    contentContainerStyle={{ paddingBottom: 140 }}
+                    contentContainerStyle={[{ paddingBottom: isDesktop ? 48 : 140 }, content]}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
@@ -311,6 +342,9 @@ export default function ItineraryContactScreen() {
                         </View>
                     </View>
 
+                    {/* No computador: formulário à esquerda e resumo da compra à direita */}
+                    <View style={isDesktop && styles.columnsDesktop}>
+                    <View style={isDesktop && styles.summaryDesktop}>
                     {/* Card resumo do roteiro */}
                     <View style={styles.productCard}>
                         <View style={styles.productCover}>
@@ -360,6 +394,9 @@ export default function ItineraryContactScreen() {
                         </View>
                     </View>
 
+                    </View>
+
+                    <View style={isDesktop && styles.formDesktop}>
                     {/* Formulário */}
                     <View style={styles.formCard}>
                         <Text style={styles.formTitle}>Details to unlock your itinerary</Text>
@@ -456,36 +493,26 @@ export default function ItineraryContactScreen() {
                             This amount is for the digital itinerary only. It doesn't include flights, lodging, tours or bookings — the travel costs shown in the itinerary are for reference only.
                         </Text>
                     </View>
+                    {isDesktop && purchaseBar}
+                    </View>
+                    </View>
                 </ScrollView>
 
-                {/* Rodapé fixo */}
-                <View style={styles.footer}>
-                    <View style={styles.footerInfo}>
-                        <Text style={styles.footerLabel}>Total</Text>
-                        <Text style={styles.footerPrice}>{formattedPrice}</Text>
-                    </View>
-                    <TouchableOpacity
-                        style={[styles.continueButton, submitting && styles.continueButtonDisabled]}
-                        onPress={handleContinue}
-                        activeOpacity={0.85}
-                        disabled={submitting}
-                    >
-                        {submitting ? (
-                            <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                            <>
-                                <Text style={styles.continueButtonText}>Go to payment</Text>
-                                <Ionicons name="arrow-forward" size={18} color="#fff" />
-                            </>
-                        )}
-                    </TouchableOpacity>
-                </View>
+                {/* Rodapé fixo; no computador ele fica logo abaixo do formulário */}
+                {!isDesktop && purchaseBar}
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    columnsDesktop: { flexDirection: 'row-reverse', alignItems: 'flex-start' },
+    summaryDesktop: { width: 400 },
+    formDesktop: { flex: 1, minWidth: 0 },
+    footerDesktop: {
+        marginHorizontal: 16, marginTop: 16, padding: 16, paddingBottom: 16, position: 'relative',
+        borderWidth: 1, borderColor: theme.colors.borderLight, borderRadius: 16,
+    },
     container: {
         flex: 1,
         backgroundColor: theme.colors.background,
@@ -511,8 +538,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerTitle: {
-        fontSize: 16,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay',
+        fontSize: 21,
+        fontWeight: '400',
         color: theme.colors.text.primary,
     },
     headerSubtitle: {
@@ -893,8 +921,8 @@ const styles = StyleSheet.create({
     },
     stateTitle: {
         marginTop: 14,
-        fontSize: 18,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 22,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         textAlign: 'center',
     },

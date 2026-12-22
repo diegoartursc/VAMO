@@ -114,7 +114,7 @@ export default function PremiumReviewsSection({
                         key={star}
                         name="star"
                         size={size}
-                        color={filled ? '#F59E0B' : '#E2E8F0'}
+                        color={filled ? '#F59E0B' : '#d8dfda'}
                         fill={filled ? '#F59E0B' : 'transparent'}
                         strokeWidth={filled ? 0 : 1.5}
                     />

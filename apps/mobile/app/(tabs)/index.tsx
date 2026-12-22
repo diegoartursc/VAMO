@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
     View,
     Text,
@@ -14,7 +14,7 @@ import {
 import { useFonts } from 'expo-font';
 import { useWindowDimensions, Image } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import { notify } from '../../src/utils/notify';
+import { DesktopNav, showNotificationsInfo } from '../../src/components/desktop/DesktopNav';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { theme } from '../../src/theme/theme';
@@ -28,12 +28,13 @@ import VamoLogo from '../../src/components/common/VamoLogo';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import DecisionAssistant from '../../src/components/home/DecisionAssistant';
 import { DestinationImageCarousel } from '../../src/components/home/DestinationImageCarousel';
-import { CTACarousel } from '../../src/components/home/CTACarousel';
+import { hover, hoverZoom } from '../../src/utils/hover';
+import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
 import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
-import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
-import { useCart } from '../../src/hooks/useCart';
-import { CoverCarousel } from '../../src/components/common/CoverCarousel';
+import { selectContinueSearch, selectFeatured, selectHeroSlides, selectNew, selectUnforgettable, type HeroSlide } from '../../src/utils/homeSections';
+import { desktopStyles } from '../../src/hooks/useDesktop';
+import { CoverCarousel, type CoverCarouselControl } from '../../src/components/common/CoverCarousel';
 import { isFirstVisit, markWelcomeSeen } from '../../src/features/welcome/firstVisit';
 
 
@@ -49,24 +50,25 @@ const isPublicItinerary = (itinerary: any) => {
 
 
 const HeroHeader = ({
-    images,
+    slides,
     onSearchPress,
     onShortcutPress,
+    onItineraryPress,
 }: {
-    /** Fotos dos roteiros em destaque/mais vendidos, já intercaladas (selectHeroImages). */
-    images: string[];
+    /** Fotos dos roteiros em destaque/mais vendidos, já intercaladas (selectHeroSlides). */
+    slides: HeroSlide[];
+    onItineraryPress: (itinerary: any) => void;
     onSearchPress: () => void;
     onShortcutPress: (params?: Record<string, string>) => void;
 }) => {
+    const images = useMemo(() => slides.map(({ url }) => url), [slides]);
+    const carousel = useRef<CoverCarouselControl | null>(null);
+    const [activeUrl, setActiveUrl] = useState<string | null>(null);
+    const current = slides.find(({ url }) => url === activeUrl)?.itinerary;
+    const place = current && [current.destination, current.country].filter(Boolean).join(', ');
     const { width: viewport } = useWindowDimensions();
     const wide = viewport >= 920;
-    const { cartCount } = useCart();
-    const router = useRouter();
     const size = Math.min(100, viewport * (wide ? .065 : .117), wide ? 100 : 64);
-    const links = [
-        ['search','Search','/'], ['heart','Favorites','/saved'], ['book-open','My Itineraries','/my-trips'],
-        ['shopping-cart','Cart','/cart'], ['user','Profile','/profile'],
-    ] as const;
     const shortcuts: Array<{ label: string; icon: 'star' | 'utensils' | 'backpack' | 'heart'; params: Record<string, string> }> = [
         { label: 'Most popular', icon: 'star' as const, params: { sort: 'popular' } },
         { label: 'Food & Drink', icon: 'utensils' as const, params: { category: 'gastronomia' } },
@@ -84,6 +86,8 @@ const HeroHeader = ({
                     fillParent
                     showCounter={false}
                     showDots={false}
+                    controlRef={carousel}
+                    onActiveImageChange={setActiveUrl}
                 />}
             </View>
             <LinearGradient
@@ -96,18 +100,9 @@ const HeroHeader = ({
                 {/* Brand Logo & Actions */}
                 <View style={styles.heroTopRow}>
                     <VamoLogo size={120} style={styles.brandLogo} />
-                    {wide && <View style={{flexDirection:'row',gap:26,marginLeft:'auto',marginRight:28}}>
-                        {links.map(([icon,label,path]) => <TouchableOpacity key={path} accessibilityRole="link"
-                            style={styles.navItem} onPress={()=>path==='/'?onSearchPress():router.push(path)}>
-                            <Icon name={icon} size={17} color="#fff" /><Text style={styles.navText}>{label}{path === '/cart' && cartCount > 0 ? ` (${cartCount})` : ''}</Text>
-                        </TouchableOpacity>)}
-                    </View>}
+                    {wide && <DesktopNav onSearchPress={onSearchPress} />}
                     <View style={{ flexDirection: 'row', gap: 12 }}>
-                        <TouchableOpacity style={styles.iconButton} onPress={() => notify({
-                            title: 'Notifications',
-                            message: 'Important updates arrive by email: purchases, account security, answers to your questions and, for creators, sales, approvals and reviews. An in-app notification center is coming soon.',
-                            icon: 'notifications-outline',
-                        })}>
+                        <TouchableOpacity style={styles.iconButton} onPress={showNotificationsInfo} accessibilityLabel="Notifications">
                             <Icon name="bell" size={24} color="#FFF" />
                         </TouchableOpacity>
                     </View>
@@ -132,6 +127,7 @@ const HeroHeader = ({
                         {shortcuts.map((shortcut) => (
                             <TouchableOpacity
                                 key={shortcut.label}
+                                {...hover('chip')}
                                 style={styles.heroShortcutCard}
                                 onPress={() => onShortcutPress(shortcut.params)}
                                 activeOpacity={0.85}
@@ -143,6 +139,33 @@ const HeroHeader = ({
                             </TouchableOpacity>
                         ))}
                     </View>
+
+                    {/* Roteiro da foto no ar: o nome abre a página, as setas trocam. */}
+                    {!!place && (
+                        <View style={[styles.heroPlaceRow, wide && styles.heroPlaceRowWide]}>
+                            <TouchableOpacity
+                                style={styles.heroPlace}
+                                onPress={() => onItineraryPress(current)}
+                                accessibilityRole="link"
+                                accessibilityLabel={`Open itinerary: ${place}`}
+                            >
+                                <Icon name="location" size={16} color="#fff" />
+                                <Text style={styles.heroPlaceText} numberOfLines={1}>{place}</Text>
+                            </TouchableOpacity>
+                            {images.length > 1 && ([-1, 1] as const).map((delta) => (
+                                <TouchableOpacity
+                                    key={delta}
+                                    {...hover('chip')}
+                                    style={styles.heroArrow}
+                                    onPress={() => carousel.current?.step(delta)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={delta < 0 ? 'Previous itinerary' : 'Next itinerary'}
+                                >
+                                    <Icon name={delta < 0 ? 'chevron-left' : 'chevron-right'} size={18} color="#fff" />
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    )}
                 </View>
             </SafeAreaView>
         </View>
@@ -196,7 +219,7 @@ function HomeScreen() {
     // reais + qualidade — não rating puro). Lógica central em selectFeatured.
     const featuredItineraries = useMemo(() => selectFeatured(publicItineraries, 5), [publicItineraries]);
     // Fundo da capa: fotos de destaques e mais vendidos, intercaladas entre roteiros.
-    const heroImages = useMemo(() => selectHeroImages(publicItineraries), [publicItineraries]);
+    const heroSlides = useMemo(() => selectHeroSlides(publicItineraries), [publicItineraries]);
 
     // "Continue your search": só ganha itens quando há histórico real de intenção
     // e existem roteiros relacionados a ele. Sem isso, devolve [] e a seção some.
@@ -313,7 +336,8 @@ function HomeScreen() {
             >
                 {/* 1. Institutional Header */}
                 <HeroHeader
-                    images={heroImages}
+                    slides={heroSlides}
+                    onItineraryPress={(itinerary) => router.push(`/itinerary/${itinerary.id}`)}
                     onSearchPress={() => setSearchModalVisible(true)}
                     onShortcutPress={goToItineraries}
                 />
@@ -354,7 +378,7 @@ function HomeScreen() {
                     </View>
                     <View style={styles.quizContent}>
                         <Text style={styles.quizTitle}>Not sure where to go?</Text>
-                        <Text style={styles.quizSubtitle}>Find the perfect itinerary in 3 steps</Text>
+                        <Text style={styles.quizSubtitle}>Answer 3 questions and see your best matches first</Text>
                     </View>
                     <Icon name="chevron-right" size={20} color={theme.colors.text.tertiary} />
                 </TouchableOpacity>
@@ -362,7 +386,7 @@ function HomeScreen() {
                 {/* 4. Roteiros em Destaque */}
                 <HomeItinerarySection
                     title="Featured Itineraries"
-                    subtitle="The top-rated and community-verified picks on VAMO."
+                    subtitle="Day-by-day plans written by people who made the trip."
                     itineraries={featuredItineraries}
                     onSeeAll={() => goToItineraries()}
                     onOpenItinerary={(id) => openItinerary(id, 'featured')}
@@ -403,7 +427,7 @@ function HomeScreen() {
                 {!loading && popularDestinations.length > 0 && (
                     <View style={styles.section}>
                         <View style={styles.sectionHeader}>
-                            <Text style={[styles.sectionTitle, { paddingLeft: 0 }]}>Trending Destinations</Text>
+                            <Text style={[styles.sectionTitle, { paddingLeft: 0 }, viewport >= 920 && desktopStyles.sectionTitle]}>Trending Destinations</Text>
                             <TouchableOpacity onPress={() => goToItineraries()}>
                                 <Text style={styles.seeAllText}>See all</Text>
                             </TouchableOpacity>
@@ -412,12 +436,15 @@ function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
+                                    {...hover('card')}
                                     // Em % do espaço real: medir pela janela ignora a barra de rolagem e joga o último card para baixo.
-                                    style={[styles.destinationCard, viewport >= 920 ? { flexBasis: '22%', maxWidth: '25%' } : { flexBasis: '45%', maxWidth: '50%' }]}
+                                    style={[styles.destinationCard, viewport >= 920 ? { flexBasis: popularDestinations.length > 4 ? '30%' : '22%', maxWidth: popularDestinations.length > 4 ? '33%' : '25%', height: 200 } : { flexBasis: '45%', maxWidth: '50%' }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
-                                    <DestinationImageCarousel images={dest.images} />
+                                    <View {...hoverZoom()} style={StyleSheet.absoluteFill}>
+                                        <DestinationImageCarousel images={dest.images} />
+                                    </View>
                                     <LinearGradient
                                         colors={['transparent', 'rgba(0,0,0,0.55)']}
                                         style={StyleSheet.absoluteFillObject}
@@ -432,9 +459,9 @@ function HomeScreen() {
                     </View>
                 )}
 
-                {/* 7. CTA Carousel */}
+                {/* 7. Convite para virar roteirista */}
                 <View style={{ marginTop: 20 }}>
-                    <CTACarousel />
+                    <SellItinerariesCard />
                 </View>
 
                 {/* 8. Institutional Footer/Why Different */}
@@ -703,8 +730,6 @@ const styles = StyleSheet.create({
     heroTopRow: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginHorizontal:20,
         paddingTop:Platform.OS==='android'?32:0,minHeight:80,borderBottomWidth:1,borderBottomColor:'#ffffff45'},
     brandLogo:{width:119,height:39},
-    navItem:{flexDirection:'row',alignItems:'center',gap:7,minHeight:52},
-    navText:{fontFamily:'VamoSans',fontSize:14,color:'#fff'},
     heroContent:{paddingHorizontal:20,paddingVertical:44},
     heroTitle:{fontFamily:'VamoDisplay',color:'#fff'},
     heroTagline:{fontFamily:'VamoSans',fontSize:17,color:'#f2f6f4',marginTop:16,marginBottom:26},
@@ -716,6 +741,11 @@ const styles = StyleSheet.create({
     heroShortcutCard:{flexDirection:'row',alignItems:'center',minHeight:42,borderRadius:24,borderWidth:1,
         borderColor:'#ffffff80',backgroundColor:'#08232c55',paddingHorizontal:14,gap:6},
     heroShortcutIconWrap:{alignItems:'center',justifyContent:'center'},
+    heroPlaceRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:24},
+    heroPlaceRowWide:{position:'absolute',right:20,bottom:44,maxWidth:'38%',marginTop:0},
+    heroPlace:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,flexGrow:1,flexShrink:1,marginRight:10},
+    heroPlaceText:{color:'#fff',fontFamily:'VamoSans',fontSize:14,flexShrink:1,textShadowColor:'#000',textShadowOffset:{width:0,height:1},textShadowRadius:5},
+    heroArrow:{width:44,height:44,borderRadius:22,borderWidth:1,borderColor:'#ffffff77',backgroundColor:'#08232c55',alignItems:'center',justifyContent:'center'},
     heroShortcutText:{color:'#fff',fontFamily:'VamoSans',fontSize:13},
     cardImageContainer: {
         borderTopLeftRadius: 16,

@@ -4,6 +4,7 @@
  * Não faz login automático: o usuário entra depois com a senha nova.
  */
 
+import { desktopStyles, useDesktop } from '../src/hooks/useDesktop';
 import React, { useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -63,6 +64,7 @@ function PasswordField(props: {
 }
 
 export default function ResetPasswordScreen() {
+    const { isDesktop } = useDesktop();
     const router = useRouter();
     const params = useLocalSearchParams<{ token?: string | string[] }>();
     const token = ((Array.isArray(params.token) ? params.token[0] : params.token) ?? '').trim();
@@ -106,7 +108,7 @@ export default function ResetPasswordScreen() {
     if (status === 'success') {
         return (
             <AuthScreenShell>
-                <View style={[s.stateIcon, { backgroundColor: 'rgba(40,201,191,0.12)' }]}>
+                <View style={[s.stateIcon, { backgroundColor: 'rgba(0,110,101,0.12)' }]}>
                     <Ionicons name="checkmark-circle-outline" size={34} color={theme.colors.primary} />
                 </View>
                 <Text style={s.stateTitle}>Password changed successfully</Text>
@@ -138,7 +140,7 @@ export default function ResetPasswordScreen() {
 
     return (
         <AuthScreenShell>
-            <Text style={s.title}>Create a new password</Text>
+            <Text style={[s.title, isDesktop && desktopStyles.title]}>Create a new password</Text>
             <Text style={s.subtitle}>Choose a new password for your VAMO account.</Text>
 
             {error && (

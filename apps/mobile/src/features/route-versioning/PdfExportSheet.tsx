@@ -27,6 +27,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { desktopStyles, useDesktop } from '../../hooks/useDesktop';
 import { theme } from '../../theme/theme';
 import { haptics } from '../../services/haptics';
 import type { PdfVariant } from './pdfTemplate';
@@ -99,6 +100,7 @@ export default function PdfExportSheet({
     onSelect,
     personalizedDisabled,
 }: PdfExportSheetProps) {
+    const { isDesktop } = useDesktop();
     return (
         <Modal
             visible={visible}
@@ -109,8 +111,8 @@ export default function PdfExportSheet({
             <Pressable style={styles.backdrop} onPress={onClose}>
                 {/* Pressable interno consome o toque para não fechar quando
                     o usuário interage com o conteúdo do sheet. */}
-                <Pressable style={styles.sheet} onPress={() => { /* eat touch */ }}>
-                    <View style={styles.grabber} />
+                <Pressable style={[styles.sheet, isDesktop && desktopStyles.sheet]} onPress={() => { /* eat touch */ }}>
+                    {!isDesktop && <View style={styles.grabber} />}
 
                     <View style={styles.header}>
                         <Text style={styles.title}>Export PDF</Text>

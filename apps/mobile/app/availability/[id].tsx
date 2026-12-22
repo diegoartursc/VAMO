@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
         fontStyle: 'italic',
     },
     pricingCard: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 12,
         padding: 16,
         marginTop: 20,

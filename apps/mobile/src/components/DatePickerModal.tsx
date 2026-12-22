@@ -131,7 +131,7 @@ export default function DatePickerModal({
         <View style={styles.fullContainer}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                    <Ionicons name="close" size={28} color="#1A3263" />
+                    <Ionicons name="close" size={28} color="#102e37" />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Who's traveling?</Text>
             </View>
@@ -221,7 +221,7 @@ export default function DatePickerModal({
         <View style={styles.fullContainer}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => setViewMode('travelers')} style={styles.closeButton}>
-                    <Ionicons name="arrow-back" size={28} color="#1A3263" />
+                    <Ionicons name="arrow-back" size={28} color="#102e37" />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Where are you departing from?</Text>
             </View>
@@ -235,25 +235,25 @@ export default function DatePickerModal({
                     borderWidth: 1, borderColor: 'rgba(20, 184, 166, 0.2)',
                 }}>
                     <Ionicons name="airplane" size={22} color="#14b8a6" />
-                    <Text style={{ flex: 1, fontSize: 14, color: '#64748B', lineHeight: 20 }}>
+                    <Text style={{ flex: 1, fontSize: 14, color: '#506469', lineHeight: 20 }}>
                         Telling us your city helps us quote the best flight for you.
                     </Text>
                 </View>
 
                 {/* Search Input */}
                 <View style={{
-                    backgroundColor: '#F8F9FA', borderRadius: 12, paddingHorizontal: 14,
+                    backgroundColor: '#f3f5ef', borderRadius: 12, paddingHorizontal: 14,
                     flexDirection: 'row', alignItems: 'center', gap: 10,
-                    borderWidth: 1.5, borderColor: originCity ? '#14b8a6' : '#E2E8F0',
+                    borderWidth: 1.5, borderColor: originCity ? '#14b8a6' : '#d8dfda',
                     marginBottom: 16,
                 }}>
-                    <Ionicons name="search" size={20} color="#94A3B8" />
+                    <Ionicons name="search" size={20} color="#6f8284" />
                     <TextInput
                         style={{
-                            flex: 1, color: '#1A3263', fontSize: 16, paddingVertical: 14,
+                            flex: 1, color: '#102e37', fontSize: 16, paddingVertical: 14,
                         }}
                         placeholder="E.g. Chicago"
-                        placeholderTextColor="#94A3B8"
+                        placeholderTextColor="#6f8284"
                         value={originSearch || originCity}
                         onChangeText={(text) => {
                             setOriginSearch(text);
@@ -286,7 +286,7 @@ export default function DatePickerModal({
                 {/* City suggestions */}
                 {!originCity && (
                     <View style={{ gap: 6 }}>
-                        <Text style={{ fontSize: 13, color: '#64748B', fontWeight: '600', marginBottom: 6 }}>
+                        <Text style={{ fontSize: 13, color: '#506469', fontWeight: '600', marginBottom: 6 }}>
                             {originSearch ? 'Results' : 'Popular cities'}
                         </Text>
                         {filteredCities.map((city) => (
@@ -294,8 +294,8 @@ export default function DatePickerModal({
                                 key={city}
                                 style={{
                                     flexDirection: 'row', alignItems: 'center', gap: 12,
-                                    backgroundColor: '#F8F9FA', borderRadius: 10,
-                                    padding: 14, borderWidth: 1, borderColor: '#E2E8F0',
+                                    backgroundColor: '#f3f5ef', borderRadius: 10,
+                                    padding: 14, borderWidth: 1, borderColor: '#d8dfda',
                                 }}
                                 onPress={() => {
                                     setOriginCity(city);
@@ -303,14 +303,14 @@ export default function DatePickerModal({
                                 }}
                             >
                                 <Ionicons name="location-outline" size={18} color="#14b8a6" />
-                                <Text style={{ fontSize: 15, color: '#1A3263', fontWeight: '500' }}>{city}</Text>
+                                <Text style={{ fontSize: 15, color: '#102e37', fontWeight: '500' }}>{city}</Text>
                             </TouchableOpacity>
                         ))}
                         {filteredCities.length === 0 && originSearch.length > 0 && (
                             <TouchableOpacity
                                 style={{
                                     flexDirection: 'row', alignItems: 'center', gap: 12,
-                                    backgroundColor: '#F8F9FA', borderRadius: 10,
+                                    backgroundColor: '#f3f5ef', borderRadius: 10,
                                     padding: 14, borderWidth: 1, borderColor: '#14b8a6',
                                 }}
                                 onPress={() => {
@@ -350,7 +350,7 @@ export default function DatePickerModal({
         <View style={styles.fullContainer}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => setViewMode('dates')} style={styles.closeButton}>
-                    <Ionicons name="arrow-back" size={28} color="#1A3263" />
+                    <Ionicons name="arrow-back" size={28} color="#102e37" />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Bags</Text>
             </View>
@@ -372,10 +372,10 @@ export default function DatePickerModal({
                             <Ionicons name="briefcase-outline" size={24} color="#14b8a6" style={{ marginTop: 2 }} />
                             <View style={{ flex: 1 }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#1A3263' }}>1 bag or backpack up to 22 lb</Text>
-                                    <Ionicons name="information-circle-outline" size={16} color="#94A3B8" />
+                                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#102e37' }}>1 bag or backpack up to 22 lb</Text>
+                                    <Ionicons name="information-circle-outline" size={16} color="#6f8284" />
                                 </View>
-                                <Text style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>Must fit under the seat in front of you</Text>
+                                <Text style={{ fontSize: 13, color: '#506469', marginTop: 2 }}>Must fit under the seat in front of you</Text>
                             </View>
                         </View>
 
@@ -383,26 +383,26 @@ export default function DatePickerModal({
                             <Ionicons name="bag-handle-outline" size={24} color="#14b8a6" style={{ marginTop: 2 }} />
                             <View style={{ flex: 1 }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#1A3263' }}>1 small carry-on up to 26 lb</Text>
-                                    <Ionicons name="information-circle-outline" size={16} color="#94A3B8" />
+                                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#102e37' }}>1 small carry-on up to 26 lb</Text>
+                                    <Ionicons name="information-circle-outline" size={16} color="#6f8284" />
                                 </View>
-                                <Text style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>May be checked at boarding</Text>
+                                <Text style={{ fontSize: 13, color: '#506469', marginTop: 2 }}>May be checked at boarding</Text>
                             </View>
                         </View>
                     </View>
                 </View>
 
                 {/* Checked bags selector */}
-                <Text style={{ fontSize: 17, fontWeight: '700', color: '#1A3263', marginBottom: 6 }}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: '#102e37', marginBottom: 6 }}>
                     Checked bags
                 </Text>
-                <Text style={{ fontSize: 14, color: '#64748B', lineHeight: 20, marginBottom: 16 }}>
+                <Text style={{ fontSize: 14, color: '#506469', lineHeight: 20, marginBottom: 16 }}>
                     Select how many 50 lb bags you'll need to check. Each traveler can check up to 2 bags.
                 </Text>
 
                 <View style={{
-                    backgroundColor: '#F8F9FA', borderRadius: 12, padding: 16, borderWidth: 1.5,
-                    borderColor: checkedBags > 0 ? '#14b8a6' : '#E2E8F0',
+                    backgroundColor: '#f3f5ef', borderRadius: 12, padding: 16, borderWidth: 1.5,
+                    borderColor: checkedBags > 0 ? '#14b8a6' : '#d8dfda',
                 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -410,10 +410,10 @@ export default function DatePickerModal({
                                 <Ionicons name="briefcase" size={24} color="#14b8a6" />
                             </View>
                             <View>
-                                <Text style={{ fontSize: 16, fontWeight: '700', color: '#1A3263' }}>
+                                <Text style={{ fontSize: 16, fontWeight: '700', color: '#102e37' }}>
                                     {checkedBags === 0 ? 'No bags' : `${checkedBags} bag${checkedBags > 1 ? 's' : ''} (50 lb each)`}
                                 </Text>
-                                <Text style={{ fontSize: 13, color: '#64748B' }}>
+                                <Text style={{ fontSize: 13, color: '#506469' }}>
                                     {checkedBags === 0 ? 'Carry-on only' : `${checkedBags * 50} lb total`}
                                 </Text>
                             </View>
@@ -422,16 +422,16 @@ export default function DatePickerModal({
                             <TouchableOpacity
                                 style={[{
                                     width: 36, height: 36, borderRadius: 18,
-                                    backgroundColor: checkedBags <= 0 ? '#F1F5F9' : 'rgba(20,184,166,0.1)',
+                                    backgroundColor: checkedBags <= 0 ? '#e7ece6' : 'rgba(20,184,166,0.1)',
                                     justifyContent: 'center', alignItems: 'center',
-                                    borderWidth: 1, borderColor: checkedBags <= 0 ? '#E2E8F0' : 'rgba(20,184,166,0.3)',
+                                    borderWidth: 1, borderColor: checkedBags <= 0 ? '#d8dfda' : 'rgba(20,184,166,0.3)',
                                 }]}
                                 onPress={() => setCheckedBags(Math.max(0, checkedBags - 1))}
                                 disabled={checkedBags <= 0}
                             >
-                                <Text style={{ fontSize: 18, color: checkedBags <= 0 ? '#CBD5E1' : '#14b8a6', fontWeight: '600' }}>−</Text>
+                                <Text style={{ fontSize: 18, color: checkedBags <= 0 ? '#c3cfca' : '#14b8a6', fontWeight: '600' }}>−</Text>
                             </TouchableOpacity>
-                            <Text style={{ fontSize: 20, fontWeight: '800', color: '#1A3263', minWidth: 24, textAlign: 'center' }}>{checkedBags}</Text>
+                            <Text style={{ fontSize: 20, fontWeight: '800', color: '#102e37', minWidth: 24, textAlign: 'center' }}>{checkedBags}</Text>
                             <TouchableOpacity
                                 style={[{
                                     width: 36, height: 36, borderRadius: 18,
@@ -490,7 +490,7 @@ export default function DatePickerModal({
             <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
                 <View style={styles.header}>
                     <TouchableOpacity onPress={() => setViewMode('origin')} style={styles.closeButton}>
-                        <Ionicons name="arrow-back" size={28} color="#1A3263" />
+                        <Ionicons name="arrow-back" size={28} color="#102e37" />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Select dates</Text>
                 </View>
@@ -594,7 +594,7 @@ export default function DatePickerModal({
                     onPress={() => setViewMode('dates')}
                     style={styles.closeButton}
                 >
-                    <Ionicons name="arrow-back" size={28} color="#1A3263" />
+                    <Ionicons name="arrow-back" size={28} color="#102e37" />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Confirm booking</Text>
             </View>
@@ -822,11 +822,11 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 20,
         fontWeight: '600',
-        color: '#1A3263',
+        color: '#102e37',
     },
     packageName: {
         fontSize: 14,
-        color: '#64748B',
+        color: '#506469',
         paddingHorizontal: 20,
         marginBottom: 4,
     },
@@ -900,11 +900,11 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     dateCard: {
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
         borderRadius: 14,
         padding: 16,
         borderWidth: 1.5,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
         position: 'relative',
     },
     dateCardSelected: {
@@ -957,12 +957,12 @@ const styles = StyleSheet.create({
     dateTextPrimary: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#1A3263',
+        color: '#102e37',
         marginBottom: 3,
     },
     dateTextSecondary: {
         fontSize: 13,
-        color: '#64748B',
+        color: '#506469',
         textTransform: 'capitalize',
     },
     dateCardRight: {
@@ -979,7 +979,7 @@ const styles = StyleSheet.create({
     },
     priceLabel: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: '#6f8284',
         marginTop: 2,
     },
     spotsLeftBadge: {
@@ -1003,13 +1003,13 @@ const styles = StyleSheet.create({
     emptyStateText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: '#506469',
         marginTop: 16,
         textAlign: 'center',
     },
     emptyStateSubtext: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: '#6f8284',
         marginTop: 8,
         textAlign: 'center',
     },
@@ -1023,38 +1023,38 @@ const styles = StyleSheet.create({
         paddingTop: 20,
     },
     confirmDateCard: {
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
         borderRadius: 16,
         padding: 30,
         alignItems: 'center',
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     selectedDateText: {
         fontSize: 20,
         fontWeight: '600',
-        color: '#1A3263',
+        color: '#102e37',
         marginTop: 15,
         textAlign: 'center',
     },
     summaryCard: {
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
         borderRadius: 12,
         padding: 20,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     summaryLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: '#506469',
         marginBottom: 8,
         fontWeight: '500',
     },
     summaryValue: {
         fontSize: 16,
-        color: '#1A3263',
+        color: '#102e37',
         fontWeight: '600',
     },
     counterRow: {
@@ -1069,16 +1069,16 @@ const styles = StyleSheet.create({
     counterLabel: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1A3263',
+        color: '#102e37',
         marginBottom: 2,
     },
     counterSublabel: {
         fontSize: 13,
-        color: '#94A3B8',
+        color: '#6f8284',
     },
     counterDivider: {
         height: 1,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: '#d8dfda',
         marginVertical: 16,
     },
     travelerCounter: {
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     counterButtonDisabled: {
-        backgroundColor: '#E2E8F0',
+        backgroundColor: '#d8dfda',
     },
     counterButtonText: {
         fontSize: 22,
@@ -1103,27 +1103,27 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     counterButtonTextDisabled: {
-        color: '#CBD5E1',
+        color: '#c3cfca',
     },
     travelerCount: {
         fontSize: 22,
-        color: '#1A3263',
+        color: '#102e37',
         fontWeight: '700',
         minWidth: 30,
         textAlign: 'center',
     },
     priceBreakdownCard: {
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
         borderRadius: 12,
         padding: 20,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     priceBreakdownTitle: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: '#506469',
         marginBottom: 16,
     },
     priceRow: {
@@ -1134,22 +1134,22 @@ const styles = StyleSheet.create({
     },
     priceRowLabel: {
         fontSize: 14,
-        color: '#64748B',
+        color: '#506469',
     },
     priceRowValue: {
         fontSize: 14,
-        color: '#64748B',
+        color: '#506469',
         fontWeight: '500',
     },
     totalDivider: {
         height: 1,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: '#d8dfda',
         marginVertical: 10,
     },
     totalLabel: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#1A3263',
+        color: '#102e37',
     },
     totalValue: {
         fontSize: 20,
@@ -1177,10 +1177,10 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     cancelButtonText: {
-        color: '#64748B',
+        color: '#506469',
         fontSize: 16,
         fontWeight: '600',
     },
@@ -1197,7 +1197,7 @@ const styles = StyleSheet.create({
     infoText: {
         flex: 1,
         fontSize: 13,
-        color: '#64748B',
+        color: '#506469',
         lineHeight: 18,
     },
     // ── Success ──
@@ -1213,23 +1213,23 @@ const styles = StyleSheet.create({
     successTitle: {
         fontSize: 28,
         fontWeight: '700',
-        color: '#1A3263',
+        color: '#102e37',
         textAlign: 'center',
         marginBottom: 10,
     },
     successSubtitle: {
         fontSize: 15,
-        color: '#64748B',
+        color: '#506469',
         textAlign: 'center',
         marginBottom: 40,
     },
     successSummaryCard: {
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
         borderRadius: 16,
         padding: 20,
         marginBottom: 30,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     summaryRow: {
         flexDirection: 'row',
@@ -1241,7 +1241,7 @@ const styles = StyleSheet.create({
     },
     summaryRowLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: '#506469',
         marginBottom: 5,
     },
     summaryRowValue: {
@@ -1251,7 +1251,7 @@ const styles = StyleSheet.create({
     },
     summaryDivider: {
         height: 1,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: '#d8dfda',
         marginVertical: 15,
     },
     nextStepsCard: {
@@ -1265,7 +1265,7 @@ const styles = StyleSheet.create({
     nextStepsTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1A3263',
+        color: '#102e37',
         marginBottom: 20,
     },
     stepItem: {
@@ -1290,7 +1290,7 @@ const styles = StyleSheet.create({
     stepText: {
         flex: 1,
         fontSize: 14,
-        color: '#64748B',
+        color: '#506469',
         lineHeight: 20,
         paddingTop: 4,
     },
@@ -1320,11 +1320,11 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
         marginBottom: 40,
     },
     doneButtonText: {
-        color: '#64748B',
+        color: '#506469',
         fontSize: 16,
         fontWeight: '600',
     },

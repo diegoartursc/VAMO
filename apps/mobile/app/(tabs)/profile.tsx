@@ -8,7 +8,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PUBLIC_WEB_URL, STORE_URLS } from '../../src/config/links';
 import { theme } from '../../src/theme/theme';
+import { DESKTOP_BAND_COLORS, desktopStyles, useDesktop } from '../../src/hooks/useDesktop';
 import { haptics } from '../../src/services/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon, IconName } from '../../src/components/common/Icons';
@@ -231,11 +233,10 @@ export default function ProfileScreen() {
         await openSafeExternalUrl(url, { fallbackMessage });
     };
 
+    const storeUrl = STORE_URLS[Platform.OS === 'ios' ? 'ios' : 'android'];
     const handleRateApp = () => {
         haptics.success();
-        const storeUrl = Platform.OS === 'ios'
-            ? 'https://apps.apple.com/app/id1234567890'
-            : 'https://play.google.com/store/apps/details?id=com.vamo';
+        if (!storeUrl) return;
         openExternalUrl(storeUrl, 'The app store isn\'t available right now.');
     };
 
@@ -244,7 +245,7 @@ export default function ProfileScreen() {
         try {
             await Share.share({
                 title: 'VAMO',
-                message: 'Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. https://vamo.app',
+                message: `Check out VAMO: a marketplace of digital travel itineraries created by experienced travelers. ${PUBLIC_WEB_URL}`,
             });
         } catch {
             notify({ title: 'Share', message: 'We couldn\'t open sharing right now.', variant: 'error' });
@@ -384,10 +385,12 @@ export default function ProfileScreen() {
         maxPublishedItineraryQualityScore: passportStats?.maxPublishedItineraryQualityScore ?? maxPublishedQuality,
     });
 
+    const { isDesktop, content, page } = useDesktop();
+
     // Não logado: mostrar tela de login prompt
     if (!isLoading && !isAuthenticated) {
         return (
-            <View style={[styles.container, { alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
+            <View style={[styles.container, page, { alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
                 <Icon name="circle-user" size={64} color={theme.colors.primary} />
                 <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginTop: 20, marginBottom: 8, textAlign: 'center' }}>
                     Welcome to VAMO
@@ -409,7 +412,7 @@ export default function ProfileScreen() {
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <Animated.ScrollView
                 showsVerticalScrollIndicator={false}
                 style={{ opacity: fadeAnim }}
@@ -418,7 +421,7 @@ export default function ProfileScreen() {
                 {/* Sem coverUrl: usa o gradient azul institucional original.
                     Com coverUrl: a Image cobre toda a área e o gradient vira
                     overlay sutil para manter legibilidade do nome/email. */}
-                <View style={styles.header}>
+                <View style={[styles.header, isDesktop && styles.headerDesktop]}>
                     {user?.coverUrl ? (
                         <>
                             <Image
@@ -427,13 +430,13 @@ export default function ProfileScreen() {
                                 resizeMode="cover"
                             />
                             <LinearGradient
-                                colors={['rgba(15,32,67,0.35)', 'rgba(15,32,67,0.65)']}
+                                colors={['rgba(6,31,45,0.35)', 'rgba(6,31,45,0.65)']}
                                 style={StyleSheet.absoluteFill}
                             />
                         </>
                     ) : (
                         <LinearGradient
-                            colors={theme.colors.gradients.institutional as unknown as [string, string]}
+                            colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.institutional) as unknown as [string, string]}
                             style={StyleSheet.absoluteFill}
                         />
                     )}
@@ -477,7 +480,7 @@ export default function ProfileScreen() {
                                     : <Icon name="edit" size={12} color="#FFF" />}
                             </TouchableOpacity>
                         </View>
-                        <Text style={styles.userName}>{user?.name || 'User'}</Text>
+                        <Text style={[styles.userName, isDesktop && desktopStyles.titleOnBand]}>{user?.name || 'User'}</Text>
                         <Text style={styles.userEmail}>{user?.email || ''}</Text>
                         <View style={styles.sinceBadge}>
                             <Icon name="calendar" size={12} color="rgba(255,255,255,0.8)" />
@@ -486,6 +489,9 @@ export default function ProfileScreen() {
                     </View>
                 </View>
 
+                {/* No computador: atividade à esquerda, conta e ajuda à direita. */}
+                <View style={[content, isDesktop && styles.columnsDesktop]}>
+                <View style={isDesktop && styles.mainColumnDesktop}>
                 {/* ══════════ 2. QUICK STATS (Viajante) — área única ══════════ */}
                 {/* Perfil é área geral do usuário: sempre mostra os stats do
                     viajante. Gestão de roteirista vive no Portal (card abaixo). */}
@@ -647,6 +653,8 @@ export default function ProfileScreen() {
                     </View>
                 </View>
 
+                </View>
+                <View style={isDesktop && styles.sideColumnDesktop}>
                 {/* ══════════ 4. CONTA ══════════ */}
                 <View style={styles.sectionSpaced}>
                     <Text style={styles.sectionTitle}>Account</Text>
@@ -681,9 +689,9 @@ export default function ProfileScreen() {
 
                 {/* ══════════ RATING ══════════ */}
                 <View style={styles.sectionSpaced}>
-                    <Text style={styles.sectionTitle}>Rating</Text>
+                    <Text style={styles.sectionTitle}>{storeUrl ? 'Rating' : 'Share'}</Text>
                     <View style={styles.sectionCard}>
-                        <SettingItem icon="star" title="Rate the app" onPress={handleRateApp} />
+                        {!!storeUrl && <SettingItem icon="star" title="Rate the app" onPress={handleRateApp} />}
                         <SettingItem icon="share" title="Share with friends" onPress={handleShareApp} isLast />
                     </View>
                 </View>
@@ -721,6 +729,9 @@ export default function ProfileScreen() {
                         {loggingOut ? 'Signing out…' : 'Sign out'}
                     </Text>
                 </TouchableOpacity>
+
+                </View>
+                </View>
 
                 {/* Version */}
                 <Text style={styles.versionText}>VAMO v1.0.0</Text>
@@ -764,7 +775,7 @@ function SettingItem({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
     },
 
     // Header
@@ -777,6 +788,10 @@ const styles = StyleSheet.create({
         // intrínseca por padding interno).
         minHeight: 260,
     },
+    headerDesktop: { paddingTop: 36, paddingBottom: 40, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+    columnsDesktop: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 12 },
+    mainColumnDesktop: { flex: 1, minWidth: 0 },
+    sideColumnDesktop: { width: 400 },
     headerContent: {
         alignItems: 'center', width: '100%',
     },
@@ -810,7 +825,7 @@ const styles = StyleSheet.create({
         fontSize: 12, fontWeight: '600', color: '#fff',
     },
     userName: {
-        fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 4,
+        fontFamily: 'VamoDisplay', fontSize: 27, fontWeight: '400', color: '#FFFFFF', marginBottom: 4,
     },
     userEmail: {
         fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 10,
@@ -837,7 +852,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row', marginTop: 16, marginHorizontal: 20, gap: 10,
     },
     statCard: {
-        flex: 1, backgroundColor: theme.colors.background,
+        flex: 1, backgroundColor: theme.colors.surface,
         borderRadius: 16, paddingVertical: 16, alignItems: 'center',
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },
@@ -1020,7 +1035,7 @@ const styles = StyleSheet.create({
     },
     shortcutButton: {
         flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-        gap: 8, backgroundColor: theme.colors.background,
+        gap: 8, backgroundColor: theme.colors.surface,
         paddingVertical: 14, borderRadius: 14,
         borderWidth: 1.5, borderColor: theme.colors.primary + '40',
     },
@@ -1039,7 +1054,7 @@ const styles = StyleSheet.create({
         marginBottom: 10, marginLeft: 4,
     },
     sectionCard: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, overflow: 'hidden',
         ...theme.shadows.small,
     },

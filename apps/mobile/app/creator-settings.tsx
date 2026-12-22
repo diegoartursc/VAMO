@@ -17,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
+import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 import { useAuth } from '../src/contexts/AuthContext';
 import { CreatorSubHeader } from '../src/features/creator/dashboard/CreatorDashboardHeader';
@@ -48,6 +49,7 @@ function Row({ icon, title, hint, onPress, tone }: { icon: string; title: string
 
 export default function CreatorSettingsScreen() {
     const router = useRouter();
+    const { page } = useDesktop();
     const { user, isAuthenticated, isLoading } = useAuth();
     const { width } = useWindowDimensions();
     void width; void DASHBOARD_MAX_WIDTH;
@@ -62,7 +64,7 @@ export default function CreatorSettingsScreen() {
 
     if (!isLoading && !isAuthenticated) {
         return (
-            <View style={s.container}>
+            <View style={[s.container, page]}>
                 {header}
                 <View style={s.center}>
                     <CreatorEmptyState icon="lock-closed-outline" title="Sign-in required" text="Sign in to access settings." ctaLabel="Sign in" onCta={() => router.push({ pathname: '/login' as any, params: { next: '/creator-settings' } })} />
@@ -75,7 +77,7 @@ export default function CreatorSettingsScreen() {
     const verif = VERIFICATION_LABEL[level] ?? VERIFICATION_LABEL.BASIC;
 
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <StatusBar barStyle="dark-content" />
             {header}
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>

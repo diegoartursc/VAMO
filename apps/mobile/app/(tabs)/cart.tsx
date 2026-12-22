@@ -17,6 +17,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
+import { DESKTOP_BAND_COLORS, desktopStyles, useDesktop } from '../../src/hooks/useDesktop';
 import { CreatorAvatar } from '../../src/components/common/CreatorAvatar';
 import { useCart, CartItemMeta } from '../../src/hooks/useCart';
 import { haptics } from '../../src/services/haptics';
@@ -205,7 +206,7 @@ export default function CartScreen() {
         };
         if (stillAvailable.length === 1) { proceed(stillAvailable[0]); return; }
         const ok = await confirm({
-            title: 'Checkout individual',
+            title: 'One itinerary at a time',
             icon: 'cart-outline',
             message: `You have ${stillAvailable.length} itineraries available, but checkout currently handles one purchase at a time. We'll start with "${stillAvailable[0].title}" for ${formatPrice(stillAvailable[0].price)}. The rest stay in your cart.`,
             confirmText: 'Buy first one',
@@ -213,19 +214,23 @@ export default function CartScreen() {
         if (ok) proceed(stillAvailable[0]);
     };
 
+    const { isDesktop, content, page } = useDesktop();
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="light-content" translucent />
 
             {/* ══════════ AURORA HEADER ══════════ */}
             <LinearGradient
-                colors={theme.colors.gradients.aurora as unknown as [string, string, string]}
-                style={styles.header}
+                colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.aurora) as unknown as [string, string, string]}
+                style={[styles.header, isDesktop && desktopStyles.band, isDesktop && styles.headerDesktop]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
             >
                 <Animated.View style={[
                     styles.headerContent,
+                    content,
+                    isDesktop && styles.headerContentDesktop,
                     {
                         opacity: headerAnim,
                         transform: [{
@@ -239,11 +244,11 @@ export default function CartScreen() {
                     <View style={styles.headerRow}>
                         <View>
                             <Text style={styles.headerLabel}>MY PURCHASE</Text>
-                            <Text style={styles.headerTitle}>Cart</Text>
+                            <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>Cart</Text>
                         </View>
                         {/* Icon circle */}
                         <View style={styles.headerIconCircle}>
-                            <Ionicons name="bag" size={22} color={theme.colors.primary} />
+                            <Ionicons name="bag" size={22} color="#adf3de" />
                         </View>
                     </View>
 
@@ -273,11 +278,11 @@ export default function CartScreen() {
                     <Text style={styles.loadingText}>Loading cart...</Text>
                 </View>
             ) : isEmpty ? (
-                <EmptyState onExplore={() => router.push('/(tabs)/index' as any)} />
+                <EmptyState onExplore={() => router.push('/(tabs)/itineraries')} />
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.listContent}
+                    contentContainerStyle={[styles.listContent, content, isDesktop && styles.listDesktop]}
                     refreshControl={
                         <RefreshControl
                             refreshing={refreshing}
@@ -286,7 +291,8 @@ export default function CartScreen() {
                         />
                     }
                 >
-                    <Animated.View style={{ opacity: bodyAnim }}>
+                    <Animated.View style={[{ opacity: bodyAnim }, isDesktop && styles.columnsDesktop]}>
+                        <View style={isDesktop && styles.itemsDesktop}>
                         {/* checking_error is a transient CONNECTION failure — we never claim
                             the itinerary disappeared, only that we couldn't confirm
                             right now. The item stays in the list below. */}
@@ -316,17 +322,29 @@ export default function CartScreen() {
                             />
                         ))}
 
-                        {/* Order summary */}
-                        <OrderSummary items={availableItems} subtotal={subtotal} />
+                        </View>
+
+                        {/* Order summary — no computador fica ao lado, com o botão de compra */}
+                        <View style={isDesktop && styles.summaryDesktop}>
+                            <OrderSummary items={availableItems} subtotal={subtotal} />
+                            {isDesktop && (
+                                <CheckoutBar
+                                    inline
+                                    amount={checkoutAmount}
+                                    itemCount={checkoutCount}
+                                    onPress={handleCheckout}
+                                />
+                            )}
+                        </View>
 
                         {/* Spacer for bottom sheet */}
-                        <View style={{ height: 140 }} />
+                        {!isDesktop && <View style={{ height: 140 }} />}
                     </Animated.View>
                 </ScrollView>
             )}
 
             {/* ══════════ STICKY CHECKOUT BAR ══════════ */}
-            {!loading && items.length > 0 && (
+            {!isDesktop && !loading && items.length > 0 && (
                 <CheckoutBar
                     amount={checkoutAmount}
                     itemCount={checkoutCount}
@@ -408,7 +426,7 @@ function CartItemCard({
                             />
                         )}
                         <LinearGradient
-                            colors={['transparent', 'rgba(26,50,99,0.45)']}
+                            colors={['transparent', 'rgba(16,46,55,0.45)']}
                             style={StyleSheet.absoluteFill}
                         />
                         {item.status === 'checking_error' && (
@@ -561,7 +579,10 @@ function CheckoutBar({
     amount,
     itemCount,
     onPress,
+    inline = false,
 }: {
+    /** No computador o botão fica dentro da coluna do resumo, não no rodapé. */
+    inline?: boolean;
     amount: number;
     itemCount: number;
     onPress: () => void;
@@ -579,7 +600,7 @@ function CheckoutBar({
         : `Buy ${itemCount} itineraries`;
 
     return (
-        <View style={styles.checkoutBar}>
+        <View style={inline ? styles.checkoutInline : styles.checkoutBar}>
             <Animated.View style={[styles.checkoutBarInner, { transform: [{ scale: scaleAnim }] }]}>
                 <TouchableOpacity
                     activeOpacity={1}
@@ -590,7 +611,7 @@ function CheckoutBar({
                     accessibilityState={{ disabled }}
                 >
                     <LinearGradient
-                        colors={disabled ? ['#94A3B8', '#64748B'] : ['#28C9BF', '#1A3263']}
+                        colors={disabled ? ['#6f8284', '#506469'] : ['#006e65', '#102e37']}
                         style={[styles.checkoutBtn, disabled && { opacity: 0.85 }]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
@@ -647,7 +668,7 @@ function EmptyState({ onExplore }: { onExplore: () => void }) {
             {/* Pulsing bag */}
             <Animated.View style={[styles.emptyIconWrap, { transform: [{ scale: pulseAnim }] }]}>
                 <LinearGradient
-                    colors={['rgba(40,201,191,0.15)', 'rgba(40,201,191,0.04)']}
+                    colors={['rgba(0,110,101,0.15)', 'rgba(0,110,101,0.04)']}
                     style={styles.emptyIconBg}
                 />
                 <Ionicons name="bag-outline" size={52} color={theme.colors.primary} />
@@ -671,7 +692,7 @@ function EmptyState({ onExplore }: { onExplore: () => void }) {
             {/* CTA */}
             <TouchableOpacity onPress={onExplore} activeOpacity={0.88} style={styles.emptyCtaWrapper}>
                 <LinearGradient
-                    colors={['#28C9BF', '#1A3263']}
+                    colors={['#006e65', '#102e37']}
                     style={styles.emptyCta}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -700,6 +721,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: theme.spacing.lg,
     },
     headerContent: {},
+    headerDesktop: { paddingHorizontal: 0 },
+    headerContentDesktop: { paddingHorizontal: 16 },
+    listDesktop: { paddingTop: 32, paddingBottom: 48 },
+    columnsDesktop: { flexDirection: 'row', alignItems: 'flex-start', gap: 32 },
+    itemsDesktop: { flex: 1, minWidth: 0 },
+    summaryDesktop: { width: 400 },
+    checkoutInline: { marginTop: 16 },
     headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -714,8 +742,8 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     headerTitle: {
-        fontSize: 30,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 34,
+        fontWeight: '400',
         color: '#fff',
         letterSpacing: -0.5,
     },
@@ -1023,12 +1051,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: 'rgba(40,201,191,0.06)',
+        backgroundColor: 'rgba(0,110,101,0.06)',
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: 'rgba(40,201,191,0.15)',
+        borderColor: 'rgba(0,110,101,0.15)',
     },
     trustText: {
         fontSize: 11,
@@ -1104,6 +1132,9 @@ const styles = StyleSheet.create({
     // ── Empty State ──────────────────────────────────
     emptyState: {
         flex: 1,
+        width: '100%',
+        maxWidth: 460,
+        alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 36,
@@ -1122,8 +1153,8 @@ const styles = StyleSheet.create({
         borderRadius: 55,
     },
     emptyTitle: {
-        fontSize: 22,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 27,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 10,
         letterSpacing: -0.3,

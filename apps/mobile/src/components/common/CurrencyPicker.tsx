@@ -17,6 +17,7 @@ import {
     FlatList, Platform, Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { desktopStyles, useDesktop } from '../../hooks/useDesktop';
 import { theme } from '../../theme/theme';
 import { CURRENCIES } from '@vamo/shared/itinerary';
 
@@ -39,6 +40,7 @@ interface CurrencyPickerProps {
 export function CurrencyPicker({
     value, onChange, label = 'Currency', disabled, compact,
 }: CurrencyPickerProps) {
+    const { isDesktop } = useDesktop();
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
 
@@ -85,8 +87,8 @@ export function CurrencyPicker({
             <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
                 <Pressable style={s.backdrop} onPress={() => setOpen(false)}>
                     {/* Pressable interno evita propagar o tap pra fechar */}
-                    <Pressable style={s.sheet} onPress={(e) => e.stopPropagation()}>
-                        <View style={s.sheetHandle} />
+                    <Pressable style={[s.sheet, isDesktop && desktopStyles.sheet]} onPress={(e) => e.stopPropagation()}>
+                        {!isDesktop && <View style={s.sheetHandle} />}
                         <Text style={s.sheetTitle}>Choose currency</Text>
 
                         <View style={s.searchBox}>

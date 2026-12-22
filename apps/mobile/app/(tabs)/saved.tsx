@@ -22,6 +22,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
+import { hover, hoverZoom } from '../../src/utils/hover';
+import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../src/hooks/useDesktop';
 import { Icon } from '../../src/components/common/Icons';
 import { CreatorAvatar } from '../../src/components/common/CreatorAvatar';
 import { useFavorites } from '../../src/hooks/useFavorites';
@@ -140,20 +142,24 @@ export default function SavedScreen() {
     };
 
     const isEmpty = !loading && items.length === 0 && !loadError;
+    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - 32, 300, 20) : undefined;
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="light-content" />
 
             {/* ══════════ HEADER ══════════ */}
             <LinearGradient
-                colors={theme.colors.gradients.aurora as unknown as [string, string, string]}
-                style={styles.header}
+                colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.aurora) as unknown as [string, string, string]}
+                style={[styles.header, isDesktop && desktopStyles.band]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
             >
                 <Animated.View style={[
                     styles.headerContent,
+                    content,
+                    isDesktop && styles.headerContentDesktop,
                     {
                         opacity: headerAnim,
                         transform: [{ translateY: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }],
@@ -162,10 +168,10 @@ export default function SavedScreen() {
                     <View style={styles.headerRow}>
                         <View>
                             <Text style={styles.headerLabel}>YOUR COLLECTION</Text>
-                            <Text style={styles.headerTitle}>Favorites</Text>
+                            <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>Favorites</Text>
                         </View>
                         <View style={styles.headerIconCircle}>
-                            <Ionicons name="heart" size={22} color={theme.colors.primary} />
+                            <Ionicons name="heart" size={22} color="#adf3de" />
                         </View>
                     </View>
 
@@ -188,17 +194,17 @@ export default function SavedScreen() {
                     <Text style={styles.loadingText}>Loading favorites...</Text>
                 </View>
             ) : isEmpty ? (
-                <EmptyState onExplore={() => router.push('/(tabs)/index' as any)} />
+                <EmptyState onExplore={() => router.push('/(tabs)/itineraries')} />
             ) : loadError ? (
                 <LoadErrorState
                     message={loadError}
-                    onExplore={() => router.push('/(tabs)/index' as any)}
+                    onExplore={() => router.push('/(tabs)/itineraries')}
                     onRefresh={onRefresh}
                 />
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.listContent}
+                    contentContainerStyle={[styles.listContent, content, isDesktop && desktopStyles.grid, isDesktop && styles.listDesktop]}
                     refreshControl={
                         <RefreshControl
                             refreshing={refreshing}
@@ -212,6 +218,7 @@ export default function SavedScreen() {
                             key={item.id}
                             item={item}
                             index={index}
+                            width={cardWidth}
                             onPress={() => router.push(`/(tabs)/itinerary/${item.id}` as any)}
                             onRemove={() => handleRemove(item)}
                         />
@@ -227,11 +234,14 @@ export default function SavedScreen() {
 function SavedCard({
     item,
     index,
+    width,
     onPress,
     onRemove,
 }: {
     item: FavItem;
     index: number;
+    /** Largura na grade do computador; no celular o card ocupa a linha. */
+    width?: number;
     onPress: () => void;
     onRemove: () => void;
 }) {
@@ -268,6 +278,7 @@ function SavedCard({
     return (
         <Animated.View style={[
             styles.cardWrapper,
+            width != null && { width, marginBottom: 0 },
             {
                 opacity: cardAnim,
                 transform: [
@@ -277,6 +288,7 @@ function SavedCard({
             },
         ]}>
             <TouchableOpacity
+                {...hover('card')}
                 activeOpacity={1}
                 onPress={onPress}
                 onPressIn={handlePressIn}
@@ -286,6 +298,7 @@ function SavedCard({
                     {/* Hero image */}
                     {imageUri ? (
                         <Image
+                            {...hoverZoom()}
                             source={{ uri: imageUri }}
                             style={styles.cardImage}
                             resizeMode="cover"
@@ -491,6 +504,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         paddingBottom: 16,
     },
+    headerContentDesktop: { paddingHorizontal: 16, paddingBottom: 0 },
+    listDesktop: { paddingTop: 32 },
     headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -506,8 +521,8 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     headerTitle: {
-        fontSize: 30,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 34,
+        fontWeight: '400',
         color: '#fff',
         letterSpacing: -0.5,
     },
@@ -661,7 +676,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 20,
-        maxWidth: SCREEN_WIDTH * 0.45,
+        maxWidth: Math.min(SCREEN_WIDTH * 0.45, 180),
     },
     creatorName: {
         fontSize: 12,
@@ -707,8 +722,8 @@ const styles = StyleSheet.create({
         ...theme.shadows.button,
     },
     emptyTitle: {
-        fontSize: 22,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 27,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 10,
         textAlign: 'center',

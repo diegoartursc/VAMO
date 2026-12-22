@@ -15,9 +15,12 @@ import { theme } from '../src/theme/theme';
 import { useAuth } from '../src/contexts/AuthContext';
 import { haptics } from '../src/services/haptics';
 import VamoLogo from '../src/components/common/VamoLogo';
+import AuthDesktopFrame from '../src/components/auth/AuthDesktopFrame';
+import { desktopStyles, useDesktop } from '../src/hooks/useDesktop';
 
 export default function RegisterScreen() {
     const router = useRouter();
+    const { isDesktop } = useDesktop();
     const { register } = useAuth();
 
     const [name, setName] = useState('');
@@ -70,6 +73,141 @@ export default function RegisterScreen() {
         }
     };
 
+    // O mesmo formulário nas duas versões; muda só a moldura em volta.
+    const form = (
+        <View style={isDesktop ? undefined : styles.card}>
+            <Text style={[styles.title, isDesktop && desktopStyles.title]}>Create account</Text>
+
+            {error && (
+                <View style={styles.errorBox}>
+                    <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            )}
+
+            {/* Nome */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Full name</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="person-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Your name"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        value={name}
+                        onChangeText={setName}
+                        editable={!loading}
+                    />
+                </View>
+            </View>
+
+            {/* E-mail */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Email</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="mail-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="you@email.com"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        autoCapitalize="none"
+                        keyboardType="email-address"
+                        value={email}
+                        onChangeText={setEmail}
+                        editable={!loading}
+                    />
+                </View>
+            </View>
+
+            {/* Senha */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="At least 6 characters"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        secureTextEntry={!showPassword}
+                        value={password}
+                        onChangeText={setPassword}
+                        editable={!loading}
+                    />
+                    <TouchableOpacity onPress={() => setShowPassword(v => !v)}>
+                        <Ionicons
+                            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                            size={18}
+                            color={theme.colors.text.tertiary}
+                        />
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            {/* Confirmar senha */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Confirm password</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Repeat your password"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        secureTextEntry={!showPassword}
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        onSubmitEditing={handleRegister}
+                        editable={!loading}
+                    />
+                </View>
+            </View>
+
+            <TouchableOpacity
+                style={[styles.button, loading && styles.buttonDisabled]}
+                onPress={handleRegister}
+                disabled={loading}
+                activeOpacity={0.85}
+            >
+                {loading ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                    <Text style={styles.buttonText}>Create a free account</Text>
+                )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+                style={styles.termsRow}
+                onPress={() => setAcceptedTerms(v => !v)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: acceptedTerms }}
+                activeOpacity={0.8}
+            >
+                <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
+                    {acceptedTerms && <Text style={styles.checkboxTick}>✓</Text>}
+                </View>
+                <Text style={styles.termsText}>I agree to the Terms of Use, Privacy Policy and Refund Policy below.</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.legalNote}>
+                Read our{' '}
+                <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })}>Terms of Use</Text>
+                {', '}
+                <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })}>Privacy Policy</Text>
+                {' and '}
+                <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'refunds' } })}>Refund Policy</Text>.
+            </Text>
+
+            <TouchableOpacity
+                style={styles.loginLink}
+                onPress={() => router.push('/login')}
+                disabled={loading}
+            >
+                <Text style={styles.loginLinkText}>I already have an account → Sign in</Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    if (isDesktop) return <AuthDesktopFrame tagline="Create your account and start exploring">{form}</AuthDesktopFrame>;
+
     return (
         <KeyboardAvoidingView
             style={styles.root}
@@ -77,7 +215,7 @@ export default function RegisterScreen() {
         >
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 <LinearGradient
-                    colors={['#1A3263', '#28C9BF']}
+                    colors={['#102e37', '#006e65']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.header}
@@ -89,135 +227,7 @@ export default function RegisterScreen() {
                     <Text style={styles.tagline}>Create your account and start exploring</Text>
                 </LinearGradient>
 
-                <View style={styles.card}>
-                    <Text style={styles.title}>Create account</Text>
-
-                    {error && (
-                        <View style={styles.errorBox}>
-                            <Ionicons name="alert-circle" size={16} color="#EF4444" />
-                            <Text style={styles.errorText}>{error}</Text>
-                        </View>
-                    )}
-
-                    {/* Nome */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Full name</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="person-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Your name"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                value={name}
-                                onChangeText={setName}
-                                editable={!loading}
-                            />
-                        </View>
-                    </View>
-
-                    {/* E-mail */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Email</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="mail-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                placeholder="you@email.com"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                autoCapitalize="none"
-                                keyboardType="email-address"
-                                value={email}
-                                onChangeText={setEmail}
-                                editable={!loading}
-                            />
-                        </View>
-                    </View>
-
-                    {/* Senha */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Password</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                placeholder="At least 6 characters"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                secureTextEntry={!showPassword}
-                                value={password}
-                                onChangeText={setPassword}
-                                editable={!loading}
-                            />
-                            <TouchableOpacity onPress={() => setShowPassword(v => !v)}>
-                                <Ionicons
-                                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                                    size={18}
-                                    color={theme.colors.text.tertiary}
-                                />
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-
-                    {/* Confirmar senha */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Confirm password</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Repeat your password"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                secureTextEntry={!showPassword}
-                                value={confirmPassword}
-                                onChangeText={setConfirmPassword}
-                                onSubmitEditing={handleRegister}
-                                editable={!loading}
-                            />
-                        </View>
-                    </View>
-
-                    <TouchableOpacity
-                        style={[styles.button, loading && styles.buttonDisabled]}
-                        onPress={handleRegister}
-                        disabled={loading}
-                        activeOpacity={0.85}
-                    >
-                        {loading ? (
-                            <ActivityIndicator color="#fff" size="small" />
-                        ) : (
-                            <Text style={styles.buttonText}>Create a free account</Text>
-                        )}
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={styles.termsRow}
-                        onPress={() => setAcceptedTerms(v => !v)}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: acceptedTerms }}
-                        activeOpacity={0.8}
-                    >
-                        <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
-                            {acceptedTerms && <Text style={styles.checkboxTick}>✓</Text>}
-                        </View>
-                        <Text style={styles.termsText}>I agree to the Terms of Use, Privacy Policy and Refund Policy below.</Text>
-                    </TouchableOpacity>
-
-                    <Text style={styles.legalNote}>
-                        Read our{' '}
-                        <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })}>Terms of Use</Text>
-                        {', '}
-                        <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })}>Privacy Policy</Text>
-                        {' and '}
-                        <Text style={styles.legalLink} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'refunds' } })}>Refund Policy</Text>.
-                    </Text>
-
-                    <TouchableOpacity
-                        style={styles.loginLink}
-                        onPress={() => router.push('/login')}
-                        disabled={loading}
-                    >
-                        <Text style={styles.loginLinkText}>I already have an account → Sign in</Text>
-                    </TouchableOpacity>
-                </View>
+                {form}
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -254,14 +264,14 @@ const styles = StyleSheet.create({
     tagline: { fontSize: 13, color: 'rgba(255,255,255,0.8)', textAlign: 'center' },
     card: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         marginTop: -20,
         padding: 28,
         paddingTop: 32,
     },
-    title: { fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginBottom: 20 },
+    title: { fontFamily: 'VamoDisplay', fontSize: 28, fontWeight: '400', color: theme.colors.text.primary, marginBottom: 20 },
     errorBox: {
         flexDirection: 'row', alignItems: 'center', gap: 8,
         backgroundColor: '#FEF2F2', borderRadius: 10, padding: 12,

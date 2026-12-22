@@ -253,7 +253,7 @@ export default function QuoteDetailsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8F9FA',
+        backgroundColor: '#f3f5ef',
     },
     errorContainer: {
         flex: 1,
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start', 
         gap: 8,
         marginBottom: 20,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: '#e7ece6',
         padding: 12,
         borderRadius: 8,
     },
@@ -504,11 +504,11 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: '#e7ece6',
         borderRadius: 12,
         paddingVertical: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: '#d8dfda',
     },
     viewPackageButtonText: {
         color: theme.colors.primary,

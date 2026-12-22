@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
 
     // Full card styles
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: theme.borderRadius.lg,
         padding: 12, // Reduced from 16px for more compact cards
         ...theme.shadows.medium,

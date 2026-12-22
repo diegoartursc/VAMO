@@ -127,7 +127,7 @@ test('25. imports que só serviam ao mini card foram removidos', () => {
     }
     // A capa (Hero) agora é um fundo animado com as fotos dos roteiros (CoverCarousel).
     assert.ok(home.includes('<CoverCarousel'), 'o Hero usa o CoverCarousel como fundo');
-    assert.ok(home.includes('selectHeroImages'), 'as fotos do Hero vêm de selectHeroImages');
+    assert.ok(home.includes('selectHeroSlides'), 'as fotos do Hero vêm de selectHeroSlides');
 });
 
 test('26. estilos mortos removidos, estilos ainda usados preservados', () => {

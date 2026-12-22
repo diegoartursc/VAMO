@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { DESKTOP_BAND_COLORS, useDesktop } from '../../../src/hooks/useDesktop';
 import {
     View,
     Text,
@@ -60,6 +61,7 @@ import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGui
 const { width, height } = Dimensions.get('window');
 
 export default function ItineraryDetailScreen() {
+    const { isDesktop, content, page, contentWidth } = useDesktop();
     const { id, showSuccess } = useLocalSearchParams<{ id: string; showSuccess?: string }>();
     const itineraryId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
@@ -299,22 +301,23 @@ export default function ItineraryDetailScreen() {
 
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             <StatusBar barStyle="light-content" />
 
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.scrollView} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
                 {/* Hero Image */}
-                <View style={styles.heroContainer}>
+                <View style={[styles.heroContainer, isDesktop && styles.heroDesktop]}>
                     <CoverCarousel
                         images={getCoverImages(itinerary)}
                         height={420}
+                        width={isDesktop ? contentWidth - 40 : undefined}
                         focalPoint={getCoverFocalPoint(itinerary)}
                         panEnabled={false}
                     />
                     {/* Bottom gradient for smooth transition to content sheet */}
                     <LinearGradient
                         colors={['transparent', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.6)']}
-                        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 }}
+                        style={[{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 }, isDesktop && { display: 'none' }]}
                         pointerEvents="none"
                     />
 
@@ -349,7 +352,7 @@ export default function ItineraryDetailScreen() {
                 </View>
 
                 {/* Content Sheet */}
-                <View style={styles.contentSheet}>
+                <View style={[styles.contentSheet, isDesktop && styles.contentDesktop]}>
                     {/* Title & Location */}
                     <Text style={styles.title}>{itinerary.title}</Text>
                     <View style={[styles.locationRow, { flexWrap: 'wrap', gap: 10 }]}>
@@ -537,9 +540,10 @@ export default function ItineraryDetailScreen() {
                     {/* Price & CTA — card de compra com 2 linhas claras
                         Linha 1: preço total (o VAMO não parcela)
                         Linha 2: [Adicionar ao carrinho] [Comprar agora] */}
+                    <View style={isDesktop && styles.priceRail} pointerEvents="box-none">
                     <LinearGradient
-                        colors={['#1A3263', '#162A55']}
-                        style={styles.priceSection}
+                        colors={isDesktop ? DESKTOP_BAND_COLORS : ['#102e37', '#1b4d54']}
+                        style={[styles.priceSection, isDesktop && styles.priceSticky]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                     >
@@ -552,7 +556,7 @@ export default function ItineraryDetailScreen() {
                                 </Text>
                             </View>
                             <View style={styles.priceMeta}>
-                                <Ionicons name="flash" size={12} color="#28C9BF" />
+                                <Ionicons name="flash" size={12} color="#adf3de" />
                                 <Text style={styles.priceMetaText}>Instant access after purchase</Text>
                             </View>
                         </View>
@@ -568,7 +572,7 @@ export default function ItineraryDetailScreen() {
                                 <Icon
                                     name={isInCart(itineraryId) ? 'verified' : 'shopping-cart'}
                                     size={18}
-                                    color={isInCart(itineraryId) ? '#28C9BF' : '#FFFFFF'}
+                                    color={isInCart(itineraryId) ? '#adf3de' : '#FFFFFF'}
                                 />
                                 <Text style={[styles.cartCtaWideText, isInCart(itineraryId) && styles.cartCtaWideTextActive]}>
                                     {isInCart(itineraryId) ? 'In cart' : 'Add'}
@@ -594,6 +598,7 @@ export default function ItineraryDetailScreen() {
                             <Text style={styles.cartToastText}>Added to cart!</Text>
                         </View>
                     )}
+                    </View>
 
                     {/* O que você recebe — seção única (produto digital + entrega +
                         organização pós-compra), substitui os dois cards antigos que
@@ -836,6 +841,13 @@ const styles = StyleSheet.create({
         height: 420,
         position: 'relative',
     },
+    // ── Computador: conteúdo à esquerda, compra acompanhando a rolagem à direita ──
+    heroDesktop: { marginHorizontal: 20, marginTop: 24, borderRadius: 24, overflow: 'hidden' },
+    contentDesktop: {
+        marginTop: 0, paddingTop: 32, paddingRight: 400, backgroundColor: 'transparent',
+    },
+    priceRail: { position: 'absolute', top: 32, bottom: 40, right: 20, width: 340 },
+    priceSticky: { position: 'sticky' as 'absolute', top: 24, padding: 24 },
     heroImage: {
         width: '100%',
         height: '100%',
@@ -896,11 +908,11 @@ const styles = StyleSheet.create({
     },
     // Estilos do bloco do criador vivem em components/creator/CreatorIdentityLink.
     title: {
-        fontSize: 28,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 32,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 8,
-        lineHeight: 36,
+        lineHeight: 37,
     },
     locationRow: {
         flexDirection: 'row',
@@ -972,7 +984,7 @@ const styles = StyleSheet.create({
     priceSymbolText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#28C9BF',
+        color: '#adf3de',
     },
     priceValueText: {
         fontSize: 32,
@@ -1011,8 +1023,8 @@ const styles = StyleSheet.create({
         minWidth: 130,
     },
     cartCtaWideActive: {
-        borderColor: '#28C9BF',
-        backgroundColor: 'rgba(40,201,191,0.18)',
+        borderColor: '#adf3de',
+        backgroundColor: 'rgba(173,243,222,0.12)',
     },
     cartCtaWideText: {
         fontSize: 13,
@@ -1021,7 +1033,7 @@ const styles = StyleSheet.create({
         letterSpacing: -0.1,
     },
     cartCtaWideTextActive: {
-        color: '#28C9BF',
+        color: '#adf3de',
     },
     // Botão "Comprar agora" — primário teal, ocupa o resto da linha
     buyButton: {
@@ -1047,7 +1059,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#1A3263',
+        backgroundColor: '#102e37',
         paddingHorizontal: 16,
         paddingVertical: 10,
         borderRadius: 20,

@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { CREATOR_SHARE_PERCENT, PLATFORM_COMMISSION_PERCENT } from '@vamo/shared/itinerary';
 import { theme } from '../src/theme/theme';
+import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 import { useAuth } from '../src/contexts/AuthContext';
 
@@ -137,7 +138,7 @@ const bc = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 12,
-        backgroundColor: 'rgba(40,201,191,0.10)',
+        backgroundColor: 'rgba(0,110,101,0.10)',
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
@@ -182,7 +183,7 @@ const st = StyleSheet.create({
         flexShrink: 0,
     },
     num: { fontSize: 14, fontWeight: '800', color: '#fff' },
-    line: { flex: 1, width: 2, backgroundColor: 'rgba(40,201,191,0.20)', marginTop: 4, minHeight: 20 },
+    line: { flex: 1, width: 2, backgroundColor: 'rgba(0,110,101,0.20)', marginTop: 4, minHeight: 20 },
     content: { flex: 1, paddingTop: 6 },
     titleRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
     title: { fontSize: 15, fontWeight: '700', color: theme.colors.text.primary },
@@ -237,19 +238,20 @@ function GradientSlide({ slide, onNext, onSkip, isLast, current, total, insets }
     total: number;
     insets: { top: number; bottom: number };
 }) {
+    const { isDesktop, content } = useDesktop('form');
     const hasTip = 'tip' in slide;
     const hasChecks = 'checks' in slide;
     const hasSecondary = 'ctaSecondary' in slide;
 
     return (
         <LinearGradient
-            colors={['#1A3263', '#1E4D8C', '#28C9BF']}
+            colors={['#102e37', '#1b4d54', '#006e65']}
             start={{ x: 0.1, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={gs.fill}
         >
             <ScrollView
-                contentContainerStyle={[gs.content, { paddingTop: insets.top + 72, paddingBottom: 8 }]}
+                contentContainerStyle={[gs.content, { paddingTop: insets.top + 72, paddingBottom: 8 }, content, isDesktop && { flexGrow: 1, justifyContent: 'center' }]}
                 showsVerticalScrollIndicator={false}
             >
                 {/* Icon */}
@@ -284,7 +286,7 @@ function GradientSlide({ slide, onNext, onSkip, isLast, current, total, insets }
             </ScrollView>
 
             {/* Footer */}
-            <View style={[gs.footer, { paddingBottom: Math.max(insets.bottom, 24) }]}>
+            <View style={[gs.footer, { paddingBottom: Math.max(insets.bottom, 24) }, content, isDesktop && { paddingBottom: 56 }]}>
                 <ProgressDots current={current} total={total} bg="gradient" />
                 <TouchableOpacity style={gs.cta} onPress={onNext} activeOpacity={0.85}>
                     <Text style={gs.ctaText}>{slide.cta}</Text>
@@ -312,8 +314,8 @@ const gs = StyleSheet.create({
         borderColor: 'rgba(255,255,255,0.20)',
     },
     title: {
-        fontSize: 32, fontWeight: '800', color: '#fff',
-        textAlign: 'center', lineHeight: 38, marginBottom: 12,
+        fontFamily: 'VamoDisplay', fontSize: 37, fontWeight: '400', color: '#fff',
+        textAlign: 'center', lineHeight: 43, marginBottom: 12,
     },
     subtitle: {
         fontSize: 16, color: 'rgba(255,255,255,0.80)',
@@ -352,30 +354,33 @@ function WhiteSlide({ slide, onNext, onSkip, isLast, current, total, insets }: {
     insets: { top: number; bottom: number };
 }) {
     const hasBenefits = 'benefits' in slide;
+    const { isDesktop, content } = useDesktop('form');
     const hasSteps = 'steps' in slide;
 
     return (
         <View style={ws.fill}>
             {/* Accent strip */}
             <LinearGradient
-                colors={['#1A3263', '#1E4D8C']}
+                colors={['#102e37', '#1b4d54']}
                 style={[ws.strip, { paddingTop: insets.top + 56, paddingBottom: 24 }]}
             >
-                <View style={ws.iconRow}>
-                    <View style={ws.iconWrap}>
-                        <Ionicons name={slide.icon} size={20} color="#fff" />
+                <View style={content}>
+                    <View style={ws.iconRow}>
+                        <View style={ws.iconWrap}>
+                            <Ionicons name={slide.icon} size={20} color="#fff" />
+                        </View>
                     </View>
+                    <Text style={ws.title}>{slide.title}</Text>
+                    {'subtitle' in slide && (
+                        <Text style={ws.subtitle}>{(slide as any).subtitle}</Text>
+                    )}
                 </View>
-                <Text style={ws.title}>{slide.title}</Text>
-                {'subtitle' in slide && (
-                    <Text style={ws.subtitle}>{(slide as any).subtitle}</Text>
-                )}
             </LinearGradient>
 
             {/* Scrollable content */}
             <ScrollView
                 style={ws.scroll}
-                contentContainerStyle={ws.scrollContent}
+                contentContainerStyle={[ws.scrollContent, content]}
                 showsVerticalScrollIndicator={false}
             >
                 {hasBenefits && (
@@ -397,6 +402,7 @@ function WhiteSlide({ slide, onNext, onSkip, isLast, current, total, insets }: {
 
             {/* Footer */}
             <View style={[ws.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+                <View style={content}>
                 <ProgressDots current={current} total={total} bg="white" />
                 <TouchableOpacity
                     style={ws.cta}
@@ -412,6 +418,7 @@ function WhiteSlide({ slide, onNext, onSkip, isLast, current, total, insets }: {
                         <Text style={ws.ctaText}>{slide.cta}</Text>
                     </LinearGradient>
                 </TouchableOpacity>
+                </View>
             </View>
         </View>
     );
@@ -430,7 +437,7 @@ const ws = StyleSheet.create({
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.20)',
     },
-    title: { fontSize: 26, fontWeight: '800', color: '#fff', lineHeight: 32, marginBottom: 6 },
+    title: { fontFamily: 'VamoDisplay', fontSize: 30, fontWeight: '400', color: '#fff', lineHeight: 34, marginBottom: 6 },
     subtitle: { fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 20 },
     scroll: { flex: 1 },
     scrollContent: { padding: 20, paddingTop: 16, paddingBottom: 8 },
@@ -507,7 +514,7 @@ export default function BecomeCreatorScreen() {
     // ── Não autenticado ─────────────────────────────────────────
     if (!isAuthenticated) {
         return (
-            <LinearGradient colors={['#1A3263', '#28C9BF']} style={s.loadRoot}>
+            <LinearGradient colors={['#102e37', '#006e65']} style={s.loadRoot}>
                 <StatusBar barStyle="light-content" />
                 <TouchableOpacity style={[s.closeBtn, { top: insets.top + 12 }]} onPress={handleClose}>
                     <Ionicons name="close" size={20} color="#fff" />
@@ -587,7 +594,7 @@ export default function BecomeCreatorScreen() {
 }
 
 const s = StyleSheet.create({
-    root: { flex: 1, backgroundColor: '#1A3263' },
+    root: { flex: 1, backgroundColor: '#102e37' },
     loadRoot: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
     slideWrap: { flex: 1 },
     closeBtn: {
@@ -614,7 +621,7 @@ const s = StyleSheet.create({
         marginBottom: 20,
         borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
     },
-    authTitle: { fontSize: 24, fontWeight: '800', color: '#fff', textAlign: 'center', marginBottom: 10 },
+    authTitle: { fontFamily: 'VamoDisplay', fontSize: 29, fontWeight: '400', color: '#fff', textAlign: 'center', marginBottom: 10 },
     authText: { fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.80)', textAlign: 'center', marginBottom: 28 },
     authBtn: {
         backgroundColor: '#fff',

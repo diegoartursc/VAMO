@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../src/hooks/useDesktop';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,7 +10,8 @@ import { CREATOR_REPUTATION_LEVELS } from '../../src/gamification';
 import { IconicSearchBar } from '../../src/components/search/IconicSearchBar';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import { useSearch } from '../../src/hooks/useSearch';
-import { CTACarousel } from '../../src/components/home/CTACarousel';
+import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
+import { parseQuizAnswers, sortByQuiz } from '../../src/utils/quizMatch';
 import { Icon, IconName } from '../../src/components/common/Icons';
 import { ItineraryCard } from '../../src/components/cards/ItineraryCard';
 import { CATEGORIES } from '../../src/constants/categories';
@@ -93,11 +95,16 @@ export default function ItinerariesScreen() {
         category: categoryParam,
         intent: intentParam,
         destination: destinationParam,
+        quiz: quizParam,
+        run: quizRun,
     } = useLocalSearchParams<{
         sort?: string;
         category?: string;
         intent?: string;
         destination?: string;
+        quiz?: string;
+        /** Muda a cada quiz terminado, mesmo com respostas iguais às anteriores. */
+        run?: string;
     }>();
     const {
         filters,
@@ -135,10 +142,15 @@ export default function ItinerariesScreen() {
         }
     }, [categoryParam, intentParam, destinationParam]);
 
+    const quizAnswers = useMemo(() => parseQuizAnswers(quizParam), [quizParam]);
+    const showingQuiz = quizAnswers.length > 0 && activeSort === DEFAULT_SORT && !hasActiveFilters;
+
     const itinerariesToShow = useMemo(() => {
         const base = hasActiveFilters ? filteredItineraries : allItineraries;
-        return sortItineraries(base.filter(isPublicItinerary), activeSort);
-    }, [activeSort, hasActiveFilters, filteredItineraries, allItineraries]);
+        const sorted = sortItineraries(base.filter(isPublicItinerary), activeSort);
+        // Respostas do quiz valem enquanto a pessoa não escolher outra ordenação.
+        return activeSort === DEFAULT_SORT ? sortByQuiz(sorted, quizAnswers) : sorted;
+    }, [activeSort, hasActiveFilters, filteredItineraries, allItineraries, quizAnswers]);
 
     /** Zera TODOS os filtros — inclusive a faixa de duração (volta a "Qualquer"). */
     const handleClearAllFilters = useCallback(() => {
@@ -150,6 +162,11 @@ export default function ItinerariesScreen() {
             ...getDurationRange(DEFAULT_DURATION_PRESET),
         });
     }, [applyFilters, setSelectedCategory, setTravelIntent]);
+
+    // Cada quiz começa do zero: filtros de uma busca anterior esconderiam roteiros.
+    useEffect(() => {
+        if (quizParam) handleClearAllFilters();
+    }, [quizParam, quizRun]);
 
     const activeCategoryLabel = useMemo(() => {
         if (selectedCategories.length === 0) return undefined;
@@ -163,7 +180,9 @@ export default function ItinerariesScreen() {
     // Título reflete apenas filtros reais — nunca a ordenação. A ordenação
     // aparece como subtexto pra não dar a impressão de que "Melhor avaliados"
     // está limitando a lista.
-    const sectionTitle = activeCategoryLabel
+    const sectionTitle = showingQuiz
+        ? 'Your best matches'
+        : activeCategoryLabel
         ? `${activeCategoryLabel} itineraries`
         : filters.destination
         ? `Itineraries in ${filters.destination}`
@@ -172,15 +191,18 @@ export default function ItinerariesScreen() {
     const sortLabel = SORT_LABELS[activeSort] ?? SORT_LABELS[DEFAULT_SORT];
     const resultsCount = itinerariesToShow.length;
 
+    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - theme.spacing.md * 2, 300, 20) : undefined;
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             {/* Header with Gradient */}
             <LinearGradient
-                colors={theme.colors.gradients.institutional as unknown as [string, string]}
-                style={styles.gradientHeader}
+                colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.institutional) as unknown as [string, string]}
+                style={[styles.gradientHeader, isDesktop && desktopStyles.band, isDesktop && styles.headerDesktop]}
             >
-                <View style={styles.headerContent}>
-                    <Text style={styles.headerTitle}>Traveler Itineraries</Text>
+                <View style={[styles.headerContent, content]}>
+                    <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>Traveler Itineraries</Text>
                     <Text style={styles.headerSubtitle}>
                         Explore detailed itineraries from people who've lived each destination
                     </Text>
@@ -188,16 +210,16 @@ export default function ItinerariesScreen() {
             </LinearGradient>
 
             {/* Iconic Search Bar */}
-            <View style={styles.searchWrapper}>
+            <View style={[styles.searchWrapper, content]}>
                 <IconicSearchBar
                     placeholder="Find traveler itineraries"
                     onPress={() => setSearchModalVisible(true)}
                 />
             </View>
 
-            <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.content} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
                 {/* Ordenação — chips que só reorganizam, nunca filtram a lista */}
-                <View style={styles.sortChipsRow}>
+                <View style={[styles.sortChipsRow, page]}>
                     <Text style={styles.sortChipsLabel}>Sort by</Text>
                     <ScrollView
                         horizontal
@@ -234,7 +256,7 @@ export default function ItinerariesScreen() {
                 <View style={styles.section}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                         <View style={{ flex: 1 }}>
-                            <Text style={styles.sectionTitle}>{sectionTitle}</Text>
+                            <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>{sectionTitle}</Text>
                             {!loading && resultsCount > 0 && (
                                 <Text style={styles.sectionMeta}>
                                     {resultsCount} {resultsCount === 1 ? 'itinerary' : 'itineraries'}
@@ -292,13 +314,16 @@ export default function ItinerariesScreen() {
                             )}
                         </View>
                     ) : (
-                        itinerariesToShow.map((itinerary) => (
-                            <ItineraryCard
-                                key={itinerary.id}
-                                itinerary={itinerary}
-                                onPress={() => router.push(`/itinerary/${itinerary.id}`)}
-                            />
-                        ))
+                        <View style={isDesktop && [desktopStyles.grid, styles.gridDesktop]}>
+                            {itinerariesToShow.map((itinerary) => (
+                                <ItineraryCard
+                                    key={itinerary.id}
+                                    width={cardWidth}
+                                    itinerary={itinerary}
+                                    onPress={() => router.push(`/itinerary/${itinerary.id}`)}
+                                />
+                            ))}
+                        </View>
                     )}
                 </View>
 
@@ -317,7 +342,7 @@ export default function ItinerariesScreen() {
                 <View style={styles.section}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <Icon name="shield-check" size={18} color={theme.colors.primary} strokeWidth={2} />
-                        <Text style={styles.sectionTitle}>Creator Reputation</Text>
+                        <Text style={[styles.sectionTitle, isDesktop && desktopStyles.sectionTitle]}>Creator Reputation</Text>
                     </View>
                     <Text style={styles.sectionSubtitle}>
                         Understand the level of experience and trust behind each itinerary — the same track used on each creator's profile.
@@ -326,13 +351,13 @@ export default function ItinerariesScreen() {
                     {/* Trilha vertical: passo numerado + linha conectando os níveis.
                         Config vem 100% de CREATOR_REPUTATION_LEVELS (fonte única
                         compartilhada com backend) — nada escrito manualmente aqui. */}
-                    <View style={styles.badgesGrid}>
+                    <View style={[styles.badgesGrid, isDesktop && desktopStyles.grid]}>
                         {CREATOR_REPUTATION_LEVELS.map((config, index) => {
                             const isLast = index === CREATOR_REPUTATION_LEVELS.length - 1;
                             const a11yLabel = `Level ${index + 1} of ${CREATOR_REPUTATION_LEVELS.length}: ${config.label}. ${config.description}`
                                 + (config.manualOnly ? ' Assigned manually by the VAMO team.' : '');
                             return (
-                                <View key={config.level} style={styles.badgeExplanation} accessibilityRole="text" accessibilityLabel={a11yLabel}>
+                                <View key={config.level} style={[styles.badgeExplanation, isDesktop && styles.badgeDesktop]} accessibilityRole="text" accessibilityLabel={a11yLabel}>
                                     <View style={styles.trailIconColumn}>
                                         <View style={[styles.reputationChip, { backgroundColor: config.bgColor }]}>
                                             <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
@@ -342,7 +367,7 @@ export default function ItinerariesScreen() {
                                         <View style={[styles.trailStepBadge, { backgroundColor: config.color }]}>
                                             <Text style={styles.trailStepText}>{index + 1}</Text>
                                         </View>
-                                        {!isLast && <View style={styles.trailConnector} />}
+                                        {!isLast && !isDesktop && <View style={styles.trailConnector} />}
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -368,67 +393,9 @@ export default function ItinerariesScreen() {
                     </View>
                 </View>
 
-                {/* 4️⃣ Community Coming Soon */}
+                {/* Convite para virar roteirista */}
                 <View style={styles.section}>
-                    <View style={styles.communityCard}>
-                        {/* Header */}
-                        <View style={styles.communityHeader}>
-                            <Icon name="users" size={24} color={theme.colors.primary} />
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.communityTitle}>Community</Text>
-                                <Text style={styles.communitySubtitle}>Chat with real travelers</Text>
-                            </View>
-                            <View style={styles.comingSoonBadge}>
-                                <Text style={styles.comingSoonText}>Coming Soon</Text>
-                            </View>
-                        </View>
-
-                        {/* Preview entries - faded */}
-                        <View style={styles.communityPreview}>
-                            {[
-                                { icon: 'landmark' as IconName, name: 'Paris', type: 'Chat', members: 234, user: 'Diego Artur', msg: 'Just got back! The Eiffel Tower at night is unmissable...' },
-                                { icon: 'compass' as IconName, name: 'Cancún', type: 'Chat', members: 189, user: 'Maria Clara', msg: 'Anyone know the best time to go?' },
-                                { icon: 'mountain' as IconName, name: 'Machu Picchu', type: 'Itinerary', members: 67, user: 'Pedro Henrique', msg: 'Remember to bring coca tea for the altitude!' },
-                            ].map((item, idx) => (
-                                <View key={idx} style={[styles.communityEntry, idx < 2 && styles.communityEntryBorder]}>
-                                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.surfaceLight, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Icon name={item.icon} size={20} color={theme.colors.primary} />
-                                    </View>
-                                    <View style={styles.communityEntryContent}>
-                                        <Text style={styles.communityEntryName}>{item.name}</Text>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                            <Icon name="users" size={11} color={theme.colors.primary} />
-                                            <Text style={styles.communityEntryMeta}>
-                                                {item.type} • {item.members} members
-                                            </Text>
-                                        </View>
-                                        <Text style={styles.communityEntryMsg} numberOfLines={1}>
-                                            <Text style={styles.communityEntryUser}>{item.user}: </Text>
-                                            {item.msg}
-                                        </Text>
-                                    </View>
-                                </View>
-                            ))}
-                        </View>
-
-                        {/* CTA */}
-                        <View style={styles.communityFooter}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                <Icon name="bell" size={14} color={theme.colors.text.secondary} />
-                                <Text style={styles.communityFooterText}>
-                                    Want to be notified when it launches?
-                                </Text>
-                            </View>
-                            <TouchableOpacity style={styles.communityNotifyButton}>
-                                <Text style={styles.communityNotifyText}>Notify me!</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-
-                {/* CTA Carousel - Auto-Play */}
-                <View style={styles.section}>
-                    <CTACarousel />
+                    <SellItinerariesCard />
                 </View>
 
                 <View style={{ height: 40 }} />
@@ -453,7 +420,7 @@ export default function ItinerariesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
     },
     gradientHeader: {
         paddingTop: 60,
@@ -461,6 +428,9 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: 24,
         borderBottomRightRadius: 24,
     },
+    headerDesktop: { paddingBottom: 48 },
+    gridDesktop: { marginTop: 16 },
+    badgeDesktop: { flexBasis: '46%', flexGrow: 1, borderWidth: 1, borderColor: '#e3ebe6' },
     searchWrapper: {
         marginTop: -28,
         marginBottom: theme.spacing.md,
@@ -470,8 +440,8 @@ const styles = StyleSheet.create({
         marginBottom: theme.spacing.sm,
     },
     headerTitle: {
-        fontSize: 24,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 29,
+        fontWeight: '400',
         color: theme.colors.text.inverse,
         marginBottom: 4,
     },
@@ -489,7 +459,7 @@ const styles = StyleSheet.create({
     sortChipsRow: {
         paddingTop: 10,
         paddingBottom: 12,
-        backgroundColor: '#fff',
+        backgroundColor: 'transparent',
         gap: 8,
     },
     sortChipsLabel: {
@@ -503,7 +473,7 @@ const styles = StyleSheet.create({
     sortChip: {
         flexDirection: 'row', alignItems: 'center', gap: 6,
         paddingHorizontal: 14, paddingVertical: 8,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: '#fff',
         borderRadius: 9999,
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },
@@ -516,8 +486,8 @@ const styles = StyleSheet.create({
     },
     sortChipTextActive: { color: '#fff' },
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay', fontSize: 24,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 4,
     },
@@ -544,7 +514,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 1,
         borderColor: theme.colors.borderLight,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
     },
     listStateTitle: {
         marginTop: 10,
@@ -648,113 +618,5 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: theme.colors.primary,
         fontWeight: '500',
-    },
-    // Community Teaser Card
-    communityCard: {
-        backgroundColor: theme.colors.background,
-        borderRadius: theme.borderRadius.lg,
-        overflow: 'hidden',
-        ...theme.shadows.medium,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    communityHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 16,
-        gap: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.borderLight,
-    },
-    communityIcon: {
-        fontSize: 28,
-    },
-    communityTitle: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-    },
-    communitySubtitle: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        marginTop: 2,
-    },
-    comingSoonBadge: {
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: theme.borderRadius.full,
-    },
-    comingSoonText: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-    },
-    communityPreview: {
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        opacity: 0.55,
-    },
-    communityEntry: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 14,
-        gap: 12,
-    },
-    communityEntryBorder: {
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.borderLight,
-    },
-    communityEntryEmoji: {
-        fontSize: 36,
-    },
-    communityEntryContent: {
-        flex: 1,
-    },
-    communityEntryName: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-        marginBottom: 2,
-    },
-    communityEntryMeta: {
-        fontSize: 12,
-        color: theme.colors.primary,
-        fontWeight: '600',
-        marginBottom: 4,
-    },
-    communityEntryMsg: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        lineHeight: 18,
-    },
-    communityEntryUser: {
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-    },
-    communityFooter: {
-        alignItems: 'center',
-        paddingVertical: 16,
-        paddingHorizontal: 16,
-        borderTopWidth: 1,
-        borderTopColor: theme.colors.borderLight,
-        gap: 10,
-    },
-    communityFooterText: {
-        fontSize: 14,
-        color: theme.colors.text.secondary,
-    },
-    communityNotifyButton: {
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 24,
-        paddingVertical: 10,
-        borderRadius: theme.borderRadius.full,
-    },
-    communityNotifyText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#FFFFFF',
     },
 });

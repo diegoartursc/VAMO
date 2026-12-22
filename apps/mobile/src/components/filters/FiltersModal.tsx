@@ -167,7 +167,7 @@ export function FiltersModal({ visible, onClose, onApply, currentFilters }: Filt
                                     onPress={() => handleDurationToggle('short')}
                                 >
                                     <Text style={[styles.durationText, filters.duration.short && styles.durationTextActive]}>
-                                        3-5 dias
+                                        3-5 days
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -175,7 +175,7 @@ export function FiltersModal({ visible, onClose, onApply, currentFilters }: Filt
                                     onPress={() => handleDurationToggle('medium')}
                                 >
                                     <Text style={[styles.durationText, filters.duration.medium && styles.durationTextActive]}>
-                                        6-10 dias
+                                        6-10 days
                                     </Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
@@ -183,7 +183,7 @@ export function FiltersModal({ visible, onClose, onApply, currentFilters }: Filt
                                     onPress={() => handleDurationToggle('long')}
                                 >
                                     <Text style={[styles.durationText, filters.duration.long && styles.durationTextActive]}>
-                                        11+ dias
+                                        11+ days
                                     </Text>
                                 </TouchableOpacity>
                             </View>
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     modal: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         maxHeight: '85%',

@@ -15,9 +15,12 @@ import { theme } from '../src/theme/theme';
 import { useAuth } from '../src/contexts/AuthContext';
 import { haptics } from '../src/services/haptics';
 import VamoLogo from '../src/components/common/VamoLogo';
+import AuthDesktopFrame from '../src/components/auth/AuthDesktopFrame';
+import { desktopStyles, useDesktop } from '../src/hooks/useDesktop';
 
 export default function LoginScreen() {
     const router = useRouter();
+    const { isDesktop } = useDesktop();
     const params = useLocalSearchParams<{
         next?: string;
         itineraryId?: string;
@@ -89,6 +92,125 @@ export default function LoginScreen() {
         }
     };
 
+    // O mesmo formulário nas duas versões; muda só a moldura em volta.
+    const form = (
+        <View style={isDesktop ? undefined : styles.card}>
+            <Text style={[styles.title, isDesktop && desktopStyles.title]}>Sign in to your account</Text>
+            <Text style={styles.subtitle}>Access your itineraries, favorites and profile</Text>
+
+            {/* Erro */}
+            {error && (
+                <View style={styles.errorBox}>
+                    <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            )}
+
+            {/* E-mail */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Email</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="mail-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="you@email.com"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        autoCapitalize="none"
+                        keyboardType="email-address"
+                        autoComplete="email"
+                        value={email}
+                        onChangeText={setEmail}
+                        returnKeyType="next"
+                        editable={!loading}
+                    />
+                </View>
+            </View>
+
+            {/* Senha */}
+            <View style={styles.field}>
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.inputWrapper}>
+                    <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
+                    <TextInput
+                        style={[styles.input, styles.inputPassword]}
+                        placeholder="••••••••"
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        secureTextEntry={!showPassword}
+                        autoComplete="password"
+                        value={password}
+                        onChangeText={setPassword}
+                        returnKeyType="done"
+                        onSubmitEditing={handleLogin}
+                        editable={!loading}
+                    />
+                    <TouchableOpacity onPress={() => setShowPassword(v => !v)} style={styles.eyeButton}>
+                        <Ionicons
+                            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                            size={18}
+                            color={theme.colors.text.tertiary}
+                        />
+                    </TouchableOpacity>
+                </View>
+                <TouchableOpacity
+                    style={styles.forgotLink}
+                    onPress={() => router.push({
+                        pathname: '/forgot-password',
+                        params: email.trim() ? { email: email.trim().toLowerCase() } : {},
+                    })}
+                    disabled={loading}
+                    accessibilityRole="link"
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                    <Text style={styles.forgotLinkText}>Forgot your password?</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Botão entrar */}
+            <TouchableOpacity
+                style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+                onPress={handleLogin}
+                disabled={loading}
+                activeOpacity={0.85}
+            >
+                {loading ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                    <>
+                        <Text style={styles.loginButtonText}>Sign in</Text>
+                        <Ionicons name="arrow-forward" size={18} color="#fff" />
+                    </>
+                )}
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+            </View>
+
+            {/* Criar conta */}
+            <TouchableOpacity
+                style={styles.registerButton}
+                onPress={() => router.push('/register')}
+                disabled={loading}
+            >
+                <Text style={styles.registerButtonText}>Create a free account</Text>
+            </TouchableOpacity>
+
+            {/* Continuar sem login */}
+            <TouchableOpacity
+                style={styles.skipButton}
+                onPress={() => router.replace('/(tabs)')}
+                disabled={loading}
+            >
+                <Text style={styles.skipText}>Continue without signing in →</Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    if (isDesktop) return <AuthDesktopFrame>{form}</AuthDesktopFrame>;
+
     return (
         <KeyboardAvoidingView
             style={styles.root}
@@ -97,7 +219,7 @@ export default function LoginScreen() {
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
                 {/* Header gradiente */}
                 <LinearGradient
-                    colors={['#1A3263', '#28C9BF']}
+                    colors={['#102e37', '#006e65']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.header}
@@ -106,119 +228,7 @@ export default function LoginScreen() {
                     <Text style={styles.tagline}>Itineraries created by people who've been there</Text>
                 </LinearGradient>
 
-                <View style={styles.card}>
-                    <Text style={styles.title}>Sign in to your account</Text>
-                    <Text style={styles.subtitle}>Access your itineraries, favorites and profile</Text>
-
-                    {/* Erro */}
-                    {error && (
-                        <View style={styles.errorBox}>
-                            <Ionicons name="alert-circle" size={16} color="#EF4444" />
-                            <Text style={styles.errorText}>{error}</Text>
-                        </View>
-                    )}
-
-                    {/* E-mail */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Email</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="mail-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                placeholder="you@email.com"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                autoCapitalize="none"
-                                keyboardType="email-address"
-                                autoComplete="email"
-                                value={email}
-                                onChangeText={setEmail}
-                                returnKeyType="next"
-                                editable={!loading}
-                            />
-                        </View>
-                    </View>
-
-                    {/* Senha */}
-                    <View style={styles.field}>
-                        <Text style={styles.label}>Password</Text>
-                        <View style={styles.inputWrapper}>
-                            <Ionicons name="lock-closed-outline" size={18} color={theme.colors.text.tertiary} style={styles.inputIcon} />
-                            <TextInput
-                                style={[styles.input, styles.inputPassword]}
-                                placeholder="••••••••"
-                                placeholderTextColor={theme.colors.text.tertiary}
-                                secureTextEntry={!showPassword}
-                                autoComplete="password"
-                                value={password}
-                                onChangeText={setPassword}
-                                returnKeyType="done"
-                                onSubmitEditing={handleLogin}
-                                editable={!loading}
-                            />
-                            <TouchableOpacity onPress={() => setShowPassword(v => !v)} style={styles.eyeButton}>
-                                <Ionicons
-                                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                                    size={18}
-                                    color={theme.colors.text.tertiary}
-                                />
-                            </TouchableOpacity>
-                        </View>
-                        <TouchableOpacity
-                            style={styles.forgotLink}
-                            onPress={() => router.push({
-                                pathname: '/forgot-password',
-                                params: email.trim() ? { email: email.trim().toLowerCase() } : {},
-                            })}
-                            disabled={loading}
-                            accessibilityRole="link"
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        >
-                            <Text style={styles.forgotLinkText}>Forgot your password?</Text>
-                        </TouchableOpacity>
-                    </View>
-
-                    {/* Botão entrar */}
-                    <TouchableOpacity
-                        style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-                        onPress={handleLogin}
-                        disabled={loading}
-                        activeOpacity={0.85}
-                    >
-                        {loading ? (
-                            <ActivityIndicator color="#fff" size="small" />
-                        ) : (
-                            <>
-                                <Text style={styles.loginButtonText}>Sign in</Text>
-                                <Ionicons name="arrow-forward" size={18} color="#fff" />
-                            </>
-                        )}
-                    </TouchableOpacity>
-
-                    {/* Divider */}
-                    <View style={styles.divider}>
-                        <View style={styles.dividerLine} />
-                        <Text style={styles.dividerText}>or</Text>
-                        <View style={styles.dividerLine} />
-                    </View>
-
-                    {/* Criar conta */}
-                    <TouchableOpacity
-                        style={styles.registerButton}
-                        onPress={() => router.push('/register')}
-                        disabled={loading}
-                    >
-                        <Text style={styles.registerButtonText}>Create a free account</Text>
-                    </TouchableOpacity>
-
-                    {/* Continuar sem login */}
-                    <TouchableOpacity
-                        style={styles.skipButton}
-                        onPress={() => router.replace('/(tabs)')}
-                        disabled={loading}
-                    >
-                        <Text style={styles.skipText}>Continue without signing in →</Text>
-                    </TouchableOpacity>
-                </View>
+                {form}
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -250,7 +260,7 @@ const styles = StyleSheet.create({
     },
     card: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         marginTop: -20,
@@ -258,8 +268,9 @@ const styles = StyleSheet.create({
         paddingTop: 32,
     },
     title: {
-        fontSize: 24,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay',
+        fontSize: 28,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 6,
     },

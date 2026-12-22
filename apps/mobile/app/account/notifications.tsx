@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
+import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 
 const PREFS_KEY_PREFIX = '@vamo_notification_prefs';
@@ -38,6 +39,7 @@ const PREF_ITEMS: PrefItem[] = [
 ];
 
 export default function NotificationsScreen() {
+    const { content, page } = useDesktop('reading');
     const { user, isAuthenticated, isLoading } = useAuth();
     const isCreator = !!user?.creatorId;
 
@@ -81,9 +83,9 @@ export default function NotificationsScreen() {
     };
 
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <ScreenHeader title="Notifications" subtitle="How VAMO keeps you posted." />
-            <ScrollView contentContainerStyle={s.scroll}>
+            <ScrollView contentContainerStyle={[s.scroll, content]}>
                 {!hydrated ? (
                     <View style={s.center}><ActivityIndicator color={theme.colors.primary} /></View>
                 ) : !isAuthenticated && !isLoading ? (
@@ -139,7 +141,7 @@ const s = StyleSheet.create({
     infoCard: { padding: 16, marginBottom: 20 },
     infoText: { fontSize: 14, lineHeight: 21, color: theme.colors.text.primary },
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 16, overflow: 'hidden',
         borderWidth: 1, borderColor: theme.colors.borderLight,
     },

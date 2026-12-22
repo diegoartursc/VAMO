@@ -9,6 +9,8 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../../theme/theme';
+import { DASHBOARD_MAX_WIDTH } from './types';
+import { desktopStyles, useDesktop } from '../../../hooks/useDesktop';
 
 export function CreatorTopBar({
     count,
@@ -19,13 +21,14 @@ export function CreatorTopBar({
     onBack: () => void;
     onNew: () => void;
 }) {
+    const { isDesktop } = useDesktop();
     return (
-        <View style={s.bar}>
+        <View style={[s.bar, isDesktop && s.barDesktop]}>
             <TouchableOpacity style={s.iconBtn} onPress={onBack} accessibilityLabel="Back">
                 <Ionicons name="arrow-back" size={22} color={theme.colors.text.primary} />
             </TouchableOpacity>
-            <View style={s.barCenter}>
-                <Text style={s.barTitle}>Creator Portal</Text>
+            <View style={[s.barCenter, isDesktop && s.barCenterDesktop]}>
+                <Text style={[s.barTitle, isDesktop && desktopStyles.title]}>Creator Portal</Text>
                 {count > 0 && (
                     <Text style={s.barSubtitle}>{count} {count === 1 ? 'itinerary' : 'itineraries'}</Text>
                 )}
@@ -50,18 +53,19 @@ export function CreatorSubHeader({
     subtitle?: string;
     onBack: () => void;
 }) {
+    const { isDesktop } = useDesktop();
     return (
-        <View style={s.subWrap}>
-            <View style={s.bar}>
+        <View style={[s.subWrap, isDesktop && s.subWrapDesktop]}>
+            <View style={[s.bar, isDesktop && s.barDesktop]}>
                 <TouchableOpacity style={s.iconBtn} onPress={onBack} accessibilityLabel="Back">
                     <Ionicons name="arrow-back" size={22} color={theme.colors.text.primary} />
                 </TouchableOpacity>
-                <View style={s.barCenter}>
-                    <Text style={s.barTitle}>{title}</Text>
+                <View style={[s.barCenter, isDesktop && s.barCenterDesktop]}>
+                    <Text style={[s.barTitle, isDesktop && desktopStyles.title]}>{title}</Text>
                 </View>
                 <View style={s.iconBtn} />
             </View>
-            {subtitle ? <Text style={s.subSubtitle}>{subtitle}</Text> : null}
+            {subtitle ? <Text style={[s.subSubtitle, isDesktop && s.subSubtitleDesktop]}>{subtitle}</Text> : null}
         </View>
     );
 }
@@ -104,9 +108,20 @@ const s = StyleSheet.create({
         paddingBottom: 8, paddingHorizontal: 16,
         backgroundColor: theme.colors.background,
     },
+    // Computador: título grande à esquerda, alinhado com o painel (1160 + 16 de respiro).
+    barDesktop: {
+        width: '100%', maxWidth: DASHBOARD_MAX_WIDTH + 32, alignSelf: 'center',
+        paddingTop: 28, backgroundColor: 'transparent',
+    },
+    barCenterDesktop: { alignItems: 'flex-start', paddingLeft: 8 },
+    subWrapDesktop: { backgroundColor: 'transparent', paddingBottom: 12 },
+    subSubtitleDesktop: {
+        width: '100%', maxWidth: DASHBOARD_MAX_WIDTH + 32, alignSelf: 'center',
+        paddingLeft: 64, marginTop: 0, fontSize: 15, lineHeight: 22,
+    },
     iconBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
     barCenter: { flex: 1, alignItems: 'center' },
-    barTitle: { fontSize: 17, fontWeight: '700', color: theme.colors.text.primary },
+    barTitle: { fontFamily: 'VamoDisplay', fontSize: 21, fontWeight: '400', color: theme.colors.text.primary },
     barSubtitle: { fontSize: 12, color: theme.colors.text.secondary, marginTop: 1 },
     plusBtn: {
         width: 36, height: 36, borderRadius: 18,
@@ -122,7 +137,7 @@ const s = StyleSheet.create({
 
     hero: { paddingTop: 4, paddingBottom: 16 },
     heroText: { marginBottom: 14 },
-    heroTitle: { fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, letterSpacing: -0.3 },
+    heroTitle: { fontFamily: 'VamoDisplay', fontSize: 27, fontWeight: '400', color: theme.colors.text.primary, letterSpacing: -0.3 },
     heroSubtitle: { fontSize: 13.5, color: theme.colors.text.secondary, marginTop: 5, lineHeight: 19, maxWidth: 560 },
 
     ctaRow: { gap: 10 },

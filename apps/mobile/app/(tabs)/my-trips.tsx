@@ -13,6 +13,8 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
+import { hover, hoverZoom } from '../../src/utils/hover';
+import { DESKTOP_BAND_COLORS, desktopStyles, getGridItemWidth, useDesktop } from '../../src/hooks/useDesktop';
 import { getMyTrips } from '../../src/services/api';
 import { Icon } from '../../src/components/common/Icons';
 import { CreatorAvatar } from '../../src/components/common/CreatorAvatar';
@@ -124,7 +126,6 @@ function LoginPrompt() {
                 {[
                     { icon: 'verified', label: 'Verified itineraries' },
                     { icon: 'shield-check', label: 'Secure purchase' },
-                    { icon: 'star', label: 'Real reviews' },
                 ].map((hint) => (
                     <View key={hint.label} style={styles.emptyHint}>
                         <Icon name={hint.icon as any} size={14} color={theme.colors.primary} />
@@ -172,7 +173,7 @@ function SkeletonCard() {
 
 // ─── Itinerary Card ─────────────────────────────────────
 
-function ItineraryCard({ itin, index }: { itin: PurchasedItineraryItem; index: number }) {
+function ItineraryCard({ itin, index, width }: { itin: PurchasedItineraryItem; index: number; width?: number }) {
     const router = useRouter();
     const slideAnim = useRef(new Animated.Value(30)).current;
     const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -214,11 +215,13 @@ function ItineraryCard({ itin, index }: { itin: PurchasedItineraryItem; index: n
     return (
         <Animated.View
             style={{
+                width,
                 opacity: fadeAnim,
                 transform: [{ translateY: slideAnim }, { scale: scaleAnim }],
             }}
         >
             <TouchableOpacity
+                {...hover('card')}
                 activeOpacity={1}
                 onPressIn={onPressIn}
                 onPressOut={onPressOut}
@@ -228,12 +231,13 @@ function ItineraryCard({ itin, index }: { itin: PurchasedItineraryItem; index: n
                 {/* Hero Image */}
                 <View style={styles.cardImageContainer}>
                     <Image
+                        {...hoverZoom()}
                         source={{ uri: imageFailed ? PLACEHOLDER_IMAGE : itin.image }}
                         style={styles.cardImage}
                         onError={() => setImageFailed(true)}
                     />
                     <LinearGradient
-                        colors={['transparent', 'rgba(26,50,99,0.82)']}
+                        colors={['transparent', 'rgba(16,46,55,0.82)']}
                         style={styles.cardImageOverlay}
                     />
 
@@ -318,7 +322,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
                 </LinearGradient>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => router.push('/(tabs)/index')} style={{ marginBottom: 32 }}>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/itineraries')} style={{ marginBottom: 32 }}>
                 <Text style={{ fontSize: 14, color: theme.colors.primary, fontWeight: '600', textAlign: 'center' }}>
                     Explore itineraries
                 </Text>
@@ -357,7 +361,7 @@ function EmptyState() {
 
             <TouchableOpacity
                 style={styles.emptyButton}
-                onPress={() => router.push('/(tabs)/index')}
+                onPress={() => router.push('/(tabs)/itineraries')}
                 activeOpacity={0.85}
             >
                 <LinearGradient
@@ -375,7 +379,6 @@ function EmptyState() {
                 {[
                     { icon: 'verified', label: 'Verified itineraries' },
                     { icon: 'shield-check', label: 'Secure purchase' },
-                    { icon: 'star', label: 'Real reviews' },
                 ].map((hint) => (
                     <View key={hint.label} style={styles.emptyHint}>
                         <Icon name={hint.icon as any} size={14} color={theme.colors.primary} />
@@ -443,21 +446,23 @@ export default function MyTripsScreen() {
     }, [loadPurchasedItineraries]);
 
     const showLoading = authLoading || loading;
+    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const cardWidth = isDesktop ? getGridItemWidth(contentWidth - 32, 340, 20) : undefined;
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, page]}>
             {/* ── Header ── */}
             <Animated.View style={{ opacity: headerAnim }}>
                 <LinearGradient
-                    colors={theme.colors.gradients.aurora as unknown as [string, string, string]}
+                    colors={(isDesktop ? DESKTOP_BAND_COLORS : theme.colors.gradients.aurora) as unknown as [string, string, string]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
-                    style={styles.header}
+                    style={[styles.header, isDesktop && desktopStyles.band]}
                 >
-                    <View style={styles.headerTop}>
+                    <View style={[styles.headerTop, content, isDesktop && styles.headerTopDesktop]}>
                         <View>
                             <Text style={styles.headerLabel}>DIGITAL LIBRARY</Text>
-                            <Text style={styles.headerTitle}>My Itineraries</Text>
+                            <Text style={[styles.headerTitle, isDesktop && desktopStyles.titleOnBand]}>My Itineraries</Text>
                         </View>
                         <View style={styles.headerIconCircle}>
                             <Icon name="book-open" size={22} color="#fff" />
@@ -470,7 +475,7 @@ export default function MyTripsScreen() {
             {/* ── Content ── */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
+                contentContainerStyle={[styles.scrollContent, content, isDesktop && styles.scrollDesktop]}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}
@@ -496,9 +501,11 @@ export default function MyTripsScreen() {
                         <Text style={styles.sectionLabel}>
                             {itineraries.length} {itineraries.length === 1 ? 'purchased itinerary' : 'purchased itineraries'}
                         </Text>
-                        {itineraries.map((itin, index) => (
-                            <ItineraryCard key={itin.id} itin={itin} index={index} />
-                        ))}
+                        <View style={isDesktop && desktopStyles.grid}>
+                            {itineraries.map((itin, index) => (
+                                <ItineraryCard key={itin.id} itin={itin} index={index} width={cardWidth} />
+                            ))}
+                        </View>
                     </>
                 )}
                 <View style={{ height: 48 }} />
@@ -512,7 +519,7 @@ export default function MyTripsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
     },
 
     // Header
@@ -523,6 +530,8 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
     },
+    headerTopDesktop: { paddingHorizontal: 16 },
+    scrollDesktop: { paddingHorizontal: 16, paddingTop: 32 },
     headerTop: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -536,8 +545,8 @@ const styles = StyleSheet.create({
         marginBottom: 4,
     },
     headerTitle: {
-        fontSize: 26,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 30,
+        fontWeight: '400',
         color: '#fff',
         letterSpacing: -0.5,
     },
@@ -567,7 +576,7 @@ const styles = StyleSheet.create({
 
     // Card
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 20,
         marginBottom: 16,
         overflow: 'hidden',
@@ -686,7 +695,7 @@ const styles = StyleSheet.create({
 
     // Skeleton
     skeletonCard: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: 20,
         marginBottom: 16,
         overflow: 'hidden',
@@ -752,8 +761,8 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     emptyTitle: {
-        fontSize: 20,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay', fontSize: 24,
+        fontWeight: '400',
         color: theme.colors.text.primary,
         marginBottom: 10,
         textAlign: 'center',

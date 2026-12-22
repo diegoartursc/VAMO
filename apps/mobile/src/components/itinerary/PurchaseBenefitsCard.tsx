@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: theme.borderRadius.sm,
-        backgroundColor: 'rgba(40, 201, 191, 0.12)',
+        backgroundColor: 'rgba(0,110,101, 0.12)',
         alignItems: 'center',
         justifyContent: 'center',
     },

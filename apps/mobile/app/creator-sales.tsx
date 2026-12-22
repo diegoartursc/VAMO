@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
+import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 import { useAuth } from '../src/contexts/AuthContext';
 import { formatMoney } from '@vamo/shared/itinerary';
@@ -34,6 +35,7 @@ function formatDate(iso: string): string {
 
 export default function CreatorSalesScreen() {
     const router = useRouter();
+    const { page } = useDesktop();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { width } = useWindowDimensions();
     const isWide = width >= WIDE_BREAKPOINT;
@@ -81,7 +83,7 @@ export default function CreatorSalesScreen() {
 
     if (!isAuthenticated) {
         return (
-            <View style={s.container}>
+            <View style={[s.container, page]}>
                 {header}
                 <View style={s.center}>
                     <CreatorEmptyState icon="lock-closed-outline" title="Sign-in required" text="Sign in to see your sales." ctaLabel="Sign in" onCta={() => router.push({ pathname: '/login' as any, params: { next: '/creator-sales' } })} />
@@ -91,7 +93,7 @@ export default function CreatorSalesScreen() {
     }
     if (error) {
         return (
-            <View style={s.container}>
+            <View style={[s.container, page]}>
                 {header}
                 <View style={s.center}>
                     <CreatorEmptyState icon="cloud-offline-outline" title="Couldn't load" text={error} ctaLabel="Try again" ctaIcon="refresh-outline" onCta={() => fetchData()} />
@@ -111,7 +113,7 @@ export default function CreatorSalesScreen() {
     ];
 
     return (
-        <View style={s.container}>
+        <View style={[s.container, page]}>
             <StatusBar barStyle="dark-content" />
             {header}
             <ScrollView

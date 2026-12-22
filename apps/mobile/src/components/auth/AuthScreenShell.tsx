@@ -3,13 +3,17 @@ import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } fr
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../theme/theme';
 import VamoLogo from '../common/VamoLogo';
+import AuthDesktopFrame from './AuthDesktopFrame';
+import { useDesktop } from '../../hooks/useDesktop';
 
 /** Moldura das telas de autenticação secundárias (mesmo visual do login). */
 export default function AuthScreenShell({ children }: { children: ReactNode }) {
+    const { isDesktop } = useDesktop();
+    if (isDesktop) return <AuthDesktopFrame>{children}</AuthDesktopFrame>;
     return (
         <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-                <LinearGradient colors={['#1A3263', '#28C9BF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.header}>
+                <LinearGradient colors={['#102e37', '#006e65']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.header}>
                     <VamoLogo size={140} />
                     <Text style={styles.tagline}>Itineraries created by people who've been there</Text>
                 </LinearGradient>
@@ -20,7 +24,7 @@ export default function AuthScreenShell({ children }: { children: ReactNode }) {
 }
 
 export const authStyles = StyleSheet.create({
-    title: { fontSize: 24, fontWeight: '800', color: theme.colors.text.primary, marginBottom: 6 },
+    title: { fontFamily: 'VamoDisplay', fontSize: 28, fontWeight: '400', color: theme.colors.text.primary, marginBottom: 6 },
     subtitle: { fontSize: 14, lineHeight: 20, color: theme.colors.text.secondary, marginBottom: 24 },
     errorBox: {
         flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FEF2F2', borderRadius: 10,
@@ -54,7 +58,7 @@ const styles = StyleSheet.create({
     header: { paddingTop: Platform.OS === 'ios' ? 80 : 60, paddingBottom: 48, paddingHorizontal: 28, alignItems: 'center' },
     tagline: { fontSize: 14, color: 'rgba(255,255,255,0.8)', textAlign: 'center' },
     card: {
-        flex: 1, backgroundColor: theme.colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+        flex: 1, backgroundColor: theme.colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28,
         marginTop: -20, padding: 28, paddingTop: 32,
     },
 });

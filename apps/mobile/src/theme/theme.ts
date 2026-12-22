@@ -1,57 +1,56 @@
-// VAMO 2.0 Theme - Authority & Trust
-// Deep Navy Institutional + Teal Actions
+// Paleta editorial da Home V6: petróleo escuro, verde de ação e creme.
 
 export const theme = {
   colors: {
     // Institutional Anchor (Deep Navy)
-    secondary: '#1A3263',      // Headers, Text, Institutional Backgrounds
-    secondaryLight: '#2A4273',
-    secondaryDark: '#102040',
+    secondary: '#102e37',      // Headers, Text, Institutional Backgrounds
+    secondaryLight: '#1b4d54',
+    secondaryDark: '#071f2c',
 
     // Action & Highlights (Bright Teal)
-    primary: '#28C9BF',        // CTAs, Badges, Links
-    primaryLight: '#4DE6DC',
-    primaryDark: '#1FA89F',
+    primary: '#006e65',        // CTAs, links
+    primaryLight: '#17816b',
+    primaryDark: '#00574f',
 
     // Backgrounds - Pure & Clean
-    background: '#FFFFFF',     // Pure White
+    background: '#fbfaf6',     // Creme da Home V6
     surface: '#FFFFFF',        // Cards
-    surfaceLight: '#F8F9FA',   // Section Backgrounds
-    surfaceHighlight: '#F0F2F5', // Hover/Pressed states
+    surfaceLight: '#f3f5ef',   // Section Backgrounds
+    surfaceHighlight: '#e5eee7', // Hover/Pressed states
 
     // Text
     text: {
-      primary: '#1A3263',      // Deep Navy for headings
-      secondary: '#64748B',    // Slate 500 for body
-      tertiary: '#94A3B8',     // Slate 400 for captions
+      primary: '#102e37',      // Deep Navy for headings
+      secondary: '#506469',    // Slate 500 for body
+      tertiary: '#6f8284',     // Slate 400 for captions
       inverse: '#FFFFFF',      // White text on Navy/Teal
-      disabled: '#CBD5E1',
+      disabled: '#c3cfca',
       onPrimary: '#FFFFFF',    // White on teal
     },
 
     // Borders
-    border: '#E2E8F0',         // Slate 200
-    borderLight: '#F1F5F9',    // Slate 100
+    border: '#d8dfda',         // Slate 200
+    borderLight: '#e7ece6',    // Slate 100
 
     // Semantic
     success: '#10B981',        // Green - distinct from Teal
     error: '#EF4444',          // Red
     warning: '#F59E0B',        // Amber
     info: '#3B82F6',           // Blue
-    verified: '#28C9BF',       // Teal for verificatio
+    verified: '#006e65',       // Teal for verificatio
     accent: '#FF5A4D',         // Coral (Legacy/Accent)
 
     // Gradientes & Overlays
     gradients: {
-      institutional: ['#1A3263', '#162A55'],           // Navy deep — headers, perfil
-      action: ['#28C9BF', '#22ABA2'],                  // Teal CTA gradient
-      overlay: ['transparent', 'rgba(26, 50, 99, 0.8)'], // Image overlay (dark)
-      primary: ['#28C9BF', '#1FA89F'],                 // Teal
-      warm: ['#28C9BF', '#1A3263'],                    // Teal → Navy (hero)
-      aurora: ['#1A3263', '#1E4D8C', '#28C9BF'],       // Aurora: Navy → Mid Blue → Teal
+      institutional: ['#11323b', '#1b4d54'],           // Navy deep — headers, perfil
+      action: ['#006e65', '#00786e'],                  // Teal CTA gradient
+      overlay: ['transparent', 'rgba(16,46,55, 0.8)'], // Image overlay (dark)
+      primary: ['#006e65', '#00574f'],                 // Teal
+      warm: ['#006e65', '#11323b'],                    // Teal → Navy (hero)
+      aurora: ['#11323b', '#17424a', '#1b4d54'],       // Aurora: Navy → Mid Blue → Teal
       card: ['transparent', 'rgba(0,0,0,0.5)'],        // Card image bottom overlay
-      hero: ['rgba(26,50,99,0.7)', 'rgba(26,50,99,0.4)', 'rgba(40,201,191,0.15)'], // Hero 3-stop
-      heroOverlay: ['rgba(16,32,64,0.18)', 'rgba(16,32,64,0.48)', 'rgba(16,32,64,0.88)'],
+      hero: ['rgba(16,46,55,0.7)', 'rgba(16,46,55,0.4)', 'rgba(0,110,101,0.15)'], // Hero 3-stop
+      heroOverlay: ['rgba(6,31,45,0.18)', 'rgba(6,31,45,0.48)', 'rgba(6,31,45,0.88)'],
       shimmer: ['transparent', 'rgba(255,255,255,0.62)', 'transparent'],
     },
 
@@ -59,7 +58,7 @@ export const theme = {
     glass: {
       light: 'rgba(255,255,255,0.12)',
       dark: 'rgba(0,0,0,0.35)',
-      primary: 'rgba(40,201,191,0.12)',
+      primary: 'rgba(0,110,101,0.12)',
     }
   },
 
@@ -135,56 +134,56 @@ export const theme = {
       elevation: 0,
     },
     xs: {
-      shadowColor: '#64748B',
+      shadowColor: '#506469',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05,
       shadowRadius: 2,
       elevation: 1,
     },
     small: {
-      shadowColor: '#64748B',
+      shadowColor: '#506469',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05,
       shadowRadius: 2,
       elevation: 2,
     },
     medium: { // Card Default
-      shadowColor: '#1A3263',
+      shadowColor: '#102e37',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.08, // Increased slightly for visibility on white
       shadowRadius: 12,
       elevation: 4,
     },
     large: { // Floating Elements
-      shadowColor: '#1A3263',
+      shadowColor: '#102e37',
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.12,
       shadowRadius: 24,
       elevation: 8,
     },
     button: { // Teal Glow
-      shadowColor: '#28C9BF',
+      shadowColor: '#006e65',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.25,
       shadowRadius: 12,
       elevation: 6,
     },
     elevated: {
-      shadowColor: '#1A3263',
+      shadowColor: '#102e37',
       shadowOffset: { width: 0, height: 12 },
       shadowOpacity: 0.15,
       shadowRadius: 20,
       elevation: 10,
     },
     glow: {
-      shadowColor: '#28C9BF',
+      shadowColor: '#006e65',
       shadowOffset: { width: 0, height: 0 },
       shadowOpacity: 0.5,
       shadowRadius: 20,
       elevation: 0,
     },
     neon: {
-      shadowColor: '#28C9BF',
+      shadowColor: '#006e65',
       shadowOffset: { width: 0, height: 0 },
       shadowOpacity: 0.6,
       shadowRadius: 10,

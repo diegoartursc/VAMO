@@ -35,7 +35,7 @@ export interface SectionThemeEntry {
 }
 
 export const sectionTheme: Record<SectionKey, SectionThemeEntry> = {
-    itinerary: { accent: '#1FA89F', icon: 'map-outline' },              // teal VAMO — a jornada
+    itinerary: { accent: '#00574f', icon: 'map-outline' },              // teal VAMO — a jornada
     stays: { accent: '#0EA37A', icon: 'bed-outline' },                 // verde/teal suave
     flight: { accent: '#2F80ED', icon: 'airplane-outline' },           // azul céu
     attractions: { accent: '#0CA5B8', icon: 'camera-outline' },        // turquesa
@@ -47,7 +47,7 @@ export const sectionTheme: Record<SectionKey, SectionThemeEntry> = {
     files: { accent: '#6366F1', icon: 'folder-outline' },              // roxo/azul suave
 };
 
-const DEFAULT_ENTRY: SectionThemeEntry = { accent: '#1FA89F', icon: 'ellipse-outline' };
+const DEFAULT_ENTRY: SectionThemeEntry = { accent: '#00574f', icon: 'ellipse-outline' };
 
 /** Retorna o tema da seção (ou um fallback teal) — nunca lança. */
 export function sectionThemeFor(key?: SectionKey | null): SectionThemeEntry {
