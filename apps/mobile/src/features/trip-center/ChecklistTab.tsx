@@ -433,7 +433,9 @@ export default function ChecklistTab({
                     />
                 ) : (
                     grouped.map(([cat, list]) => {
-                        const [origin, categoryLabel] = cat.split('|');
+                        const separator = cat.indexOf('|');
+                        const origin = separator === -1 ? cat : cat.slice(0, separator);
+                        const categoryLabel = separator === -1 ? '' : cat.slice(separator + 1);
                         return (
                         <View key={cat} style={styles.subgroup}>
                             <Text style={styles.subgroupLabel}>

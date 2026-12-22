@@ -191,7 +191,7 @@ export default function CartScreen() {
             if (checkFailed) {
                 notify({
                     title: 'Couldn\'t confirm availability',
-                    message: 'Check your connection and try again. Nothing was removed from your cart.',
+                    message: 'Check your connection and try again.',
                     variant: 'warning',
                 });
                 return;

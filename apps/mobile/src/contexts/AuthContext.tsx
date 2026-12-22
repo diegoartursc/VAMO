@@ -197,6 +197,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 if (!session?.refreshToken) return null;
                 // Temporary failure (network/5xx) throws so the API client does not log out.
                 const tokens = await refreshAccessToken(session.refreshToken);
+                const latest = await getStoredSession();
+                // Logout or a new login happened while this refresh was in flight.
+                // Do not write the previous session back, and do not treat that as a dead session.
+                if (!latest || latest.refreshToken !== session.refreshToken) {
+                    return latest?.accessToken ?? null;
+                }
                 if (!tokens) return null;
                 await setStoredSession({ ...session, ...tokens });
                 accessTokenRef.current = tokens.accessToken;
