@@ -173,9 +173,9 @@ test('capa: cada foto aponta para o próprio roteiro', () => {
     assert.ok(slides.every(({ url, itinerary }) => owner(url) === itinerary.id));
 });
 
-test('withoutRepeats: um roteiro já mostrado não volta nas seções de baixo', () => {
+test('withoutRepeats: um roteiro já mostrado não volta, e o próximo da fila ocupa a vaga', () => {
     const r = (id: string) => ({ id });
-    const [a, b] = withoutRepeats([r('1')], [[r('1'), r('2')], [r('2'), r('3')]]);
-    assert.deepEqual(a.map((x: any) => x.id), ['2']);
-    assert.deepEqual(b.map((x: any) => x.id), ['3']);
+    const [a, b] = withoutRepeats([r('1')], [[r('1'), r('2'), r('3')], [r('2'), r('3')]], 1);
+    assert.deepEqual(a.map((x) => x.id), ['2']);
+    assert.deepEqual(b.map((x) => x.id), ['3']);
 });

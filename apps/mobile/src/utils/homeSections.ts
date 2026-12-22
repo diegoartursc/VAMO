@@ -428,7 +428,11 @@ export function selectHeroImages(...args: Parameters<typeof selectHeroSlides>): 
 }
 
 /** Tira de cada lista o que já apareceu nas anteriores (ou em `shown`). */
-export function withoutRepeats<L extends any[]>(shown: any[], lists: L[]): L[] {
+export function withoutRepeats(shown: any[], lists: any[][], limit: number): any[][] {
     const seen = new Set(shown.map((it) => it.id));
-    return lists.map((list) => list.filter((it) => !seen.has(it.id) && seen.add(it.id)) as L);
+    return lists.map((list) => {
+        const kept = list.filter((it) => !seen.has(it.id)).slice(0, limit);
+        kept.forEach((it) => seen.add(it.id));
+        return kept;
+    });
 }

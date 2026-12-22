@@ -59,10 +59,10 @@ function HomeScreen() {
     // roteiros publicados, a mesma viagem se repetia quatro vezes na página.
     const [featuredItineraries, continueSearchItems, unforgettableItems] = useMemo(
         () => withoutRepeats(newItineraries, [
-            selectFeatured(publicItineraries, SECTION_SIZE),
-            selectContinueSearch(publicItineraries, searchIntent),
-            selectUnforgettable(publicItineraries),
-        ]).map((list) => list.slice(0, SECTION_SIZE)),
+            selectFeatured(publicItineraries, Infinity),
+            selectContinueSearch(publicItineraries, searchIntent, Infinity),
+            selectUnforgettable(publicItineraries, Infinity),
+        ], SECTION_SIZE),
         [newItineraries, publicItineraries, searchIntent],
     );
 
@@ -138,7 +138,7 @@ function HomeScreen() {
                     <HomeItinerarySection
                         title="New itineraries"
                         itineraries={newItineraries}
-                        onSeeAll={() => goToItineraries()}
+                        onSeeAll={() => goToItineraries({ sort: 'newest' })}
                         onOpenItinerary={(id) => openItinerary(id, 'new')}
                         fallback={loading
                             ? <Loading label="Loading itineraries…" />

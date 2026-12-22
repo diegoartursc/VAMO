@@ -38,9 +38,9 @@ test('as seções de roteiros da Home usam HomeItinerarySection', () => {
 test('cada seção mantém seu seletor, sem repetir roteiro já mostrado', () => {
     for (const seletor of [
         'selectNew(publicItineraries, SECTION_SIZE)',
-        'selectFeatured(publicItineraries, SECTION_SIZE)',
-        'selectContinueSearch(publicItineraries, searchIntent)',
-        'selectUnforgettable(publicItineraries)',
+        'selectFeatured(publicItineraries',
+        'selectContinueSearch(publicItineraries, searchIntent',
+        'selectUnforgettable(publicItineraries',
         'withoutRepeats(newItineraries',
         'selectHeroSlides(publicItineraries)',
     ]) assert.ok(home.includes(seletor), `${seletor} ausente`);
