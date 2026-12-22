@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    Platform, Dimensions, Animated, Share,
+    Dimensions, Animated, Share,
     Image, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -24,7 +24,6 @@ import {
     updateMyCover,
     type TravelerPassportStats,
 } from '../../src/services/api';
-import { openExternalUrl as openSafeExternalUrl } from '../../src/utils/externalLinks';
 import { confirm } from '../../src/utils/confirm';
 import { notify } from '../../src/utils/notify';
 import { calculateTravelerProgress } from '../../src/gamification';
@@ -227,18 +226,6 @@ export default function ProfileScreen() {
     useEffect(() => {
         console.log('[profile] isAuthenticated:', isAuthenticated, '| userId:', user?.travelerId, '| email:', user?.email);
     }, [isAuthenticated, user]);
-
-    const openExternalUrl = async (url: string, fallbackMessage = 'We couldn\'t open this link right now.') => {
-        await openSafeExternalUrl(url, { fallbackMessage });
-    };
-
-    const handleRateApp = () => {
-        haptics.success();
-        const storeUrl = Platform.OS === 'ios'
-            ? 'https://apps.apple.com/app/id1234567890'
-            : 'https://play.google.com/store/apps/details?id=com.vamo';
-        openExternalUrl(storeUrl, 'The app store isn\'t available right now.');
-    };
 
     const handleShareApp = async () => {
         haptics.light();
@@ -680,11 +667,10 @@ export default function ProfileScreen() {
                     </View>
                 </View>
 
-                {/* ══════════ RATING ══════════ */}
+                {/* ══════════ SHARE ══════════ */}
                 <View style={styles.sectionSpaced}>
-                    <Text style={styles.sectionTitle}>Rating</Text>
+                    <Text style={styles.sectionTitle}>Share</Text>
                     <View style={styles.sectionCard}>
-                        <SettingItem icon="star" title="Rate the app" onPress={handleRateApp} />
                         <SettingItem icon="share" title="Share with friends" onPress={handleShareApp} isLast />
                     </View>
                 </View>
