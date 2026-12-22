@@ -1,16 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity, Platform } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/theme';
-
-const { width } = Dimensions.get('window');
+import { Icon } from '../common/Icons';
 
 interface IconicSearchBarProps {
     placeholder: string;
     onPress?: () => void;
-    overlapsHero?: boolean; // Only true on Home page where it overlaps hero image
+    overlapsHero?: boolean;
 }
 
 export function IconicSearchBar({ placeholder, onPress, overlapsHero = false }: IconicSearchBarProps) {
@@ -18,65 +15,72 @@ export function IconicSearchBar({ placeholder, onPress, overlapsHero = false }: 
         <TouchableOpacity
             style={[
                 styles.container,
-                overlapsHero ? styles.overlapsHero : styles.standardPosition
+                overlapsHero ? styles.overlapsHero : styles.standardPosition,
             ]}
             onPress={onPress}
-            activeOpacity={0.8}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityLabel={placeholder}
         >
-            <BlurView intensity={40} tint="light" style={styles.blurContainer}>
-                {/* Search Icon */}
-                <Ionicons name="search" size={20} color="rgba(0,0,0,0.5)" style={styles.searchIcon} />
+            <View style={styles.inner}>
+                <View style={styles.searchIconWrap}>
+                    <Icon name="search" size={18} color={theme.colors.primary} strokeWidth={2.2} />
+                </View>
 
-                {/* Placeholder Text */}
-                <Text style={styles.placeholder}>{placeholder}</Text>
+                <Text style={styles.placeholder} numberOfLines={1}>
+                    {placeholder}
+                </Text>
 
-                {/* Blue CTA Button */}
                 <LinearGradient
                     colors={[theme.colors.primary, theme.colors.secondary]}
                     style={styles.ctaButton}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                 >
-                    <Ionicons name="options-outline" size={18} color="#fff" />
+                    <Icon name="filter" size={16} color="#FFFFFF" strokeWidth={2.2} />
                 </LinearGradient>
-            </BlurView>
+            </View>
         </TouchableOpacity>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        marginHorizontal: theme.spacing.md,
-        borderRadius: 28,
-        overflow: 'hidden',
-        ...theme.shadows.elevated,
+        width: '100%',
+        maxWidth: 680,
+        alignSelf: 'center',
+        borderRadius: 32,
+        ...theme.shadows.large,
         zIndex: 10,
+        ...Platform.select({ web: { cursor: 'pointer' } as object, default: {} }),
     },
     overlapsHero: {
-        marginTop: -28, // Overlap with hero image
+        marginTop: -30,
     },
     standardPosition: {
-        marginTop: 16, // Normal spacing below header
-        marginBottom: 16,
+        marginTop: 0,
+        marginBottom: 4,
     },
-    blurContainer: {
+    inner: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingLeft: 16,
-        paddingRight: 6,
-        paddingVertical: 6,
-        borderRadius: 28,
-        overflow: 'hidden',
-        backgroundColor: Platform.OS === 'web' ? 'rgba(255,255,255,0.85)' : 'transparent',
+        paddingLeft: 18,
+        paddingRight: 7,
+        paddingVertical: 7,
+        borderRadius: 32,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.5)',
+        borderColor: theme.colors.border,
     },
-    searchIcon: {
+    searchIconWrap: {
         marginRight: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     placeholder: {
         flex: 1,
-        fontSize: 16,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 15.5,
         fontWeight: '500',
         color: theme.colors.text.secondary,
     },

@@ -167,7 +167,7 @@ export const InteractiveExperienceSection: React.FC = () => {
                 <Pressable style={styles.modalBackdrop} onPress={() => setShowModal(false)}>
                     <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
                         <LinearGradient
-                            colors={['#1A3263', '#162A55']}
+                            colors={theme.colors.gradients.institutional as unknown as [string, string]}
                             style={styles.modalHeader}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}

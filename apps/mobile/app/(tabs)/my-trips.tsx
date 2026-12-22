@@ -3,6 +3,7 @@ import {
     Animated,
     Dimensions,
     Image,
+    Platform,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -15,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
 import { getMyTrips } from '../../src/services/api';
 import { Icon } from '../../src/components/common/Icons';
+import { EditorialTopNav } from '../../src/components/common/EditorialTopNav';
 import { CreatorAvatar } from '../../src/components/common/CreatorAvatar';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
@@ -446,10 +448,11 @@ export default function MyTripsScreen() {
 
     return (
         <View style={styles.container}>
+            <EditorialTopNav activeRoute="my-trips" variant="solid" />
             {/* ── Header ── */}
             <Animated.View style={{ opacity: headerAnim }}>
                 <LinearGradient
-                    colors={theme.colors.gradients.aurora as unknown as [string, string, string]}
+                    colors={theme.colors.gradients.institutional as unknown as [string, string]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.header}
@@ -460,7 +463,7 @@ export default function MyTripsScreen() {
                             <Text style={styles.headerTitle}>My Itineraries</Text>
                         </View>
                         <View style={styles.headerIconCircle}>
-                            <Icon name="book-open" size={22} color="#fff" />
+                            <Icon name="book-open" size={22} color={theme.colors.mint} />
                         </View>
                     </View>
 
@@ -512,65 +515,74 @@ export default function MyTripsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
     },
 
     // Header
     header: {
-        paddingTop: 56,
-        paddingBottom: 20,
+        paddingTop: Platform.OS === 'web' ? 28 : 56,
+        paddingBottom: 24,
         paddingHorizontal: 24,
-        borderBottomLeftRadius: 28,
-        borderBottomRightRadius: 28,
     },
     headerTop: {
+        width: '100%',
+        maxWidth: theme.layout.maxDetailWidth,
+        alignSelf: 'center',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'flex-start',
+        alignItems: 'center',
     },
     headerLabel: {
-        fontSize: 11,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 10.5,
         fontWeight: '700',
-        color: 'rgba(255,255,255,0.6)',
-        letterSpacing: 1.2,
+        color: theme.colors.mint,
+        letterSpacing: 1.8,
         marginBottom: 4,
     },
     headerTitle: {
-        fontSize: 26,
-        fontWeight: '800',
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 34,
         color: '#fff',
         letterSpacing: -0.5,
     },
     headerIconCircle: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        backgroundColor: 'rgba(255,255,255,0.15)',
+        width: 46,
+        height: 46,
+        borderRadius: 23,
+        backgroundColor: 'rgba(251, 249, 244, 0.12)',
+        borderWidth: 1,
+        borderColor: 'rgba(169, 240, 218, 0.28)',
         alignItems: 'center',
         justifyContent: 'center',
     },
 
-
     // Scroll
     scrollContent: {
+        width: '100%',
+        maxWidth: theme.layout.maxDetailWidth,
+        alignSelf: 'center',
         paddingHorizontal: 20,
-        paddingTop: 20,
+        paddingTop: 24,
     },
     sectionLabel: {
-        fontSize: 12,
-        fontWeight: '600',
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11.5,
+        fontWeight: '700',
         color: theme.colors.text.tertiary,
         textTransform: 'uppercase',
-        letterSpacing: 0.8,
+        letterSpacing: 1.2,
         marginBottom: 14,
     },
 
     // Card
     card: {
-        backgroundColor: theme.colors.background,
-        borderRadius: 20,
-        marginBottom: 16,
+        backgroundColor: theme.colors.surface,
+        borderRadius: 22,
+        marginBottom: 18,
         overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: theme.colors.border,
         ...theme.shadows.medium,
     },
     cardImageContainer: {

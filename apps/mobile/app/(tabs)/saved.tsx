@@ -23,6 +23,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
 import { Icon } from '../../src/components/common/Icons';
+import { EditorialTopNav } from '../../src/components/common/EditorialTopNav';
 import { CreatorAvatar } from '../../src/components/common/CreatorAvatar';
 import { useFavorites } from '../../src/hooks/useFavorites';
 import { haptics } from '../../src/services/haptics';
@@ -144,10 +145,11 @@ export default function SavedScreen() {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
+            <EditorialTopNav activeRoute="saved" variant="solid" />
 
             {/* ══════════ HEADER ══════════ */}
             <LinearGradient
-                colors={theme.colors.gradients.aurora as unknown as [string, string, string]}
+                colors={theme.colors.gradients.institutional as unknown as [string, string]}
                 style={styles.header}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -165,7 +167,7 @@ export default function SavedScreen() {
                             <Text style={styles.headerTitle}>Favorites</Text>
                         </View>
                         <View style={styles.headerIconCircle}>
-                            <Ionicons name="heart" size={22} color={theme.colors.primary} />
+                            <Ionicons name="heart" size={22} color={theme.colors.mint} />
                         </View>
                     </View>
 
@@ -471,7 +473,7 @@ function EmptyState({ onExplore }: { onExplore: () => void }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surfaceLight,
+        backgroundColor: theme.colors.background,
     },
 
     // ── Loading ──
@@ -479,17 +481,21 @@ const styles = StyleSheet.create({
         flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16,
     },
     loadingText: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 14, color: theme.colors.text.secondary,
     },
 
     // ── Header ──
     header: {
-        paddingTop: Platform.OS === 'ios' ? 58 : (StatusBar.currentHeight ?? 24) + 16,
-        paddingBottom: 0,
+        paddingTop: Platform.OS === 'web' ? 26 : Platform.OS === 'ios' ? 58 : (StatusBar.currentHeight ?? 24) + 16,
+        paddingBottom: 6,
     },
     headerContent: {
+        width: '100%',
+        maxWidth: theme.layout.maxDetailWidth,
+        alignSelf: 'center',
         paddingHorizontal: 24,
-        paddingBottom: 16,
+        paddingBottom: 18,
     },
     headerRow: {
         flexDirection: 'row',
@@ -498,16 +504,17 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     headerLabel: {
-        fontSize: 10,
-        fontWeight: '800',
-        color: 'rgba(255,255,255,0.55)',
-        letterSpacing: 1.5,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 10.5,
+        fontWeight: '700',
+        color: theme.colors.mint,
+        letterSpacing: 1.8,
         textTransform: 'uppercase',
         marginBottom: 4,
     },
     headerTitle: {
-        fontSize: 30,
-        fontWeight: '800',
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 34,
         color: '#fff',
         letterSpacing: -0.5,
     },
@@ -515,9 +522,9 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: 'rgba(255,255,255,0.15)',
+        backgroundColor: 'rgba(251, 249, 244, 0.12)',
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.2)',
+        borderColor: 'rgba(169, 240, 218, 0.28)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -526,23 +533,27 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 6,
         alignSelf: 'flex-start',
-        backgroundColor: 'rgba(255,255,255,0.12)',
+        backgroundColor: 'rgba(251, 249, 244, 0.10)',
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.18)',
+        borderColor: 'rgba(251, 249, 244, 0.18)',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 20,
     },
     headerCountText: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 12,
         fontWeight: '600',
-        color: 'rgba(255,255,255,0.85)',
+        color: 'rgba(251, 249, 244, 0.88)',
     },
 
     // ── List ──
     listContent: {
+        width: '100%',
+        maxWidth: theme.layout.maxDetailWidth,
+        alignSelf: 'center',
         padding: 16,
-        paddingTop: 20,
+        paddingTop: 22,
     },
 
     // ── Card ──

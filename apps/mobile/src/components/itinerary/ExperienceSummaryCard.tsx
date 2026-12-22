@@ -85,16 +85,20 @@ export default ExperienceSummaryCard;
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 16,
-        padding: 18,
-        marginBottom: 16,
+        backgroundColor: theme.colors.surface,
+        borderRadius: 18,
+        padding: 20,
+        marginBottom: 18,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        ...theme.shadows.xs,
     },
     title: {
-        fontSize: 17,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 21,
+        color: theme.colors.secondary,
         marginBottom: 14,
+        letterSpacing: -0.2,
     },
     row: {
         flexDirection: 'row',

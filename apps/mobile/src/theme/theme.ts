@@ -1,86 +1,95 @@
-// VAMO 2.0 Theme - Authority & Trust
-// Deep Navy Institutional + Teal Actions
+// VAMO Editorial Design System — Coastal Atelier & Luxury Travel
+// Warm Ivory Linen canvas + Deep Abyssal Lagoon ink + Aegean Emerald actions
+// Paired with Libre Caslon Display (VamoDisplay) & DM Sans (VamoSans)
 
 export const theme = {
   colors: {
-    // Institutional Anchor (Deep Navy)
-    secondary: '#1A3263',      // Headers, Text, Institutional Backgrounds
-    secondaryLight: '#2A4273',
-    secondaryDark: '#102040',
+    // Institutional Anchor (Deep Abyssal Lagoon)
+    secondary: '#0F2D36',
+    secondaryLight: '#1C4652',
+    secondaryDark: '#091E24',
 
-    // Action & Highlights (Bright Teal)
-    primary: '#28C9BF',        // CTAs, Badges, Links
-    primaryLight: '#4DE6DC',
-    primaryDark: '#1FA89F',
+    // Primary Action & Brand Accent (Deep Aegean Emerald — WCAG AA+ > 6:1 on white)
+    primary: '#0B6E66',
+    primaryLight: '#179187',
+    primaryDark: '#07524C',
 
-    // Backgrounds - Pure & Clean
-    background: '#FFFFFF',     // Pure White
-    surface: '#FFFFFF',        // Cards
-    surfaceLight: '#F8F9FA',   // Section Backgrounds
-    surfaceHighlight: '#F0F2F5', // Hover/Pressed states
+    // Editorial Accent Tokens
+    mint: '#A9F0DA',           // Luminous seafoam accent on dark lagoon surfaces
+    terracotta: '#C86446',     // Warm sun-baked terracotta for editorial highlights
+    gold: '#C78A28',           // Burnished brass for star ratings
+    sage: '#E6F0EB',           // Botanical sage wash for manifesto & concierge cards
+
+    // Backgrounds — Warm Print-Editorial Paper Surfaces
+    background: '#FBF9F4',     // Warm Ivory Linen (canvas)
+    surface: '#FFFFFF',        // Crisp Archival Card Paper
+    surfaceLight: '#F3EFE6',   // Warm Travertine Sand (chips, stats, panels)
+    surfaceHighlight: '#E9E3D5', // Warm Stone hover/pressed state
 
     // Text
     text: {
-      primary: '#1A3263',      // Deep Navy for headings
-      secondary: '#64748B',    // Slate 500 for body
-      tertiary: '#94A3B8',     // Slate 400 for captions
-      inverse: '#FFFFFF',      // White text on Navy/Teal
-      disabled: '#CBD5E1',
-      onPrimary: '#FFFFFF',    // White on teal
+      primary: '#0F2D36',      // Deep Abyssal Lagoon ink
+      secondary: '#4A6066',    // Muted Slate-Sea body copy
+      tertiary: '#768A8F',     // Weathered Stone captions & metadata
+      inverse: '#FBF9F4',      // Warm Ivory on dark surfaces
+      disabled: '#C4BFB3',
+      onPrimary: '#FFFFFF',
     },
 
     // Borders
-    border: '#E2E8F0',         // Slate 200
-    borderLight: '#F1F5F9',    // Slate 100
+    border: '#E5DFD2',         // Warm Sand hairline
+    borderLight: '#EFEAE0',    // Ultra-subtle linen divider
 
     // Semantic
-    success: '#10B981',        // Green - distinct from Teal
-    error: '#EF4444',          // Red
-    warning: '#F59E0B',        // Amber
-    info: '#3B82F6',           // Blue
-    verified: '#28C9BF',       // Teal for verificatio
-    accent: '#FF5A4D',         // Coral (Legacy/Accent)
+    success: '#0E7A5F',        // Botanical Emerald
+    error: '#C9443A',          // Editorial Crimson
+    warning: '#C78A28',        // Burnished Brass
+    info: '#25638A',           // Coastal Slate Blue
+    verified: '#0B6E66',       // Deep Aegean verification
+    accent: '#C86446',         // Warm Terracotta
 
-    // Gradientes & Overlays
+    // Gradients & Overlays
     gradients: {
-      institutional: ['#1A3263', '#162A55'],           // Navy deep — headers, perfil
-      action: ['#28C9BF', '#22ABA2'],                  // Teal CTA gradient
-      overlay: ['transparent', 'rgba(26, 50, 99, 0.8)'], // Image overlay (dark)
-      primary: ['#28C9BF', '#1FA89F'],                 // Teal
-      warm: ['#28C9BF', '#1A3263'],                    // Teal → Navy (hero)
-      aurora: ['#1A3263', '#1E4D8C', '#28C9BF'],       // Aurora: Navy → Mid Blue → Teal
-      card: ['transparent', 'rgba(0,0,0,0.5)'],        // Card image bottom overlay
-      hero: ['rgba(26,50,99,0.7)', 'rgba(26,50,99,0.4)', 'rgba(40,201,191,0.15)'], // Hero 3-stop
-      heroOverlay: ['rgba(16,32,64,0.18)', 'rgba(16,32,64,0.48)', 'rgba(16,32,64,0.88)'],
-      shimmer: ['transparent', 'rgba(255,255,255,0.62)', 'transparent'],
+      institutional: ['#0F2D36', '#091E24'],
+      action: ['#0B6E66', '#085650'],
+      overlay: ['transparent', 'rgba(9, 30, 36, 0.84)'],
+      primary: ['#0B6E66', '#07524C'],
+      warm: ['#0B6E66', '#0F2D36'],
+      aurora: ['#0F2D36', '#143D48', '#0B6E66'],
+      card: ['transparent', 'rgba(9, 30, 36, 0.58)'],
+      hero: ['rgba(9, 30, 36, 0.90)', 'rgba(9, 30, 36, 0.62)', 'rgba(9, 30, 36, 0.22)'],
+      heroOverlay: ['rgba(9, 30, 36, 0.16)', 'rgba(9, 30, 36, 0.48)', 'rgba(9, 30, 36, 0.88)'],
+      shimmer: ['transparent', 'rgba(255, 255, 255, 0.62)', 'transparent'],
     },
 
     // Backdrop / Glass tokens
     glass: {
-      light: 'rgba(255,255,255,0.12)',
-      dark: 'rgba(0,0,0,0.35)',
-      primary: 'rgba(40,201,191,0.12)',
-    }
+      light: 'rgba(251, 249, 244, 0.14)',
+      dark: 'rgba(9, 30, 36, 0.48)',
+      primary: 'rgba(11, 110, 102, 0.10)',
+    },
   },
 
   typography: {
     fontFamily: {
-      regular: 'System',
-      medium: 'System',
-      bold: 'System',
-      heavy: 'System',
+      display: 'VamoDisplay',
+      sans: 'VamoSans',
+      regular: 'VamoSans',
+      medium: 'VamoSans',
+      bold: 'VamoSans',
+      heavy: 'VamoSans',
     },
-    // Authority Scale - Fixed Hierarchy
+    // Editorial Typographic Scale
     sizes: {
-      heroXL: 32,    // Massive Hero
-      hero: 28,      // Page Titles
-      title: 24,     // Section Headers
-      heading: 20,   // Card Titles
-      subheading: 18,// Subsections
-      body: 16,      // Standard Text
-      caption: 14,   // Secondary Info
-      small: 12,     // Badges/Metadata
-      tiny: 10,
+      heroXL: 40,
+      hero: 32,
+      title: 26,
+      heading: 20,
+      subheading: 18,
+      body: 15,
+      caption: 13.5,
+      small: 12,
+      tiny: 10.5,
     },
     weights: {
       regular: '400' as const,
@@ -90,16 +99,17 @@ export const theme = {
       heavy: '800' as const,
     },
     lineHeights: {
-      tight: 1.2,
+      tight: 1.15,
       normal: 1.5,
-      relaxed: 1.6,
+      relaxed: 1.65,
       balanced: 1.4,
     },
     letterSpacing: {
-      tight: -0.5,
+      tight: -0.6,
       normal: 0,
-      wide: 0.3,
-    }
+      wide: 0.4,
+      eyebrow: 1.6,
+    },
   },
 
   spacing: {
@@ -111,21 +121,28 @@ export const theme = {
     xl: 32,
     xxl: 48,
     xxxl: 64,
-    section: 40, // Consistent section spacing
-    cardGap: 24, // Wider gap for cleaner look
+    section: 44,
+    cardGap: 24,
+  },
+
+  layout: {
+    maxContentWidth: 1360,
+    maxDetailWidth: 960,
+    maxNarrowWidth: 880,
+    desktopBreakpoint: 920,
   },
 
   borderRadius: {
     xs: 4,
-    sm: 6,
+    sm: 8,
     md: 12,
-    lg: 16,     // Standard Card Radius
-    xl: 24,
-    xxl: 32,
+    lg: 18,
+    xl: 22,
+    xxl: 30,
     full: 9999,
   },
 
-  // Premium Soft Shadows
+  // Museum-Grade Warm Tinted Shadows
   shadows: {
     none: {
       shadowColor: 'transparent',
@@ -135,61 +152,61 @@ export const theme = {
       elevation: 0,
     },
     xs: {
-      shadowColor: '#64748B',
+      shadowColor: '#0F2D36',
       shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 2,
+      shadowOpacity: 0.04,
+      shadowRadius: 3,
       elevation: 1,
     },
     small: {
-      shadowColor: '#64748B',
-      shadowOffset: { width: 0, height: 1 },
+      shadowColor: '#0F2D36',
+      shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.05,
-      shadowRadius: 2,
+      shadowRadius: 6,
       elevation: 2,
     },
-    medium: { // Card Default
-      shadowColor: '#1A3263',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08, // Increased slightly for visibility on white
-      shadowRadius: 12,
+    medium: {
+      shadowColor: '#0F2D36',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.07,
+      shadowRadius: 16,
       elevation: 4,
     },
-    large: { // Floating Elements
-      shadowColor: '#1A3263',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.12,
-      shadowRadius: 24,
+    large: {
+      shadowColor: '#0F2D36',
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.11,
+      shadowRadius: 28,
       elevation: 8,
     },
-    button: { // Teal Glow
-      shadowColor: '#28C9BF',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 12,
-      elevation: 6,
+    button: {
+      shadowColor: '#07524C',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.22,
+      shadowRadius: 14,
+      elevation: 5,
     },
     elevated: {
-      shadowColor: '#1A3263',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.15,
-      shadowRadius: 20,
+      shadowColor: '#091E24',
+      shadowOffset: { width: 0, height: 16 },
+      shadowOpacity: 0.14,
+      shadowRadius: 32,
       elevation: 10,
     },
     glow: {
-      shadowColor: '#28C9BF',
+      shadowColor: '#0B6E66',
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.5,
+      shadowOpacity: 0.35,
       shadowRadius: 20,
       elevation: 0,
     },
     neon: {
-      shadowColor: '#28C9BF',
+      shadowColor: '#0B6E66',
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.6,
+      shadowOpacity: 0.4,
       shadowRadius: 10,
       elevation: 0,
-    }
+    },
   },
 } as const;
 

@@ -130,14 +130,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: theme.colors.surface,
         paddingHorizontal: 16,
-        paddingVertical: 12,
-        borderRadius: 16,
+        paddingVertical: 14,
+        borderRadius: 18,
         minHeight: 44,
         gap: 12,
-        // Borda transparente por padrão: o anel de foco só troca a COR, então
-        // não há salto de layout entre foco e repouso.
         borderWidth: 1,
-        borderColor: 'transparent',
+        borderColor: theme.colors.border,
         ...theme.shadows.small,
         ...Platform.select({ web: { cursor: 'pointer', transitionDuration: '150ms' } as object, default: {} }),
     },

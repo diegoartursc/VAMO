@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/theme';
@@ -15,39 +15,29 @@ import { formatItineraryDestination } from '../../utils/itineraryCardSummary';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useCart } from '../../hooks/useCart';
 import { evaluateItineraryAvailability } from '../../utils/availability';
-import { calculateBudgetSummary, formatMoney, getRouteRatingDisplay } from '@vamo/shared/itinerary';
-import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { calculateBudgetSummary, formatMoney, getRouteRatingDisplay, BASE_CURRENCY } from '@vamo/shared/itinerary';
 
 /** Padding horizontal do bloco de conteúdo — precisa bater com `styles.content`. */
-const CONTENT_PADDING_HORIZONTAL = 14;
+const CONTENT_PADDING_HORIZONTAL = 16;
 
 /**
- * Margem horizontal típica das listas que renderizam o card em largura total
- * (telas de listagem e perfil do criador). Usada só quando o consumidor não
- * informa `width` — é uma estimativa conservadora: errar para menos apenas
- * mostra um item a menos, nunca estoura a largura.
+ * Margem horizontal típica das listas que renderizam o card em largura total.
  */
 const FULL_WIDTH_LIST_INSET = 40;
 
 export interface ItineraryCardProps {
     itinerary: any;
     onPress: () => void;
-    /** Largura fixa (carrosséis). Sem ela, o card ocupa a largura do container. */
+    /** Largura fixa (carrosséis / grids responsivos). Sem ela, ocupa o container. */
     width?: number;
 }
 
 const CARD_BORDER_WIDTH = 1;
 
 export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress, width }) => {
-    // Largura real do card: a prop tem precedência (carrossel sabe exatamente);
-    // sem ela, parte da janela menos a margem típica da lista. `onLayout` seria
-    // o ideal, mas não dispara de forma confiável neste setup RN Web — ver
-    // relatório. O painel ainda tem overflow hidden + ellipsis como rede.
     const { width: windowWidth } = useWindowDimensions();
     const cardWidth = width ?? Math.max(0, windowWidth - FULL_WIDTH_LIST_INSET);
     const contentWidth = Math.max(0, cardWidth - CONTENT_PADDING_HORIZONTAL * 2);
-    // Fonte única dos dados reais — o card não decide o que é categoria válida
-    // nem qual módulo está preenchido (ver utils/itineraryCardBadges).
     const categoryChips = getCategoryChips(itinerary);
     const moduleBadges = getModuleBadges(itinerary);
     const { isFavorite, toggleFavorite } = useFavorites();
@@ -63,35 +53,20 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
         ? formatMoney(itineraryPrice, itinerary.currency || BASE_CURRENCY)
         : 'Free';
     const creatorName = itinerary.creator?.name || 'VAMO Creator';
-    // O selo agora existe em UM lugar só (linha do criador). Como ele é
-    // icon-only, o texto do nível vai no rótulo acessível — a informação de
-    // confiança não se perde para quem usa leitor de tela.
     const verificationLevel = (itinerary.creator?.verificationLevel || 'basic') as VerificationLevel;
     const verificationLabel = (VERIFICATION_CONFIGS[verificationLevel] ?? VERIFICATION_CONFIGS.basic).label;
-    // Nota exibida no card é a do ROTEIRO (averageRating + reviewCount), NÃO
-    // a do criador — herdar `creator.rating` mostrava 5.0 em roteiros novos
-    // só porque o criador tinha reputação. Sem reviews reais → 'Novo'.
     const ratingDisplay = getRouteRatingDisplay({
         averageRating: itinerary.averageRating ?? itinerary.rating,
         reviewCount: itinerary.reviewCount ?? itinerary.reviewsCount ?? itinerary.totalReviews,
     });
-    // Vendas REAIS por roteiro (Itinerary._count.sales) — backend expõe esse
-    // valor no top-level. creator.salesCount vem do campo agregado
-    // Creator.totalSales que historicamente não é incrementado a cada venda,
-    // então só usamos como fallback se o top-level estiver ausente.
     const salesCount = Number(itinerary.salesCount ?? itinerary.creator?.salesCount);
     const salesLabel = Number.isFinite(salesCount) && salesCount > 0
         ? `${salesCount.toLocaleString('en-US')} ${salesCount === 1 ? 'sale' : 'sales'}`
         : 'Creator';
     const title = itinerary.title || 'Digital itinerary';
-    // Sem descrição real o card NÃO renderiza a linha (nem texto genérico de
-    // enchimento, nem espaço reservado).
     const description = typeof itinerary.description === 'string' ? itinerary.description.trim() : '';
-    // "Tóquio, Kyoto e Osaka · Japão" — null quando não há dado nenhum.
     const destinationLabel = formatItineraryDestination(itinerary);
 
-    // Badge de confiança do orçamento (só aparece se há sinal positivo —
-    // evita poluir cards de roteiros antigos sem dados de custo).
     const budget = calculateBudgetSummary({
         accommodations: itinerary.accommodations,
         attractions: itinerary.attractions,
@@ -117,9 +92,6 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
         e.stopPropagation?.();
         if (!itineraryId) return;
         if (inCart) return;
-        // Mesmo gate do detalhe + cart screen: roteiro tem que estar comprável
-        // e usuário não pode já ser dono. Listings já pré-filtram o status, mas
-        // mantemos o check pra defender contra cache desatualizado.
         if (owned) return;
         const avail = evaluateItineraryAvailability(itinerary);
         if (!avail.ok) return;
@@ -132,73 +104,60 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
         <TouchableOpacity
             style={[styles.card, width ? { width } : {}]}
             onPress={onPress}
-            activeOpacity={0.92}
+            activeOpacity={0.94}
         >
-            {/* ── Imagem com overlay ── */}
+            {/* ── Imagem com overlay editorial ── */}
             <View style={styles.imageWrapper}>
-                {/* aspectRatio 4:3 → capa mais alta e proporcional.
-                    coverMode='containWithBlurredBg' → o usuário vê a foto
-                    quase inteira (contain), e as sobras são preenchidas
-                    com o próprio fundo blurred — sem barra preta/branca,
-                    sem corte agressivo do destino. */}
                 <CoverCarousel
                     images={getCoverImages(itinerary)}
-                    // Largura da capa = largura do card menos a borda dos dois
-                    // lados. Sem isso o carrossel usava a largura da JANELA e,
-                    // no desktop, a capa 4:3 de um card de 300px ficava com
-                    // ~1440px de altura.
                     width={Math.max(1, cardWidth - CARD_BORDER_WIDTH * 2)}
                     aspectRatio={4 / 3}
                     focalPoint={getCoverFocalPoint(itinerary)}
                     coverMode="containWithBlurredBg"
-                    dotsBottom={44}
+                    dotsBottom={46}
                     showCounter={false}
                 />
 
-                {/* Gradiente inferior na imagem para leitura */}
                 <LinearGradient
-                    colors={['transparent', 'rgba(0,0,0,0.45)']}
+                    colors={['rgba(9, 30, 36, 0.14)', 'transparent', 'rgba(9, 30, 36, 0.62)']}
+                    locations={[0, 0.42, 1]}
                     style={styles.imageGradient}
                     pointerEvents="none"
                 />
 
-                {/* Preço flutuante sobre imagem */}
+                {/* Preço flutuante em cápsula Lagoon */}
                 <View style={styles.priceBadge}>
-                    <Text style={styles.priceBadgeText}>
-                        {priceLabel}
-                    </Text>
+                    <Text style={styles.priceBadgeText}>{priceLabel}</Text>
                 </View>
 
                 {/* Botão favoritar */}
                 <TouchableOpacity
-                    style={styles.favButton}
+                    style={[styles.favButton, fav && styles.favButtonActive]}
                     onPress={handleFav}
-                    activeOpacity={0.8}
+                    activeOpacity={0.82}
                     accessibilityLabel={fav ? 'Remove from favorites' : 'Add to favorites'}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                     <Ionicons
                         name={fav ? 'heart' : 'heart-outline'}
-                        size={20}
-                        color={fav ? '#EF4444' : '#fff'}
+                        size={19}
+                        color={fav ? '#E14D43' : '#FFFFFF'}
                     />
                 </TouchableOpacity>
-
-                {/* Verificação do criador NÃO fica aqui: ela vive na linha do
-                    criador, junto ao nome. Antes aparecia nos dois lugares. */}
 
                 {/* Duração sobre imagem */}
                 {itinerary.duration && (
                     <View style={styles.durationBadge}>
-                        <Icon name="calendar" size={12} color="rgba(255,255,255,0.9)" />
-                        <Text style={styles.durationText}>{itinerary.duration} {itinerary.duration === 1 ? 'day' : 'days'}</Text>
+                        <Icon name="calendar" size={11} color="rgba(251, 249, 244, 0.92)" />
+                        <Text style={styles.durationText}>
+                            {itinerary.duration} {itinerary.duration === 1 ? 'day' : 'days'}
+                        </Text>
                     </View>
                 )}
             </View>
 
-            {/* ── Conteúdo ── */}
+            {/* ── Conteúdo editorial ── */}
             <View style={styles.content}>
-
                 {/* 1. Criador — única ocorrência do selo de verificação */}
                 <View style={styles.creatorRow}>
                     <CreatorAvatar creator={itinerary.creator} size={32} />
@@ -210,7 +169,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                             <Icon
                                 name="star"
                                 size={11}
-                                color={ratingDisplay.type === 'rating' ? '#F59E0B' : theme.colors.text.tertiary}
+                                color={ratingDisplay.type === 'rating' ? theme.colors.gold : theme.colors.text.tertiary}
                                 strokeWidth={2.5}
                             />
                             <Text
@@ -232,7 +191,7 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                     </View>
                 </View>
 
-                {/* 2. Título */}
+                {/* 2. Título editorial */}
                 <Text style={styles.title} numberOfLines={2}>
                     {title}
                 </Text>
@@ -240,21 +199,21 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                 {/* 3. Destino — contexto principal, logo abaixo do título */}
                 {destinationLabel && (
                     <View style={styles.destinationRow}>
-                        <Icon name="location" size={13} color={theme.colors.text.tertiary} />
+                        <Icon name="location" size={13} color={theme.colors.primary} />
                         <Text style={styles.destinationText} numberOfLines={1}>
                             {destinationLabel}
                         </Text>
                     </View>
                 )}
 
-                {/* 4. Descrição — uma linha; o detalhe mostra a completa */}
+                {/* 4. Descrição — uma linha */}
                 {!!description && (
                     <Text style={styles.description} numberOfLines={1} ellipsizeMode="tail">
                         {description}
                     </Text>
                 )}
 
-                {/* 5. Resumo: Estilo (tema) + Inclui (o que é entregue) */}
+                {/* 5. Painel de resumo (Style + Includes) */}
                 {(categoryChips.length > 0 || moduleBadges.length > 0) && (
                     <View style={styles.summaryWrapper}>
                         <ItinerarySummaryPanel
@@ -265,12 +224,12 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                     </View>
                 )}
 
-                {/* 6. Confiança dos custos — uma linha, só com sinal real */}
+                {/* 6. Confiança dos custos */}
                 {budgetBadge && (
                     <View style={styles.budgetBadgeRow}>
                         <Ionicons
                             name={budgetBadge.tone === 'success' ? 'shield-checkmark-outline' : 'wallet-outline'}
-                            size={11}
+                            size={12}
                             color={budgetBadge.tone === 'success' ? theme.colors.verified : theme.colors.info}
                         />
                         <Text
@@ -285,10 +244,10 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                     </View>
                 )}
 
-                {/* 7. Ações — o destino saiu daqui e subiu para junto do título */}
+                {/* 7. Ações */}
                 <View style={styles.footerActions}>
                     <TouchableOpacity
-                        style={[styles.cartButton, inCart && styles.cartButtonActive]}
+                        style={[styles.cartButton, (inCart || cartAdded) && styles.cartButtonActive]}
                         onPress={handleCart}
                         activeOpacity={0.8}
                         accessibilityRole="button"
@@ -297,20 +256,20 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                     >
                         <Icon
-                            name={inCart ? 'verified' : 'shopping-cart'}
+                            name={inCart || cartAdded ? 'verified' : 'shopping-cart'}
                             size={18}
-                            color={inCart ? theme.colors.primary : theme.colors.text.secondary}
+                            color={inCart || cartAdded ? theme.colors.primary : theme.colors.secondary}
                         />
                     </TouchableOpacity>
                     <TouchableOpacity
                         style={styles.ctaButton}
                         onPress={onPress}
-                        activeOpacity={0.85}
+                        activeOpacity={0.88}
                         accessibilityRole="button"
                         accessibilityLabel={`View itinerary ${title}`}
                     >
                         <Text style={styles.ctaText}>View itinerary</Text>
-                        <Icon name="chevron-right" size={15} color="#FFF" strokeWidth={2.5} />
+                        <Icon name="chevron-right" size={15} color="#FFFFFF" strokeWidth={2.4} />
                     </TouchableOpacity>
                 </View>
             </View>
@@ -320,13 +279,14 @@ export const ItineraryCard: React.FC<ItineraryCardProps> = ({ itinerary, onPress
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: theme.colors.background,
+        backgroundColor: theme.colors.surface,
         borderRadius: theme.borderRadius.xl,
         overflow: 'hidden',
         marginBottom: 20,
         borderWidth: CARD_BORDER_WIDTH,
-        borderColor: theme.colors.borderLight,
+        borderColor: theme.colors.border,
         ...theme.shadows.medium,
+        ...Platform.select({ web: { cursor: 'pointer', transitionDuration: '200ms' } as object, default: {} }),
     },
 
     // ── Imagem ──
@@ -334,76 +294,82 @@ const styles = StyleSheet.create({
         position: 'relative',
     },
     imageGradient: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: 110,
+        ...StyleSheet.absoluteFillObject,
     },
     priceBadge: {
         position: 'absolute',
         bottom: 14,
-        left: 16,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        paddingHorizontal: 11,
+        left: 14,
+        backgroundColor: 'rgba(9, 30, 36, 0.82)',
+        borderWidth: 1,
+        borderColor: 'rgba(251, 249, 244, 0.22)',
+        paddingHorizontal: 12,
         paddingVertical: 5,
-        borderRadius: 20,
+        borderRadius: 999,
     },
     priceBadgeText: {
-        fontSize: 15,
-        fontWeight: '800',
-        color: '#FFF',
-        letterSpacing: -0.3,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 14.5,
+        fontWeight: '700',
+        color: '#FBF9F4',
+        letterSpacing: -0.2,
     },
     favButton: {
         position: 'absolute',
-        top: 14,
-        left: 14,
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        backgroundColor: 'rgba(0,0,0,0.4)',
+        top: 12,
+        left: 12,
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        backgroundColor: 'rgba(9, 30, 36, 0.44)',
+        borderWidth: 1,
+        borderColor: 'rgba(251, 249, 244, 0.24)',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    favButtonActive: {
+        backgroundColor: 'rgba(251, 249, 244, 0.94)',
+        borderColor: 'rgba(251, 249, 244, 1)',
     },
     durationBadge: {
         position: 'absolute',
         bottom: 14,
-        right: 16,
+        right: 14,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        paddingHorizontal: 9,
+        backgroundColor: 'rgba(9, 30, 36, 0.72)',
+        borderWidth: 1,
+        borderColor: 'rgba(251, 249, 244, 0.18)',
+        paddingHorizontal: 10,
         paddingVertical: 5,
-        borderRadius: 20,
+        borderRadius: 999,
     },
     durationText: {
-        fontSize: 12,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11.5,
         fontWeight: '600',
-        color: 'rgba(255,255,255,0.95)',
+        color: '#FBF9F4',
     },
 
     // ── Conteúdo ──
-    // Escala vertical: cada bloco declara a própria distância para o ANTERIOR
-    // (marginTop). Assim uma seção ausente não deixa espaço reservado — e não
-    // há marginBottom acumulando entre irmãos.
     content: {
-        padding: 14,
+        padding: CONTENT_PADDING_HORIZONTAL,
     },
 
     // 1. Criador
     creatorRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
-        marginBottom: 8,
+        gap: 9,
+        marginBottom: 10,
     },
     creatorInfo: {
         flex: 1,
         minWidth: 0,
     },
     creatorName: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 13,
         fontWeight: '700',
         color: theme.colors.text.primary,
@@ -412,12 +378,13 @@ const styles = StyleSheet.create({
     ratingRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 3,
+        gap: 4,
     },
     ratingText: {
-        fontSize: 11,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11.5,
         fontWeight: '700',
-        color: '#F59E0B',
+        color: theme.colors.gold,
     },
     ratingTextMuted: {
         color: theme.colors.text.tertiary,
@@ -429,16 +396,17 @@ const styles = StyleSheet.create({
     },
     salesText: {
         flexShrink: 1,
-        fontSize: 11,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11.5,
         color: theme.colors.text.tertiary,
     },
 
     // 2. Título
     title: {
-        fontSize: 17,
-        fontWeight: '800',
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 21,
         color: theme.colors.text.primary,
-        lineHeight: 23,
+        lineHeight: 25,
         letterSpacing: -0.3,
     },
 
@@ -447,38 +415,41 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
-        marginTop: 4,
+        marginTop: 5,
     },
     destinationText: {
         flex: 1,
-        fontSize: 12,
-        color: theme.colors.text.tertiary,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 12.5,
+        color: theme.colors.text.secondary,
         fontWeight: '500',
     },
 
     // 4. Descrição (uma linha)
     description: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 13,
         color: theme.colors.text.secondary,
-        lineHeight: 18,
-        marginTop: 6,
+        lineHeight: 19,
+        marginTop: 7,
     },
 
-    // 5. Painel de resumo (Estilo / Inclui)
+    // 5. Painel de resumo (Style / Includes)
     summaryWrapper: {
-        marginTop: 10,
+        marginTop: 12,
     },
 
     // 6. Confiança dos custos
     budgetBadgeRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
-        marginTop: 6,
+        gap: 5,
+        marginTop: 8,
     },
     budgetBadgeText: {
         flexShrink: 1,
-        fontSize: 11,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11.5,
         fontWeight: '600',
     },
 
@@ -487,32 +458,30 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        marginTop: 12,
-        paddingTop: 12,
+        marginTop: 14,
+        paddingTop: 14,
         borderTopWidth: 1,
         borderTopColor: theme.colors.borderLight,
     },
-    // Cart secundário: 44x44, borda teal, fundo branco (Opção A do spec)
     cartButton: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        borderWidth: 1.5,
-        borderColor: theme.colors.primary + '40',
+        borderWidth: 1,
+        borderColor: theme.colors.border,
         backgroundColor: theme.colors.background,
         alignItems: 'center',
         justifyContent: 'center',
     },
     cartButtonActive: {
         borderColor: theme.colors.primary,
-        backgroundColor: theme.colors.primary + '14',
+        backgroundColor: theme.colors.sage,
     },
-    // CTA primário ocupa o restante da linha
     ctaButton: {
         flex: 1,
         backgroundColor: theme.colors.primary,
         paddingHorizontal: 16,
-        paddingVertical: 12,
+        paddingVertical: 11,
         borderRadius: theme.borderRadius.full,
         flexDirection: 'row',
         alignItems: 'center',
@@ -522,9 +491,10 @@ const styles = StyleSheet.create({
         ...theme.shadows.button,
     },
     ctaText: {
-        fontSize: 14,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 13.5,
         fontWeight: '700',
-        color: '#FFF',
-        letterSpacing: -0.1,
+        color: '#FFFFFF',
+        letterSpacing: 0.1,
     },
 });

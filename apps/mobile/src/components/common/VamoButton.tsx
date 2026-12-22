@@ -1,25 +1,16 @@
 /**
  * VamoButton — botão reutilizável do app.
  *
- * Por que isso existe:
- *  - Texto SEMPRE centralizado horizontal e verticalmente, INCLUSIVE quando
- *    quebra em duas linhas (`textAlign: 'center'` + `justifyContent`).
- *  - Altura mínima confortável para mobile (44pt+).
- *  - Padding horizontal generoso pra texto não colar nas bordas.
- *  - Suporta ícone + texto sem desalinhar o centro.
- *  - Loading inline (spinner ocupando o lugar do texto, mesma altura).
- *  - 4 variantes (primary, secondary, danger, ghost) e 3 tamanhos (sm/md/lg)
- *    cobrindo modais, bottom sheets, formulários e CTAs.
- *
- * O padrão antigo (`<TouchableOpacity>` + `<Text>` solto com style ad-hoc)
- * deixou os botões inconsistentes — "Adicionar ao meu roteiro" do modal
- * AddItem ficava com texto alinhado à esquerda em duas linhas. Usar este
- * componente elimina esse tipo de bug.
+ * - Texto SEMPRE centralizado horizontal e verticalmente, INCLUSIVE multiline.
+ * - Altura mínima confortável para mobile (44pt+).
+ * - Suporta ícone + texto sem desalinhar o centro, e loading inline.
+ * - 4 variantes (primary, secondary, danger, ghost) e 3 tamanhos (sm/md/lg).
  */
 
 import React from 'react';
 import {
     ActivityIndicator,
+    Platform,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -36,22 +27,15 @@ export type VamoButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type VamoButtonSize = 'sm' | 'md' | 'lg';
 
 export interface VamoButtonProps {
-    /** Texto principal. Multiline funciona — fica sempre centralizado. */
     label: string;
     onPress: () => void;
     variant?: VamoButtonVariant;
     size?: VamoButtonSize;
-    /** Spinner inline; texto fica oculto e o botão fica disabled. */
     loading?: boolean;
-    /** Visualmente apagado e ignorando toques. */
     disabled?: boolean;
-    /** Faz o botão ocupar 100% da largura disponível. */
     fullWidth?: boolean;
-    /** Limita quantas linhas o label pode ocupar. Default: 2 (multiline OK). */
     numberOfLines?: number;
-    /** Ícone Ionicons opcional no lado esquerdo do texto. */
     iconStart?: React.ComponentProps<typeof Ionicons>['name'];
-    /** Override pontual de estilos — use com moderação; o componente padroniza tudo. */
     style?: StyleProp<ViewStyle>;
     labelStyle?: StyleProp<TextStyle>;
     accessibilityLabel?: string;
@@ -97,6 +81,7 @@ export default function VamoButton({
                     borderColor: palette.border ?? undefined,
                     borderWidth: palette.border ? 1 : 0,
                 },
+                variant === 'primary' && theme.shadows.button,
                 fullWidth && styles.fullWidth,
                 blocked && styles.blocked,
                 style,
@@ -116,8 +101,6 @@ export default function VamoButton({
                             labelStyle,
                         ]}
                         numberOfLines={numberOfLines}
-                        // ellipsizeMode 'tail' só seria invocado se numberOfLines limitasse —
-                        // como default é 2 e botão tem padding generoso, raramente acontece.
                         ellipsizeMode="tail"
                     >
                         {label}
@@ -128,13 +111,11 @@ export default function VamoButton({
     );
 }
 
-// ─── Tokens ────────────────────────────────────────────────────────
-
 const VARIANTS: Record<VamoButtonVariant, { bg: string; fg: string; border: string | null }> = {
-    primary:   { bg: theme.colors.primary,        fg: '#FFFFFF',                       border: null },
-    secondary: { bg: theme.colors.borderLight,    fg: theme.colors.text.primary,       border: null },
-    danger:    { bg: theme.colors.error,          fg: '#FFFFFF',                       border: null },
-    ghost:     { bg: 'transparent',               fg: theme.colors.primary,            border: theme.colors.primary },
+    primary:   { bg: theme.colors.primary,      fg: '#FFFFFF',                 border: null },
+    secondary: { bg: theme.colors.surfaceLight, fg: theme.colors.text.primary, border: theme.colors.border },
+    danger:    { bg: theme.colors.error,        fg: '#FFFFFF',                 border: null },
+    ghost:     { bg: 'transparent',             fg: theme.colors.primary,      border: theme.colors.primary },
 };
 
 const SIZES: Record<VamoButtonSize, {
@@ -145,37 +126,31 @@ const SIZES: Record<VamoButtonSize, {
     font: number;
     icon: number;
 }> = {
-    // sm: ações leves em headers/chips. md: default modais/forms. lg: CTAs grandes.
-    sm: { minHeight: 36, padV: 8,  padH: 14, radius: 10, font: 13, icon: 14 },
-    md: { minHeight: 48, padV: 12, padH: 18, radius: 12, font: 15, icon: 16 },
-    lg: { minHeight: 54, padV: 14, padH: 22, radius: 14, font: 16, icon: 18 },
+    sm: { minHeight: 38, padV: 8,  padH: 16, radius: 999, font: 13, icon: 14 },
+    md: { minHeight: 48, padV: 12, padH: 20, radius: 14,  font: 15, icon: 16 },
+    lg: { minHeight: 54, padV: 14, padH: 24, radius: 16,  font: 16, icon: 18 },
 };
 
 const styles = StyleSheet.create({
     base: {
         alignItems: 'center',
-        // justifyContent center + content flex-row central → mesmo com ícone, o
-        // grupo (ícone+texto) fica centralizado. Sem isso, ícone empurra o texto.
         justifyContent: 'center',
         flexDirection: 'row',
+        ...Platform.select({ web: { cursor: 'pointer', transitionDuration: '160ms' } as object, default: {} }),
     },
     content: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        // O conteúdo nunca passa da área útil do botão; o texto pode quebrar em
-        // 2 linhas porque o numberOfniciusLines do <Text> permite.
         flexShrink: 1,
     },
     label: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontWeight: '700',
-        // CHAVE do bug do print: sem textAlign center, label multiline ficava
-        // alinhado à esquerda dentro do <Text>. Agora as duas linhas centram.
         textAlign: 'center',
-        // flexShrink permite que o texto quebre em vez de empurrar pro overflow.
         flexShrink: 1,
-        letterSpacing: 0.1,
+        letterSpacing: 0.15,
     },
     fullWidth: {
         alignSelf: 'stretch',

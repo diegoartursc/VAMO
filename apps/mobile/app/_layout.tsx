@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { Platform } from 'react-native';
 import { FavoriteAnimationProvider } from '../src/components/providers/FavoriteAnimationProvider';
 import { NotificationProvider } from '../src/components/providers/NotificationProvider';
@@ -9,25 +10,49 @@ import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
 
 /**
- * CSS global injetado apenas no Web. Hoje cobre:
- *   - foco visível em pickers de data/hora (acessibilidade por teclado).
- *
- * Os inputs HTML nativos dentro dos pickers ficam invisíveis (opacity 0)
- * para que o botão visual seja a UI principal. Mas usuários de teclado
- * precisam de feedback de foco — :focus-within no wrapper desenha o
- * anel teal no botão visível.
+ * Global Web polish:
+ * - Antialiased editorial typography on Warm Ivory canvas (#FBF9F4)
+ * - Accessible Deep Aegean Teal focus rings for keyboard navigation
+ * - Refined selection color and subtle smooth interaction defaults
  */
 const WebGlobalStyles = Platform.OS === 'web' ? (
-    // @ts-ignore — <style> é HTML válido no Expo Web
+    // @ts-ignore — <style> is valid in Expo Web
     <style>{`
+        html, body, #root {
+            background-color: #FBF9F4;
+            color: #0F2D36;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        ::selection {
+            background: rgba(11, 110, 102, 0.18);
+            color: #0F2D36;
+        }
         .vamo-picker-focus-ring:focus-within {
-            outline: 2px solid #28C9BF;
+            outline: 2px solid #0B6E66;
             outline-offset: 2px;
+        }
+        a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [role="link"]:focus-visible {
+            outline: 2px solid #0B6E66;
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     `}</style>
 ) : null;
 
 export default function RootLayout() {
+    // Load editorial typography globally so every route & deep link gets VamoDisplay + VamoSans
+    useFonts({
+        VamoDisplay: require('../assets/editorial/display.ttf'),
+        VamoSans: require('../assets/editorial/sans.ttf'),
+    });
+
     return (
         <AuthProvider>
             <FavoritesProvider>

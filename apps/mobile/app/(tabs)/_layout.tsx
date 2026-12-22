@@ -10,6 +10,9 @@ export default function TabsLayout() {
     // Fonte única em useCart, alinhada com o que a tela do carrinho renderiza.
     const { width } = useWindowDimensions();
     const { cartCount } = useCart();
+    const isDesktopWeb = Platform.OS === 'web' && width >= theme.layout.desktopBreakpoint;
+    const resolvedTabBarStyle = isDesktopWeb ? { display: 'none' as const } : styles.tabBar;
+
     return (
         <SearchProvider>
             <Tabs
@@ -17,7 +20,7 @@ export default function TabsLayout() {
                     headerShown: false,
                     tabBarActiveTintColor: theme.colors.primary,
                     tabBarInactiveTintColor: theme.colors.text.tertiary,
-                    tabBarStyle: styles.tabBar,
+                    tabBarStyle: resolvedTabBarStyle,
                     tabBarItemStyle: styles.tabBarItem,
                     tabBarLabelStyle: styles.tabBarLabel,
                     tabBarBackground: () => <View style={styles.tabBarBackground} />,
@@ -27,7 +30,7 @@ export default function TabsLayout() {
                     name="index"
                     options={{
                         title: 'Search',
-                        tabBarStyle: Platform.OS === 'web' && width >= 920 ? { display: 'none' } : styles.tabBar,
+                        tabBarStyle: resolvedTabBarStyle,
                         tabBarIcon: ({ focused, color }) => <TabIcon name="search" focused={focused} color={color} />,
                     }}
                 />
@@ -56,11 +59,11 @@ export default function TabsLayout() {
                         tabBarBadge: cartCount > 0 ? cartCount : undefined,
                         tabBarBadgeStyle: {
                             backgroundColor: theme.colors.primary,
-                            color: '#fff',
+                            color: '#FFFFFF',
                             fontSize: 10,
                             fontWeight: '700',
-                            minWidth: 16,
-                            height: 16,
+                            minWidth: 17,
+                            height: 17,
                             lineHeight: 16,
                         },
                     }}
@@ -122,9 +125,9 @@ function TabIcon({ name, focused, color }: { name: IconName; focused: boolean; c
         <View style={[styles.iconContainer, focused && styles.iconContainerActive]}>
             <Icon
                 name={name}
-                size={24}
+                size={21}
                 color={color}
-                strokeWidth={focused ? 2.5 : 1.5}
+                strokeWidth={focused ? 2.25 : 1.65}
             />
         </View>
     );
@@ -133,39 +136,42 @@ function TabIcon({ name, focused, color }: { name: IconName; focused: boolean; c
 const styles = StyleSheet.create({
     tabBar: {
         backgroundColor: theme.colors.background,
-        borderTopColor: theme.colors.borderLight,
+        borderTopColor: theme.colors.border,
         borderTopWidth: 1,
-        height: Platform.OS === 'ios' ? 90 : 76,
+        height: Platform.OS === 'ios' ? 88 : 74,
         paddingTop: 8,
-        paddingBottom: Platform.OS === 'ios' ? 28 : 14,
+        paddingBottom: Platform.OS === 'ios' ? 26 : 12,
         elevation: 0,
-        shadowOpacity: 0,
+        shadowColor: '#0F2D36',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.04,
+        shadowRadius: 12,
     },
     tabBarBackground: {
         flex: 1,
         backgroundColor: theme.colors.background,
         borderTopWidth: 1,
-        borderTopColor: theme.colors.borderLight,
+        borderTopColor: theme.colors.border,
     },
     tabBarItem: {
         height: 'auto',
         justifyContent: 'center',
     },
     tabBarLabel: {
-        fontSize: 10,
-        fontWeight: '500',
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 10.5,
+        fontWeight: '600',
         marginTop: 4,
-        letterSpacing: 0.2,
+        letterSpacing: 0.15,
     },
     iconContainer: {
         alignItems: 'center',
         justifyContent: 'center',
-        width: 44,
-        height: 32,
-        borderRadius: 16,
+        width: 48,
+        height: 30,
+        borderRadius: 15,
     },
     iconContainerActive: {
-        // Optional: subtle background for active state if desired, keeping clear for VAMO 2.0 clean look
-        // backgroundColor: theme.colors.primary + '15', 
-    }
+        backgroundColor: 'rgba(11, 110, 102, 0.11)',
+    },
 });

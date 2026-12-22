@@ -5,10 +5,10 @@ import {
     StyleSheet,
     ScrollView,
     TouchableOpacity,
-    Dimensions,
     StatusBar,
     Platform,
     ActivityIndicator,
+    useWindowDimensions,
 } from 'react-native';
 import { useShareItinerary } from '../../../src/hooks/useShareItinerary';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,6 +16,7 @@ import { safeBack } from '../../../src/utils/navigation';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../../src/theme/theme';
+import { EditorialTopNav } from '../../../src/components/common/EditorialTopNav';
 import { getItineraryById, getCurrencyRates } from '../../../src/services/api';
 import { CreatorIdentityLink } from '../../../src/components/creator/CreatorIdentityLink';
 import { resolveCreatorId, buildCreatorProfileHref } from '../../../src/utils/creatorProfile';
@@ -57,12 +58,14 @@ import { features } from '../../../src/config/features';
 import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences, getCurrencySymbol } from '@vamo/shared/itinerary';
 import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGuideSheet';
 
-const { width, height } = Dimensions.get('window');
-
 export default function ItineraryDetailScreen() {
     const { id, showSuccess } = useLocalSearchParams<{ id: string; showSuccess?: string }>();
     const itineraryId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
+    const { width: viewport } = useWindowDimensions();
+    const wide = viewport >= theme.layout.desktopBreakpoint;
+    const heroWidth = wide ? Math.min(viewport - 48, theme.layout.maxDetailWidth) : viewport;
+    const heroHeight = wide ? 480 : 400;
     const [itinerary, setItinerary] = useState<any>(null);
     const [budgetHelpOpen, setBudgetHelpOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -301,27 +304,31 @@ export default function ItineraryDetailScreen() {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
+            <EditorialTopNav activeRoute="itineraries" variant="solid" />
 
             <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+                <View style={[styles.dossierFrame, wide && styles.dossierFrameWide]}>
                 {/* Hero Image */}
-                <View style={styles.heroContainer}>
+                <View style={[styles.heroContainer, { height: heroHeight }, wide && styles.heroContainerWide]}>
                     <CoverCarousel
                         images={getCoverImages(itinerary)}
-                        height={420}
+                        width={heroWidth}
+                        height={heroHeight}
                         focalPoint={getCoverFocalPoint(itinerary)}
                         panEnabled={false}
                     />
-                    {/* Bottom gradient for smooth transition to content sheet */}
+                    {/* Editorial dark-lagoon vignette */}
                     <LinearGradient
-                        colors={['transparent', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.6)']}
-                        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 }}
+                        colors={['rgba(9, 30, 36, 0.34)', 'transparent', 'rgba(9, 30, 36, 0.56)']}
+                        locations={[0, 0.45, 1]}
+                        style={StyleSheet.absoluteFillObject}
                         pointerEvents="none"
                     />
 
                     {/* Navigation Header with Blur */}
-                    <BlurView intensity={80} tint="dark" style={styles.navBlur}>
+                    <BlurView intensity={70} tint="dark" style={styles.navBlur}>
                         <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)')}>
-                            <Ionicons name="arrow-back" size={24} color="#fff" />
+                            <Ionicons name="arrow-back" size={22} color="#fff" />
                         </TouchableOpacity>
                         <View style={styles.navActions}>
                             <TouchableOpacity
@@ -330,8 +337,8 @@ export default function ItineraryDetailScreen() {
                             >
                                 <Ionicons
                                     name={isFavorite(itineraryId) ? 'heart' : 'heart-outline'}
-                                    size={22}
-                                    color={isFavorite(itineraryId) ? '#EF4444' : '#fff'}
+                                    size={21}
+                                    color={isFavorite(itineraryId) ? '#E14D43' : '#fff'}
                                 />
                             </TouchableOpacity>
                             {itinerary.allowShare !== false && (
@@ -341,7 +348,7 @@ export default function ItineraryDetailScreen() {
                                     disabled={isSharing}
                                     accessibilityLabel="Share itinerary"
                                 >
-                                    <Ionicons name="share-outline" size={22} color="#fff" />
+                                    <Ionicons name="share-outline" size={21} color="#fff" />
                                 </TouchableOpacity>
                             )}
                         </View>
@@ -349,7 +356,7 @@ export default function ItineraryDetailScreen() {
                 </View>
 
                 {/* Content Sheet */}
-                <View style={styles.contentSheet}>
+                <View style={[styles.contentSheet, wide && styles.contentSheetWide]}>
                     {/* Title & Location */}
                     <Text style={styles.title}>{itinerary.title}</Text>
                     <View style={[styles.locationRow, { flexWrap: 'wrap', gap: 10 }]}>
@@ -534,11 +541,9 @@ export default function ItineraryDetailScreen() {
                         </TouchableOpacity>
                     </View>
 
-                    {/* Price & CTA — card de compra com 2 linhas claras
-                        Linha 1: preço total (o VAMO não parcela)
-                        Linha 2: [Adicionar ao carrinho] [Comprar agora] */}
+                    {/* Price & CTA — editorial Deep Abyssal Lagoon purchase dossier */}
                     <LinearGradient
-                        colors={['#1A3263', '#162A55']}
+                        colors={theme.colors.gradients.institutional as unknown as [string, string]}
                         style={styles.priceSection}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
@@ -552,7 +557,7 @@ export default function ItineraryDetailScreen() {
                                 </Text>
                             </View>
                             <View style={styles.priceMeta}>
-                                <Ionicons name="flash" size={12} color="#28C9BF" />
+                                <Ionicons name="flash" size={12} color={theme.colors.mint} />
                                 <Text style={styles.priceMetaText}>Instant access after purchase</Text>
                             </View>
                         </View>
@@ -568,7 +573,7 @@ export default function ItineraryDetailScreen() {
                                 <Icon
                                     name={isInCart(itineraryId) ? 'verified' : 'shopping-cart'}
                                     size={18}
-                                    color={isInCart(itineraryId) ? '#28C9BF' : '#FFFFFF'}
+                                    color={isInCart(itineraryId) ? theme.colors.mint : '#FFFFFF'}
                                 />
                                 <Text style={[styles.cartCtaWideText, isInCart(itineraryId) && styles.cartCtaWideTextActive]}>
                                     {isInCart(itineraryId) ? 'In cart' : 'Add'}
@@ -803,6 +808,7 @@ export default function ItineraryDetailScreen() {
 
                     <View style={{ height: 100 }} />
                 </View>
+                </View>
             </ScrollView>
 
             {/* Purchase Success Modal */}
@@ -832,9 +838,29 @@ const styles = StyleSheet.create({
     scrollView: {
         flex: 1,
     },
+    dossierFrame: {
+        width: '100%',
+    },
+    dossierFrameWide: {
+        maxWidth: theme.layout.maxDetailWidth,
+        alignSelf: 'center',
+        marginTop: 28,
+        marginBottom: 48,
+        borderRadius: 28,
+        overflow: 'hidden',
+        backgroundColor: theme.colors.background,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        ...theme.shadows.large,
+    },
     heroContainer: {
-        height: 420,
+        height: 400,
         position: 'relative',
+    },
+    heroContainerWide: {
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+        overflow: 'hidden',
     },
     heroImage: {
         width: '100%',
@@ -848,18 +874,20 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingTop: Platform.OS === 'ios' ? 50 : 20,
+        paddingTop: Platform.OS === 'ios' ? 50 : 18,
         paddingBottom: 12,
-        paddingHorizontal: 16,
+        paddingHorizontal: 18,
         overflow: 'hidden',
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.1)',
+        borderBottomColor: 'rgba(255,255,255,0.12)',
     },
     backButton: {
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
+        backgroundColor: 'rgba(9, 30, 36, 0.45)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.22)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -871,7 +899,9 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
+        backgroundColor: 'rgba(9, 30, 36, 0.45)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.22)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -879,56 +909,64 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
+        backgroundColor: 'rgba(9, 30, 36, 0.45)',
         alignItems: 'center',
         justifyContent: 'center',
     },
     contentSheet: {
         backgroundColor: theme.colors.background,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        marginTop: -24,
-        paddingTop: 24,
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+        marginTop: -26,
+        paddingTop: 28,
         paddingHorizontal: 20,
     },
+    contentSheetWide: {
+        paddingTop: 36,
+        paddingHorizontal: 40,
+    },
     creatorRow: {
-        marginBottom: 20,
+        marginBottom: 22,
     },
     // Estilos do bloco do criador vivem em components/creator/CreatorIdentityLink.
     title: {
-        fontSize: 28,
-        fontWeight: '700',
-        color: theme.colors.text.primary,
-        marginBottom: 8,
-        lineHeight: 36,
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 32,
+        color: theme.colors.secondary,
+        marginBottom: 10,
+        lineHeight: 38,
+        letterSpacing: -0.5,
     },
     locationRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        marginBottom: 16,
+        marginBottom: 18,
     },
     location: {
-        fontSize: 16,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 15,
         color: theme.colors.text.secondary,
+        fontWeight: '500',
     },
     statsCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 14,
+        backgroundColor: theme.colors.surface,
+        borderRadius: 16,
         paddingVertical: 14,
         paddingHorizontal: 20,
         marginBottom: 20,
         gap: 0,
         borderWidth: 1,
-        borderColor: theme.colors.borderLight,
+        borderColor: theme.colors.border,
+        ...theme.shadows.xs,
     },
     statDivider: {
         width: 1,
         height: 28,
         backgroundColor: theme.colors.border,
-        marginHorizontal: 16,
+        marginHorizontal: 18,
     },
     statItem: {
         flexDirection: 'row',
@@ -936,94 +974,99 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     statText: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
         color: theme.colors.text.primary,
     },
     statLabel: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 13,
         color: theme.colors.text.secondary,
     },
     priceSection: {
         flexDirection: 'column',
-        backgroundColor: theme.colors.surface,
-        padding: 18,
-        borderRadius: 18,
-        marginBottom: 24,
-        gap: 14,
-        ...theme.shadows.medium,
+        backgroundColor: theme.colors.secondary,
+        padding: 24,
+        borderRadius: 22,
+        marginBottom: 26,
+        gap: 16,
+        borderWidth: 1,
+        borderColor: 'rgba(169, 240, 218, 0.2)',
+        ...theme.shadows.large,
     },
     priceInfo: {
         gap: 4,
     },
     priceLabelText: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: 'rgba(255,255,255,0.65)',
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 11,
+        fontWeight: '700',
+        color: theme.colors.mint,
         textTransform: 'uppercase',
-        letterSpacing: 0.6,
+        letterSpacing: 1.4,
     },
     priceRow: {
         flexDirection: 'row',
         alignItems: 'baseline',
-        gap: 4,
-        marginTop: 2,
+        gap: 5,
+        marginTop: 4,
     },
     priceSymbolText: {
-        fontSize: 16,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 18,
         fontWeight: '600',
-        color: '#28C9BF',
+        color: theme.colors.mint,
     },
     priceValueText: {
-        fontSize: 32,
-        fontWeight: '800',
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 40,
         color: '#FFFFFF',
         letterSpacing: -0.8,
     },
     priceMeta: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
+        gap: 5,
         marginTop: 6,
     },
     priceMetaText: {
-        fontSize: 11,
-        color: 'rgba(255,255,255,0.6)',
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 12,
+        color: 'rgba(251, 249, 244, 0.72)',
     },
     purchaseActions: {
         flexDirection: 'row',
         gap: 10,
         marginTop: 4,
     },
-    // Botão "Adicionar" — secundário, outline branca
     cartCtaWide: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        paddingHorizontal: 16,
-        paddingVertical: 13,
+        paddingHorizontal: 18,
+        paddingVertical: 14,
         borderRadius: 999,
         borderWidth: 1.5,
-        borderColor: 'rgba(255,255,255,0.28)',
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        minHeight: 48,
+        borderColor: 'rgba(251, 249, 244, 0.28)',
+        backgroundColor: 'rgba(251, 249, 244, 0.08)',
+        minHeight: 50,
         minWidth: 130,
     },
     cartCtaWideActive: {
-        borderColor: '#28C9BF',
-        backgroundColor: 'rgba(40,201,191,0.18)',
+        borderColor: theme.colors.mint,
+        backgroundColor: 'rgba(169, 240, 218, 0.16)',
     },
     cartCtaWideText: {
-        fontSize: 13,
+        fontFamily: theme.typography.fontFamily.sans,
+        fontSize: 13.5,
         fontWeight: '700',
         color: '#FFFFFF',
-        letterSpacing: -0.1,
     },
     cartCtaWideTextActive: {
-        color: '#28C9BF',
+        color: theme.colors.mint,
     },
-    // Botão "Comprar agora" — primário teal, ocupa o resto da linha
     buyButton: {
         flex: 1,
         flexDirection: 'row',
@@ -1031,23 +1074,24 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: 6,
         backgroundColor: theme.colors.primary,
-        paddingHorizontal: 18,
-        paddingVertical: 13,
+        paddingHorizontal: 20,
+        paddingVertical: 14,
         borderRadius: 999,
-        minHeight: 48,
+        minHeight: 50,
         ...theme.shadows.button,
     },
     buyButtonText: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 15,
-        fontWeight: '800',
-        color: '#fff',
-        letterSpacing: -0.2,
+        fontWeight: '700',
+        color: '#FFFFFF',
+        letterSpacing: 0.1,
     },
     cartToast: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#1A3263',
+        backgroundColor: theme.colors.secondary,
         paddingHorizontal: 16,
         paddingVertical: 10,
         borderRadius: 20,

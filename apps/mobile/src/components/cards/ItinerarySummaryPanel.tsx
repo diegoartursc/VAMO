@@ -1,21 +1,8 @@
 /**
  * ItinerarySummaryPanel — resumo compacto do roteiro dentro do card.
  *
- * Substitui as duas linhas soltas de chips (que usavam flexWrap e faziam a
- * altura do card variar com a quantidade de categorias/módulos) por um painel
- * de DUAS LINHAS FIXAS:
- *
- *   Estilo   [Cultura] [Gastronomia] [+1]
- *   ─────────────────────────────────────
- *   Inclui   [Itinerário] [Passeios] [+3]
- *
- * Cada linha ocupa exatamente uma linha visual: a quantidade exibida é
- * calculada pela largura REAL medida (onLayout), não por Dimensions da janela
- * — o mesmo card aparece em lista full-width e em carrossel de 320px.
- *
- * "Style" e "Includes" nunca se misturam: rótulo textual + tom de cor
- * diferentes (navy para tema, teal para conteúdo entregue). A diferenciação
- * não depende só da cor.
+ * Painel editorial de duas linhas fixas (Style + Includes) sobre Warm Travertine Sand,
+ * sem flexWrap e sem rolagem horizontal.
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -30,28 +17,18 @@ export interface SummaryItem {
 }
 
 export interface ItinerarySummaryPanelProps {
-    /** Categorias temáticas (getCategoryChips). */
     categories: SummaryItem[];
-    /** Módulos realmente entregues (getModuleBadges). */
     modules: SummaryItem[];
-    /**
-     * Largura interna disponível ao painel (o card já descontou o próprio
-     * padding). O painel desconta o padding dele e a coluna do rótulo.
-     */
     availableWidth: number;
-    /** Máximo de estilos exibidos quando a largura permite. */
     maxCategories?: number;
-    /** Máximo de inclusos exibidos quando a largura permite. */
     maxModules?: number;
 }
 
 const DEFAULT_MAX_CATEGORIES = 2;
 const DEFAULT_MAX_MODULES = 3;
 
-/** Padding horizontal do painel — precisa bater com `styles.panel`. */
 export const PANEL_PADDING_HORIZONTAL = 10;
-/** Coluna fixa do rótulo — mantém "Style" e "Includes" alinhados verticalmente. */
-const LABEL_COLUMN_WIDTH = 44;
+const LABEL_COLUMN_WIDTH = 46;
 const LABEL_GAP = 8;
 
 export function ItinerarySummaryPanel({
@@ -64,10 +41,8 @@ export function ItinerarySummaryPanel({
     const hasCategories = categories.length > 0;
     const hasModules = modules.length > 0;
 
-    // Sem nenhum dos dois o painel inteiro não existe (nada de moldura vazia).
     if (!hasCategories && !hasModules) return null;
 
-    // Largura que sobra para as cápsulas de cada linha.
     const itemsWidth = availableWidth - PANEL_PADDING_HORIZONTAL * 2 - LABEL_COLUMN_WIDTH - LABEL_GAP;
 
     return (
@@ -109,17 +84,11 @@ interface CompactInfoRowProps {
     tone: 'category' | 'included';
 }
 
-/**
- * Uma linha do painel: rótulo + pills que cabem + "+X".
- * Nunca quebra linha (sem flexWrap) e nunca rola horizontalmente.
- */
 function CompactInfoRow({ label, items, itemsWidth, maxItems, tone }: CompactInfoRowProps) {
     const { visible, hidden } = fitSummaryItems(items, itemsWidth, maxItems);
     const isCategory = tone === 'category';
 
     return (
-        // O painel já tem accessibilityLabel completo; as partes internas não
-        // precisam ser anunciadas em separado (evita "mais 2" solto).
         <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Text style={styles.rowLabel} numberOfLines={1}>{label}</Text>
             <View style={styles.rowItems}>
@@ -160,16 +129,16 @@ const styles = StyleSheet.create({
     panel: {
         backgroundColor: theme.colors.surfaceLight,
         borderRadius: theme.borderRadius.md,
-        paddingHorizontal: 10,
-        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor: theme.colors.borderLight,
+        paddingHorizontal: PANEL_PADDING_HORIZONTAL,
+        paddingVertical: 9,
         gap: 7,
     },
     divider: {
         height: 1,
         backgroundColor: theme.colors.border,
-        // Sangra até as bordas do painel para separar as duas linhas sem
-        // parecer uma tabela.
-        marginHorizontal: -10,
+        marginHorizontal: -PANEL_PADDING_HORIZONTAL,
     },
     row: {
         flexDirection: 'row',
@@ -179,10 +148,9 @@ const styles = StyleSheet.create({
     rowLabel: {
         width: LABEL_COLUMN_WIDTH,
         flexShrink: 0,
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 11,
         fontWeight: '700',
-        // Title case (não caixa alta): "ESTILO" em maiúsculas não cabe na
-        // coluna sem elipsar, e o rótulo precisa ser sempre legível.
         color: theme.colors.text.tertiary,
     },
     rowItems: {
@@ -190,8 +158,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        // Sem flexWrap: a linha é sempre uma linha. O overflow hidden é a
-        // rede de segurança caso a estimativa de largura erre por 1–2px.
         overflow: 'hidden',
     },
     pill: {
@@ -200,23 +166,21 @@ const styles = StyleSheet.create({
         gap: 4,
         paddingHorizontal: 8,
         height: 24,
-        borderRadius: theme.borderRadius.sm,
-        // flexShrink 1 é só rede de segurança: se a estimativa errar por
-        // alguns px, o rótulo elipsa em vez de estourar a largura. Com a
-        // medição correta da linha, não deve ser acionado.
+        borderRadius: 999,
         flexShrink: 1,
     },
     pillCategory: {
-        backgroundColor: theme.colors.secondary + '12',
+        backgroundColor: 'rgba(15, 45, 54, 0.08)',
     },
     pillIncluded: {
-        backgroundColor: theme.colors.primary + '18',
+        backgroundColor: 'rgba(11, 110, 102, 0.12)',
     },
     pillOverflow: {
         flexShrink: 0,
         paddingHorizontal: 7,
     },
     pillText: {
+        fontFamily: theme.typography.fontFamily.sans,
         fontSize: 11,
         fontWeight: '600',
         flexShrink: 1,

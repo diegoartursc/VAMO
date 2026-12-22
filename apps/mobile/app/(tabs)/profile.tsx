@@ -12,6 +12,7 @@ import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon, IconName } from '../../src/components/common/Icons';
+import { EditorialTopNav } from '../../src/components/common/EditorialTopNav';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useFavorites } from '../../src/hooks/useFavorites';
 import { useCart } from '../../src/hooks/useCart';
@@ -387,32 +388,37 @@ export default function ProfileScreen() {
     // Não logado: mostrar tela de login prompt
     if (!isLoading && !isAuthenticated) {
         return (
-            <View style={[styles.container, { alignItems: 'center', justifyContent: 'center', padding: 32 }]}>
-                <Icon name="circle-user" size={64} color={theme.colors.primary} />
-                <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text.primary, marginTop: 20, marginBottom: 8, textAlign: 'center' }}>
-                    Welcome to VAMO
-                </Text>
-                <Text style={{ fontSize: 15, color: theme.colors.text.secondary, textAlign: 'center', lineHeight: 22, marginBottom: 32 }}>
-                    Sign in to access your profile, saved itineraries, cart and trips.
-                </Text>
-                <TouchableOpacity
-                    style={{ backgroundColor: theme.colors.primary, borderRadius: 14, paddingHorizontal: 32, paddingVertical: 14, marginBottom: 12 }}
-                    onPress={() => router.push('/login')}
-                >
-                    <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>Sign in</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push('/register')}>
-                    <Text style={{ fontSize: 14, color: theme.colors.primary, fontWeight: '600' }}>Create a free account →</Text>
-                </TouchableOpacity>
+            <View style={styles.container}>
+                <EditorialTopNav activeRoute="profile" variant="solid" />
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, maxWidth: 520, alignSelf: 'center' }}>
+                    <Icon name="circle-user" size={60} color={theme.colors.primary} />
+                    <Text style={{ fontFamily: theme.typography.fontFamily.display, fontSize: 30, color: theme.colors.secondary, marginTop: 18, marginBottom: 8, textAlign: 'center' }}>
+                        Welcome to VAMO
+                    </Text>
+                    <Text style={{ fontFamily: theme.typography.fontFamily.sans, fontSize: 15, color: theme.colors.text.secondary, textAlign: 'center', lineHeight: 22, marginBottom: 30 }}>
+                        Sign in to access your profile, saved itineraries, cart and trips.
+                    </Text>
+                    <TouchableOpacity
+                        style={{ backgroundColor: theme.colors.primary, borderRadius: 999, paddingHorizontal: 36, paddingVertical: 14, marginBottom: 14, ...theme.shadows.button }}
+                        onPress={() => router.push('/login')}
+                    >
+                        <Text style={{ fontFamily: theme.typography.fontFamily.sans, fontSize: 15.5, fontWeight: '700', color: '#fff' }}>Sign in</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => router.push('/register')}>
+                        <Text style={{ fontFamily: theme.typography.fontFamily.sans, fontSize: 14, color: theme.colors.primary, fontWeight: '700' }}>Create a free account →</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
         );
     }
 
     return (
         <View style={styles.container}>
+            <EditorialTopNav activeRoute="profile" variant="solid" />
             <Animated.ScrollView
                 showsVerticalScrollIndicator={false}
                 style={{ opacity: fadeAnim }}
+                contentContainerStyle={styles.scrollContent}
             >
                 {/* ══════════ 1. HEADER (cover + avatar) ══════════ */}
                 {/* Sem coverUrl: usa o gradient azul institucional original.
@@ -764,18 +770,21 @@ function SettingItem({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
+    },
+    scrollContent: {
+        width: '100%',
+        maxWidth: theme.layout.maxNarrowWidth,
+        alignSelf: 'center',
     },
 
     // Header
     header: {
-        paddingTop: 60, paddingBottom: 28,
+        paddingTop: Platform.OS === 'web' ? 36 : 60, paddingBottom: 30,
         alignItems: 'center',
         borderBottomLeftRadius: 28, borderBottomRightRadius: 28,
         overflow: 'hidden',
-        // Garante altura mínima quando o cover é uma imagem (sem altura
-        // intrínseca por padding interno).
-        minHeight: 260,
+        minHeight: 250,
     },
     headerContent: {
         alignItems: 'center', width: '100%',
@@ -810,7 +819,8 @@ const styles = StyleSheet.create({
         fontSize: 12, fontWeight: '600', color: '#fff',
     },
     userName: {
-        fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 4,
+        fontFamily: theme.typography.fontFamily.display,
+        fontSize: 28, color: '#FFFFFF', marginBottom: 4,
     },
     userEmail: {
         fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 10,
