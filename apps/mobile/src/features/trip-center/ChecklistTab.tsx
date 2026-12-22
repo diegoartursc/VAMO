@@ -123,8 +123,8 @@ function formatCategoryLabel(rawCategory: string): string {
         general: 'General',
     };
     if (map[cat]) return map[cat];
-    // Sem mapeamento — capitaliza primeira letra como fallback elegante.
-    return cat.charAt(0).toUpperCase() + cat.slice(1);
+    // Categoria desconhecida não aparece crua para o viajante.
+    return 'Other';
 }
 
 function tmpId(): string {

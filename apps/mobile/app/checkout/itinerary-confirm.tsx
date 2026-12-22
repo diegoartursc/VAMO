@@ -47,6 +47,7 @@ function ItineraryConfirmContent() {
 
     const [state, setState] = useState<ConfirmState>(canceled ? 'canceled' : 'checking');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [confirmNonce, setConfirmNonce] = useState(0);
     // Evita confirmar duas vezes em re-renders (StrictMode/web).
     const confirmingRef = useRef(false);
     // removeFromCart é recriada a cada render do CartProvider — se entrasse
@@ -71,7 +72,12 @@ function ItineraryConfirmContent() {
     }, [authLoading, isAuthenticated, canceled, sessionId, itineraryId, source, router]);
 
     useEffect(() => {
-        if (canceled || authLoading || !isAuthenticated || !sessionId) return;
+        if (canceled || authLoading || !isAuthenticated) return;
+        if (!sessionId) {
+            setErrorMessage('We couldn\'t find this payment. Go back and try again.');
+            setState('error');
+            return;
+        }
         if (confirmingRef.current) return;
         confirmingRef.current = true;
 
@@ -87,10 +93,7 @@ function ItineraryConfirmContent() {
                         if (source === 'cart' && result.itineraryId) {
                             await removeFromCartRef.current(result.itineraryId);
                         }
-                        router.replace({
-                            pathname: `/itinerary/${result.itineraryId || itineraryId}` as any,
-                            params: { showSuccess: 'true' },
-                        });
+                        router.replace(`/purchased-itinerary/${result.itineraryId || itineraryId}` as any);
                         return;
                     }
                 } catch (err: any) {
@@ -112,7 +115,7 @@ function ItineraryConfirmContent() {
         // Só primitivas estáveis: funções (removeFromCart/router) entram via
         // ref/closure para o cleanup não matar o polling no meio.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [canceled, authLoading, isAuthenticated, sessionId, accessToken, source, itineraryId]);
+    }, [canceled, authLoading, isAuthenticated, sessionId, accessToken, source, itineraryId, confirmNonce]);
 
     const retryCheckout = () => {
         if (itineraryId) {
@@ -168,6 +171,7 @@ function ItineraryConfirmContent() {
                         confirmingRef.current = false;
                         setErrorMessage(null);
                         setState('checking');
+                        setConfirmNonce((n) => n + 1);
                     }}
                 >
                     <Text style={styles.primaryButtonText}>Check again</Text>

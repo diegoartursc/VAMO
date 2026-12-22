@@ -9,6 +9,7 @@ import { selectFeaturedRanked } from '../utils/featuredRanking';
 import { PUBLIC_ITINERARY_WHERE, isPublicItineraryStatus, isPurchasableItineraryStatus } from '../lib/itineraryStatus';
 import { sendItinerarySubmittedForReviewEmail } from '../lib/mailer';
 import { BASE_CURRENCY, computeCommission, minPriceIssue } from '@vamo/shared/itinerary';
+import { normalizeSaleCurrency } from '../lib/saleCurrency';
 import { toListingModules, toPublicItineraryPreview, toBuyerItinerary } from '../lib/itineraryDto';
 import { canonicalizeDocRefs, signDocRefs, existingProofRefs } from '../lib/privateDocs';
 import { enforceProofStatus } from '../lib/costProofs';
@@ -219,7 +220,6 @@ router.get('/dashboard/stats', optionalAuthMiddleware, async (req: AuthRequest, 
         const creatorId: string | undefined = myCreator?.id;
 
         if (!creatorId) {
-            console.log('[dashboard/stats] no creatorId resolved — returning empty stats');
             res.json({
                 totalRevenue: 0, totalEarnings: 0, earningsPending: 0, earningsAvailable: 0, earningsPaidOut: 0,
                 totalSales: 0, averageRating: 0, totalReviews: 0,
@@ -228,7 +228,6 @@ router.get('/dashboard/stats', optionalAuthMiddleware, async (req: AuthRequest, 
             return;
         }
         const where: any = { creatorId };
-        console.log('[dashboard/stats] querying creatorId=', creatorId);
 
         const itineraries = await prisma.itinerary.findMany({
             where,
@@ -918,19 +917,27 @@ router.patch('/:id/creator/status', optionalAuthMiddleware, async (req: AuthRequ
 
 router.get('/:id', optionalAuthMiddleware, async (req: AuthRequest, res: Response) => {
     try {
-        const it = await prisma.itinerary.findUnique({
+        const previewInclude = {
+            creator: { include: { traveler: { select: { name: true, avatar: true, id: true } } } },
+            images: { orderBy: { order: 'asc' as const }, select: { url: true } },
+            // Prévia: só o necessário para contentCounts. Atividades e arquivos ficam de fora.
+            days: { orderBy: { dayNumber: 'asc' as const }, select: { dayNumber: true } },
+            accommodations: { orderBy: { order: 'asc' as const } },
+            transports:     { orderBy: { order: 'asc' as const } },
+            checklists:     { orderBy: { order: 'asc' as const }, select: { category: true, item: true } },
+            reviews: { where: { hidden: false }, include: { images: true, responses: true }, orderBy: { createdAt: 'desc' as const }, take: 10 },
+            _count: { select: { sales: true } },
+        };
+        const ownerInclude = {
+            ...previewInclude,
+            days: { orderBy: { dayNumber: 'asc' as const }, include: { activities: { orderBy: { order: 'asc' as const } } } },
+            files: true,
+            checklists: { orderBy: { order: 'asc' as const } },
+        };
+
+        let it = await prisma.itinerary.findUnique({
             where: { id: req.params.id as string },
-            include: {
-                creator: { include: { traveler: { select: { name: true, avatar: true, id: true } } } },
-                images: { orderBy: { order: 'asc' }, select: { url: true } },
-                days: { orderBy: { dayNumber: 'asc' }, include: { activities: { orderBy: { order: 'asc' } } } },
-                files: true,
-                accommodations: { orderBy: { order: 'asc' } },
-                transports:     { orderBy: { order: 'asc' } },
-                checklists:     { orderBy: { order: 'asc' } },
-                reviews: { where: { hidden: false }, include: { images: true, responses: true }, orderBy: { createdAt: 'desc' }, take: 10 },
-                _count: { select: { sales: true } },
-            },
+            include: previewInclude,
         });
 
         if (!it) { res.status(404).json({ error: 'Itinerary not found' }); return; }
@@ -945,6 +952,14 @@ router.get('/:id', optionalAuthMiddleware, async (req: AuthRequest, res: Respons
         if (!isPublic && !isOwner) {
             res.status(404).json({ error: 'Itinerary not found' });
             return;
+        }
+
+        if (isOwner) {
+            it = await prisma.itinerary.findUnique({
+                where: { id: req.params.id as string },
+                include: ownerInclude,
+            });
+            if (!it) { res.status(404).json({ error: 'Itinerary not found' }); return; }
         }
 
         const i = it as any;
@@ -1410,6 +1425,11 @@ router.post('/', optionalAuthMiddleware, createAuditMiddleware('CREATE'), async 
             }
         }
 
+        if (currency !== undefined && currency !== null && currency !== '' && !normalizeSaleCurrency(currency)) {
+            res.status(400).json({ error: 'Currency must be AUD, USD, EUR, GBP or BRL.' });
+            return;
+        }
+
         const qualityScore = calcItineraryQuality(req.body);
 
         const itinerary = await prisma.itinerary.create({
@@ -1420,7 +1440,7 @@ router.post('/', optionalAuthMiddleware, createAuditMiddleware('CREATE'), async 
                 country,
                 description: description || '',
                 price: parseDecimalInput(price),
-                currency: currency || BASE_CURRENCY,
+                currency: normalizeSaleCurrency(currency) ?? BASE_CURRENCY,
                 duration: parseIntegerInput(duration),
                 highlights: highlights || [],
                 inclusions: inclusions || [],
@@ -1633,7 +1653,14 @@ router.put('/:id', optionalAuthMiddleware, createAuditMiddleware('UPDATE'), asyn
         if (country !== undefined) updateData.country = country;
         if (description !== undefined) updateData.description = description;
         if (price !== undefined) updateData.price = parseDecimalInput(price);
-        if (currency !== undefined) updateData.currency = currency;
+        if (currency !== undefined) {
+            const normalizedCurrency = normalizeSaleCurrency(currency);
+            if (!normalizedCurrency) {
+                res.status(400).json({ error: 'Currency must be AUD, USD, EUR, GBP or BRL.' });
+                return;
+            }
+            updateData.currency = normalizedCurrency;
+        }
         if (duration !== undefined) updateData.duration = parseIntegerInput(duration);
         if (highlights !== undefined) updateData.highlights = highlights;
         if (inclusions !== undefined) updateData.inclusions = inclusions;

@@ -140,10 +140,8 @@ export default function CartScreen() {
     const checkingErrorItems = items.filter((it) => it.status === 'checking_error');
     const checkingErrorCount = checkingErrorItems.length;
     const isEmpty = !loading && cartItems.length === 0;
-    const subtotal = availableItems.reduce((sum, it) => sum + it.price, 0);
-    // MVP: backend só aceita 1 compra por requisição. O CTA mostra o total
-    // de disponíveis e a quantidade real; ao tocar, abrimos checkout do
-    // primeiro com aviso quando há fila.
+    // O checkout cobra só o primeiro roteiro disponível. O total mostra esse valor.
+    const subtotal = availableItems[0]?.price ?? 0;
     const checkoutAmount = subtotal;
     const checkoutCount = availableItems.length;
 
@@ -182,9 +180,9 @@ export default function CartScreen() {
      */
     const handleCheckout = async () => {
         if (availableItems.length === 0) return;
-        await reloadAvailability();
+        const freshMeta = await reloadAvailability();
         const stillAvailable = cartItems
-            .map((id) => itemsMeta[id])
+            .map((id) => freshMeta[id])
             .filter((m): m is CartItemMeta => !!m && m.status === 'available')
             .map(metaToItem);
         if (stillAvailable.length === 0) {
@@ -205,7 +203,7 @@ export default function CartScreen() {
         };
         if (stillAvailable.length === 1) { proceed(stillAvailable[0]); return; }
         const ok = await confirm({
-            title: 'Checkout individual',
+            title: 'One itinerary at a time',
             icon: 'cart-outline',
             message: `You have ${stillAvailable.length} itineraries available, but checkout currently handles one purchase at a time. We'll start with "${stillAvailable[0].title}" for ${formatPrice(stillAvailable[0].price)}. The rest stay in your cart.`,
             confirmText: 'Buy first one',

@@ -261,8 +261,12 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // GET /api/creators/by-traveler/:travelerId — resolve creatorId a partir do travelerId
-router.get('/by-traveler/:travelerId', async (req: Request, res: Response) => {
+router.get('/by-traveler/:travelerId', travelerAuthMiddleware, async (req: TravelerAuthRequest, res: Response) => {
     try {
+        if (req.traveler?.travelerId !== req.params.travelerId) {
+            res.status(403).json({ error: 'You can only look up your own creator profile.' });
+            return;
+        }
         const creator = await (prisma.creator as any).findUnique({
             where: { travelerId: req.params.travelerId },
             select: { id: true, travelerId: true, verificationLevel: true },

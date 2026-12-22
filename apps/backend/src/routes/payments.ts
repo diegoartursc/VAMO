@@ -7,6 +7,7 @@ import { PURCHASED_ITINERARY_INCLUDE, buildPurchasedItineraryPayload, toJsonSafe
 import { isPurchasableItineraryStatus } from '../lib/itineraryStatus';
 import { sendPurchaseConfirmationEmail, sendCreatorSaleEmail, sendPurchaseAutoRefundEmail } from '../lib/mailer';
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { normalizeSaleCurrency, stripeUnitAmount } from '../lib/saleCurrency';
 import { buildSaleAmounts, hasActiveAccess, ACTIVE_SALE_WHERE, PAYMENT_STATUS } from '../lib/money';
 import { beginStripeEvent, finishStripeEvent, applyPostSaleEvent } from '../lib/paymentEvents';
 
@@ -316,7 +317,7 @@ async function fulfillItineraryPurchase(opts: {
     // moeda), não do preço atual do roteiro; comissão e ganho ficam congelados.
     const paidCents = payment.provider === 'stripe' && payment.amountTotal != null
         ? Math.round(payment.amountTotal * 100)
-        : payment.provider === 'free' ? 0 : Math.round(itinerary.price * 100);
+        : payment.provider === 'free' ? 0 : (stripeUnitAmount(itinerary.price, itinerary.currency || BASE_CURRENCY) ?? Math.round(itinerary.price * 100));
     const amounts = buildSaleAmounts({
         amountTotalCents: paidCents,
         currency: (payment.currency || itinerary.currency || BASE_CURRENCY),
@@ -462,7 +463,7 @@ async function fulfillItineraryPurchase(opts: {
 // Roteiro grátis (price <= 0) é liberado direto, sem passar pelo Stripe.
 router.post('/checkout-session', travelerAuthMiddleware, async (req: TravelerAuthRequest, res: Response) => {
     try {
-        const { itineraryId, source, returnTo } = req.body || {};
+        const { itineraryId, source, returnTo, email, fullName, phone } = req.body || {};
         const travelerId = req.traveler!.travelerId;
 
         if (!itineraryId || typeof itineraryId !== 'string') {
@@ -499,6 +500,13 @@ router.post('/checkout-session', travelerAuthMiddleware, async (req: TravelerAut
                 payment: { provider: 'free', paymentMethod: null },
             });
             res.json({ itineraryId, saleId: result.saleId, freePurchase: true, alreadyPurchased: result.alreadyPurchased });
+            return;
+        }
+
+        const saleCurrency = normalizeSaleCurrency(itinerary.currency || BASE_CURRENCY);
+        const unitAmount = saleCurrency ? stripeUnitAmount(itinerary.price, saleCurrency) : null;
+        if (!saleCurrency || unitAmount === null) {
+            res.status(400).json({ error: 'This itinerary cannot be charged in its current currency.' });
             return;
         }
 
@@ -540,16 +548,24 @@ router.post('/checkout-session', travelerAuthMiddleware, async (req: TravelerAut
             line_items: [{
                 quantity: 1,
                 price_data: {
-                    currency: (itinerary.currency || BASE_CURRENCY).toLowerCase(),
-                    unit_amount: Math.round(itinerary.price * 100),
+                    currency: saleCurrency.toLowerCase(),
+                    unit_amount: unitAmount,
                     product_data: {
                         name: itinerary.title,
                         description: destinationLabel ? `Digital itinerary — ${destinationLabel}` : 'VAMO digital itinerary',
                     },
                 },
             }],
-            customer_email: traveler?.email || undefined,
-            metadata: { itineraryId, travelerId, source: source || '' },
+            customer_email: (typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+                ? email.trim().toLowerCase()
+                : traveler?.email) || undefined,
+            metadata: {
+                itineraryId,
+                travelerId,
+                source: source || '',
+                contactName: typeof fullName === 'string' ? fullName.trim().slice(0, 120) : '',
+                contactPhone: typeof phone === 'string' ? phone.trim().slice(0, 40) : '',
+            },
             payment_intent_data: { metadata: { itineraryId, travelerId } },
             success_url: `${APP_BASE_URL}/checkout/itinerary-confirm?session_id={CHECKOUT_SESSION_ID}&itineraryId=${encodeURIComponent(itineraryId)}${sourceParam}${appParam}`,
             cancel_url: `${APP_BASE_URL}/checkout/itinerary-confirm?canceled=true&itineraryId=${encodeURIComponent(itineraryId)}${sourceParam}${appParam}`,

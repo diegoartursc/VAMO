@@ -27,7 +27,7 @@ import {
     setSession as setStoredSession,
     removeSession as removeStoredSession,
 } from '../utils/secureSession';
-import { setOnUnauthorized } from '../services/api';
+import { setAuthRefresher, setOnUnauthorized } from '../services/api';
 
 // ─── Types ─────────────────────────────────────────────────────
 export interface AuthUser {
@@ -187,11 +187,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // uma requisição que ENVIOU Authorization recebeu 401 — sessão morta.
     // Desloga para o app voltar a um estado consistente.
     useEffect(() => {
+        setAuthRefresher(async () => {
+            const session = await getStoredSession();
+            if (!session?.refreshToken) return null;
+            try {
+                const tokens = await refreshAccessToken(session.refreshToken);
+                if (!tokens) return null;
+                await setStoredSession({ ...session, ...tokens });
+                accessTokenRef.current = tokens.accessToken;
+                setAccessToken(tokens.accessToken);
+                return tokens.accessToken;
+            } catch {
+                // Falha temporária (rede/5xx): não derruba a sessão.
+                return null;
+            }
+        });
         setOnUnauthorized(() => {
             console.warn('[auth] 401 em chamada autenticada — sessão expirada, deslogando');
             logout().catch((err) => console.error('[auth] erro ao deslogar após 401:', err));
         });
-        return () => setOnUnauthorized(null);
+        return () => {
+            setAuthRefresher(null);
+            setOnUnauthorized(null);
+        };
     }, [logout]);
 
     return (

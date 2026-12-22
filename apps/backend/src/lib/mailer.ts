@@ -211,7 +211,7 @@ export function sendPasswordResetEmail(opts: { to: string; name: string; resetUr
             + FOOTNOTE('If you didn\'t request this, you can just ignore this email: your password stays the same.'),
     });
     return send(opts.to, 'Reset your VAMO password', html, textOf(
-        `Oi, ${first}!`,
+        `Hi, ${first}!`,
         'We received a request to reset your VAMO account password.',
         `Create a new password with this link (expires in ${validity} and can only be used once):`,
         opts.resetUrl,

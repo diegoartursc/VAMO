@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Itinerary } from '../data/mockItineraries';
 import { useAuth } from './AuthContext';
 import { SearchIntent, mergeSearchIntent } from '../utils/homeSections';
+import { getItineraries } from '../services/api';
 import { DurationPresetId, DEFAULT_DURATION_PRESET } from '../constants/durationPresets';
 
 export interface SearchFilters {
@@ -55,6 +56,10 @@ interface SearchContextType {
     searchIntent: SearchIntent | null;
     recordSearchIntent: (partial: Partial<SearchIntent>) => void;
     clearSearchIntent: () => void;
+    catalog: any[];
+    catalogLoading: boolean;
+    catalogError: string | null;
+    reloadCatalog: () => void;
 }
 
 /** Prefixo das chaves de histórico de busca no AsyncStorage (por usuário). */
@@ -91,6 +96,34 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     const { user } = useAuth();
     const intentKey = `${SEARCH_INTENT_KEY_PREFIX}${user?.travelerId ?? 'guest'}`;
     const [searchIntent, setSearchIntent] = useState<SearchIntent | null>(null);
+    const [catalog, setCatalog] = useState<any[]>([]);
+    const [catalogLoading, setCatalogLoading] = useState(true);
+    const [catalogError, setCatalogError] = useState<string | null>(null);
+    const [catalogReloadKey, setCatalogReloadKey] = useState(0);
+
+    const reloadCatalog = useCallback(() => {
+        setCatalogLoading(true);
+        setCatalogReloadKey((key) => key + 1);
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            try {
+                setCatalogError(null);
+                const itineraries = await getItineraries();
+                if (!cancelled) setCatalog(itineraries || []);
+            } catch (err: any) {
+                if (!cancelled) {
+                    setCatalogError(err?.message || 'We couldn\'t load the itineraries.');
+                    setCatalog([]);
+                }
+            } finally {
+                if (!cancelled) setCatalogLoading(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [catalogReloadKey]);
     // Marca para qual chave o estado já foi hidratado — evita persistir
     // intenção de um usuário sob a chave de outro durante a troca.
     const hydratedForKey = useRef<string | null>(null);
@@ -180,6 +213,10 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         searchIntent,
         recordSearchIntent,
         clearSearchIntent,
+        catalog,
+        catalogLoading,
+        catalogError,
+        reloadCatalog,
     };
 
     return (

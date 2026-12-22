@@ -93,7 +93,7 @@ test('14. nenhum BNPL na tela de pagamento', () => {
 });
 
 test('15. segue redirecionando para o Checkout hospedado da Stripe', () => {
-    assert.ok(/createCheckoutSession\(itineraryId, \{ source, returnTo: stripeReturnTarget \}, accessToken\)/.test(pagamento),
+    assert.ok(/createCheckoutSession\(itineraryId, \{[\s\S]*source,[\s\S]*returnTo: stripeReturnTarget/.test(pagamento),
         'a sessão é criada sem meio de pagamento local');
     assert.ok(/window\.location\.assign\(result\.url\)/.test(pagamento), 'redirect web preservado');
     assert.ok(/openStripePageInApp\(result\.url, 'checkout\/itinerary-confirm'\)/.test(pagamento), 'redirect nativo (aba presa ao app) preservado');
@@ -130,8 +130,9 @@ test('19/20/21. Afterpay, Klarna e qualquer outro BNPL ficam de fora', () => {
 });
 
 test('22. moeda e valor total continuam corretos (nada de fração de parcela)', () => {
-    assert.ok(/currency: \(itinerary\.currency \|\| BASE_CURRENCY\)\.toLowerCase\(\)/.test(payments));
-    assert.ok(/unit_amount: Math\.round\(itinerary\.price \* 100\)/.test(payments), 'cobra o preço cheio');
+    assert.ok(/currency: saleCurrency\.toLowerCase\(\)/.test(payments));
+    assert.ok(/unit_amount: unitAmount/.test(payments), 'cobra o preço cheio');
+    assert.ok(/stripeUnitAmount\(itinerary\.price, saleCurrency\)/.test(payments), 'converte o preço pela moeda de venda');
     assert.ok(!/\/\s*12/.test(payments), 'nenhuma divisão de preço no backend');
 });
 
@@ -141,7 +142,7 @@ test('23/24. success_url e cancel_url preservadas', () => {
 });
 
 test('25. metadata mantém o necessário e não grava mais escolha cosmética de UI', () => {
-    assert.ok(/metadata: \{ itineraryId, travelerId, source: source \|\| '' \}/.test(payments));
+    assert.ok(/itineraryId,\s*travelerId,\s*source: source \|\| ''/.test(payments));
     assert.ok(!/metadata\?\.paymentMethod/.test(payments), 'o método real vem do objeto Stripe');
     assert.ok(/resolveStripePaymentMethod\(session\)/.test(payments));
 });
