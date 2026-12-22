@@ -1,3 +1,5 @@
+import {LinkRow} from '../src/components/v6';
+import {Studio,StudioHeading} from '../src/components/v6/Studio';
 /**
  * VAMO Mobile — "Settings" do roteirista.
  * Primeira versão: identidade do criador (nome/avatar/verificação), atalhos
@@ -32,22 +34,14 @@ const VERIFICATION_LABEL: Record<string, { label: string; color: string }> = {
 };
 
 function Row({ icon, title, hint, onPress, tone }: { icon: string; title: string; hint: string; onPress: () => void; tone?: string }) {
-    const color = tone ?? theme.colors.primary;
-    return (
-        <TouchableOpacity style={s.row} activeOpacity={0.8} onPress={onPress}>
-            <View style={[s.rowIcon, { backgroundColor: color + '12' }]}>
-                <Ionicons name={icon as any} size={20} color={color} />
-            </View>
-            <View style={{ flex: 1 }}>
-                <Text style={s.rowTitle}>{title}</Text>
-                <Text style={s.rowHint}>{hint}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.text.tertiary} />
-        </TouchableOpacity>
-    );
+    return <LinkRow title={title} sub={hint} onPress={onPress}/>;
 }
 
 export default function CreatorSettingsScreen() {
+    return <Studio><Content /></Studio>;
+}
+
+function Content() {
     const router = useRouter();
     const { page } = useDesktop();
     const { user, isAuthenticated, isLoading } = useAuth();
@@ -128,7 +122,7 @@ export default function CreatorSettingsScreen() {
 }
 
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.background },
+    container: { flex: 1, backgroundColor: '#fbfaf6' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     scroll: { paddingHorizontal: 16, paddingTop: 6 },
     maxWidth: { width: '100%', maxWidth: DASHBOARD_MAX_WIDTH, alignSelf: 'center' },

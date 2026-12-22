@@ -1,3 +1,4 @@
+import {Btn, C, Ic, Small, T, DISPLAY, Box, H3, P} from '../src/components/v6';
 /**
  * VAMO Mobile — Wizard COMPLETO de Criação de Roteiro
  *
@@ -558,24 +559,14 @@ export default function NewItineraryScreen() {
                 </View>
             </Modal>
 
-            {/* Header */}
-            <View style={[s.header, isDesktop && s.headerDesktop]}>
-                <TouchableOpacity onPress={goBack} style={s.headerBtn}>
-                    <Ionicons name={step === 1 ? 'close' : 'chevron-back'} size={24} color={theme.colors.text.primary} />
-                </TouchableOpacity>
-                <View style={{ flex: 1, alignItems: 'center' }}>
-                    <Text style={s.headerLabel}>{STEP_LABEL_MAP[stepKey]}</Text>
-                    <Text style={s.headerStep}>
-                        {isEdit ? 'Edit itinerary · ' : ''}Step {step} of {totalSteps} · Score {score}
-                    </Text>
-                </View>
-                <TouchableOpacity onPress={saveDraft} style={s.headerBtn} disabled={saving}>
-                    {saving
-                        ? <ActivityIndicator size="small" color={theme.colors.primary} />
-                        : <Ionicons name="save-outline" size={22} color={theme.colors.primary} />}
-                </TouchableOpacity>
+            <View style={[s.header,isDesktop&&s.headerDesktop,{backgroundColor:C.paper,borderBottomColor:C.line}]}>
+              <TouchableOpacity accessibilityLabel="Back" onPress={goBack} style={s.headerBtn}><Ic name="ArrowLeft"/></TouchableOpacity>
+              <View style={{flex:1,paddingHorizontal:10}}>
+                <T style={{fontFamily:DISPLAY,fontSize:24,lineHeight:27}}>{STEP_LABEL_MAP[stepKey]}</T>
+                <Small>{isEdit?'Edit itinerary · ':''}Step {step} of {totalSteps} · Score {score}</Small>
+              </View>
+              <Btn label="Save draft" soft loading={saving} disabled={saving} onPress={saveDraft}/>
             </View>
-
             <ProgressBar step={step} total={totalSteps} />
 
             <KeyboardAvoidingView
@@ -589,6 +580,7 @@ export default function NewItineraryScreen() {
                     contentContainerStyle={[s.scrollContent, content]}
                     keyboardShouldPersistTaps="handled"
                 >
+                    <Box>
                     {stepKey === 'identity'     && <StepIdentity     form={form} update={updateForm} />}
                     {stepKey === 'proof'        && <StepProof        form={form} update={updateForm} token={accessToken} />}
                     {stepKey === 'commerce'     && <StepCommerce     form={form} update={updateForm} />}
@@ -613,6 +605,7 @@ export default function NewItineraryScreen() {
                             scrollRef.current?.scrollTo({ y: 0, animated: true });
                         }
                     }} />}
+                </Box>
                 </ScrollView>
             </KeyboardAvoidingView>
 
@@ -1523,14 +1516,6 @@ function StepCommerce({ form, update }: StepProps) {
                 </Text>
             </View>
 
-            {/* Acesso offline — característica automática do produto */}
-            <View style={s.commerceOfflineCard}>
-                <Ionicons name="wifi-outline" size={16} color={theme.colors.primary} style={{ marginTop: 1 }} />
-                <Text style={s.commerceOfflineText}>
-                    <Text style={{ fontWeight: '700', color: theme.colors.primary }}>Offline Access: </Text>
-                    After purchase, travelers can open the full itinerary even without an internet connection.
-                </Text>
-            </View>
         </View>
     );
 }
@@ -1869,7 +1854,7 @@ function ModuleStepHeader({
                 </View>
                 <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                        <Text style={s.moduleStepTitle}>{title}</Text>
+                        <H3 first>{title}</H3>
                         <View style={required ? s.moduleStepBadgeReq : s.moduleStepBadgeOpt}>
                             <Text style={required ? s.moduleStepBadgeReqText : s.moduleStepBadgeOptText}>
                                 {required ? 'Required' : 'Optional'}
@@ -2881,8 +2866,8 @@ interface StepProps {
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
     return (
         <View style={{ marginBottom: 12 }}>
-            <Text style={s.stepTitle}>{title}</Text>
-            {subtitle && <Text style={s.stepHint}>{subtitle}</Text>}
+            <H3 first>{title}</H3>
+            {subtitle && <P>{subtitle}</P>}
         </View>
     );
 }
@@ -3016,7 +3001,7 @@ function deserializeFromApi(data: any): ItineraryFormState {
         promoPrice: data.promoPrice ?? undefined,
         immediateAccess: data.immediateAccess ?? true,
         lifetimeAccess: data.lifetimeAccess ?? true,
-        offlineDownload: data.offlineDownload ?? true,
+        offlineDownload: false,
         allowPdf: data.allowPdf ?? false,
         allowShare: data.allowShare ?? true,
         productType: data.productType || 'DIGITAL',
@@ -3061,7 +3046,7 @@ function deserializeFromApi(data: any): ItineraryFormState {
 // ═══════════════════════════════════════════════════════════════════
 
 const s = StyleSheet.create({
-    root: { flex: 1, backgroundColor: theme.colors.background },
+    root: { flex: 1, backgroundColor: C.paper },
     authState: {
         alignItems: 'center',
         justifyContent: 'center',
