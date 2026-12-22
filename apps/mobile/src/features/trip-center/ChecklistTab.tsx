@@ -1,3 +1,5 @@
+import { uniqueChecklist } from './uniqueChecklist';
+import { Btn, C, H3, T, Ic, Small } from '../../components/v6';
 /**
  * ChecklistTab separa itens originais e pessoais. Itens do criador só
  * podem ser marcados; itens do viajante têm CRUD completo.
@@ -7,16 +9,8 @@
  */
 
 import React, { useMemo, useRef, useState } from 'react';
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    StyleSheet,
-    ActivityIndicator,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, TouchableOpacity } from 'react-native';
 
-import { theme } from '../../theme/theme';
 import { haptics } from '../../services/haptics';
 import { notify } from '../../utils/notify';
 import { confirm } from '../../utils/confirm';
@@ -27,15 +21,16 @@ import {
     type TravelerChecklistItem,
 } from '../../services/tripCenter';
 import AddChecklistItemModal from './AddChecklistItemModal';
-import EmptyState from './EmptyState';
 
 // Tipos amplos para aceitar tanto o shape vindo do roteiro quanto strings puras.
-type CreatorChecklistItem = string | {
-    id?: string;
-    text?: string;
-    item?: string;
-    category?: string;
-};
+type CreatorChecklistItem =
+    | string
+    | {
+          id?: string;
+          text?: string;
+          item?: string;
+          category?: string;
+      };
 
 export interface ChecklistTabProps {
     itineraryId: string;
@@ -66,6 +61,7 @@ interface UnifiedItem {
     origin: 'creator' | 'traveler';
     /** Para creator: chave estável pra usar em overrides ("id:..."/"idx:..."). */
     creatorKey?: string;
+    keys?: string[];
     /** Para traveler: referência ao TravelerChecklistItem original. */
     travelerRef?: TravelerChecklistItem;
     item: string;
@@ -146,9 +142,6 @@ export default function ChecklistTab({
     const [editing, setEditing] = useState<EditTarget | null>(null);
     const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
     const pendingIdsRef = useRef<Set<string>>(new Set());
-    // Modo edição único — read-only por padrão, ações discretas só
-    // aparecem quando o usuário toca em "Editar". Mesmo padrão das Dicas.
-    const [editMode, setEditMode] = useState(false);
 
     // Normaliza creator items uma vez. Aceita string pura (legado) ou
     // objeto com { id, category, item/text }.
@@ -157,10 +150,7 @@ export default function ChecklistTab({
             .map((raw, idx) => {
                 const text = normalizeCreatorText(raw);
                 if (!text) return null;
-                const key =
-                    typeof raw === 'object' && raw?.id
-                        ? `id:${raw.id}`
-                        : `idx:${idx}`;
+                const key = typeof raw === 'object' && raw?.id ? `id:${raw.id}` : `idx:${idx}`;
                 const category = normalizeCreatorCategory(raw);
                 return { key, text, category };
             })
@@ -171,14 +161,15 @@ export default function ChecklistTab({
     const unified = useMemo<UnifiedItem[]>(() => {
         const out: UnifiedItem[] = [];
 
-        for (const row of creatorRows) {
+        for (const row of uniqueChecklist(creatorRows)) {
             out.push({
                 id: `creator:${row.key}`,
                 origin: 'creator',
                 creatorKey: row.key,
                 item: row.text,
                 category: row.category,
-                completed: !!creatorProgress[row.key],
+                keys: row.keys,
+                completed: row.keys.some((k) => creatorProgress[k]),
             });
         }
 
@@ -215,11 +206,13 @@ export default function ChecklistTab({
 
     const markPending = (id: string, on: boolean) => {
         const immediate = new Set(pendingIdsRef.current);
-        if (on) immediate.add(id); else immediate.delete(id);
+        if (on) immediate.add(id);
+        else immediate.delete(id);
         pendingIdsRef.current = immediate;
-        setPendingIds(prev => {
+        setPendingIds((prev) => {
             const next = new Set(prev);
-            if (on) next.add(id); else next.delete(id);
+            if (on) next.add(id);
+            else next.delete(id);
             return next;
         });
     };
@@ -230,7 +223,8 @@ export default function ChecklistTab({
         if (u.origin === 'creator' && u.creatorKey) {
             if (creatorProgressPending || pendingIdsRef.current.has(u.id)) return;
             haptics.light();
-            const next = { ...creatorProgress, [u.creatorKey]: !creatorProgress[u.creatorKey] };
+            const next = { ...creatorProgress };
+            for (const key of u.keys ?? [u.creatorKey]) next[key] = !u.completed;
             markPending(u.id, true);
             try {
                 await onUpdateCreatorProgress?.(next);
@@ -247,17 +241,17 @@ export default function ChecklistTab({
             if (pendingIdsRef.current.has(u.id)) return;
             haptics.light();
             const prev = items;
-            const next = items.map(x => x.id === it.id ? { ...x, completed: !x.completed } : x);
+            const next = items.map((x) => (x.id === it.id ? { ...x, completed: !x.completed } : x));
             onItemsChange(next);
             markPending(u.id, true);
             try {
                 const saved = await updateChecklistItem(itineraryId, it.id, { completed: !it.completed }, token);
-                onItemsChange(next.map(x => x.id === it.id ? saved : x));
+                onItemsChange(next.map((x) => (x.id === it.id ? saved : x)));
                 haptics.success();
             } catch (e: any) {
                 onItemsChange(prev);
                 haptics.error();
-                notify({ title: 'Couldn\'t save', message: e?.message || 'Please try again.', variant: 'error' });
+                notify({ title: "Couldn't save", message: e?.message || 'Please try again.', variant: 'error' });
             } finally {
                 markPending(u.id, false);
             }
@@ -272,19 +266,19 @@ export default function ChecklistTab({
             if (target.origin === 'traveler' && token) {
                 const ref = target.ref;
                 const prev = items;
-                const next = items.map(x =>
+                const next = items.map((x) =>
                     x.id === ref.id ? { ...x, category: payload.category, item: payload.item } : x,
                 );
                 onItemsChange(next);
                 try {
                     const saved = await updateChecklistItem(itineraryId, ref.id, payload, token);
-                    onItemsChange(next.map(x => x.id === ref.id ? saved : x));
+                    onItemsChange(next.map((x) => (x.id === ref.id ? saved : x)));
                     haptics.success();
                     setEditing(null);
                 } catch (e: any) {
                     onItemsChange(prev);
                     haptics.error();
-                    notify({ title: 'Couldn\'t save', message: e?.message || 'Please try again.', variant: 'error' });
+                    notify({ title: "Couldn't save", message: e?.message || 'Please try again.', variant: 'error' });
                     throw e;
                 }
                 return;
@@ -316,7 +310,7 @@ export default function ChecklistTab({
         } catch (e: any) {
             onItemsChange(prev);
             haptics.error();
-            notify({ title: 'Couldn\'t add', message: e?.message || 'Please try again.', variant: 'error' });
+            notify({ title: "Couldn't add", message: e?.message || 'Please try again.', variant: 'error' });
             throw e;
         }
     };
@@ -346,8 +340,8 @@ export default function ChecklistTab({
             const it = u.travelerRef;
             haptics.light();
             const prev = items;
-            const idx = items.findIndex(x => x.id === it.id);
-            const next = items.filter(x => x.id !== it.id);
+            const idx = items.findIndex((x) => x.id === it.id);
+            const next = items.filter((x) => x.id !== it.id);
             onItemsChange(next);
             try {
                 await deleteChecklistItem(itineraryId, it.id, token);
@@ -358,7 +352,7 @@ export default function ChecklistTab({
                 restored.splice(Math.max(0, idx), 0, it);
                 onItemsChange(restored.length === next.length ? prev : restored);
                 haptics.error();
-                notify({ title: 'Couldn\'t remove', message: e?.message || 'Please try again.', variant: 'error' });
+                notify({ title: "Couldn't remove", message: e?.message || 'Please try again.', variant: 'error' });
             }
         }
     };
@@ -370,291 +364,126 @@ export default function ChecklistTab({
     };
 
     /** Initial values pro modal de add/edit. */
-    const editingInitial = editing
-        ? { category: editing.ref.category, item: editing.ref.item }
-        : null;
+    const editingInitial = editing ? { category: editing.ref.category, item: editing.ref.item } : null;
 
-    const hasAnyItem = unified.length > 0;
+    const [remaining, setRemaining] = useState(false);
+    const count = unified.filter((u) => u.completed).length;
     return (
-        <View>
-            <View style={styles.group}>
-                <View style={styles.groupHeaderRow}>
-                    <Text style={styles.groupTitle}>Trip checklist</Text>
-                    <View style={styles.groupHeaderActions}>
-                        {canEdit && items.length > 0 ? (
-                            <TouchableOpacity
-                                style={[styles.editToggleBtn, editMode && styles.editToggleBtnActive]}
-                                onPress={() => {
-                                    haptics.selection();
-                                    setEditMode(prev => !prev);
-                                }}
-                                activeOpacity={0.85}
-                                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                                accessibilityLabel={editMode ? 'Done editing' : 'Edit items'}
-                            >
-                                <Ionicons
-                                    name={editMode ? 'checkmark' : 'pencil'}
-                                    size={12}
-                                    color={editMode ? '#fff' : theme.colors.primary}
-                                />
-                                <Text
-                                    style={[
-                                        styles.editToggleLabel,
-                                        editMode && styles.editToggleLabelActive,
-                                    ]}
-                                >
-                                    {editMode ? 'Done' : 'Edit'}
-                                </Text>
-                            </TouchableOpacity>
-                        ) : null}
-                        {canEdit && (
-                            <TouchableOpacity onPress={openAdd} style={styles.addBtn} activeOpacity={0.85}>
-                                <Ionicons name="add" size={16} color="#fff" />
-                                <Text style={styles.addBtnLabel}>Add</Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                </View>
-                {editMode && hasAnyItem ? (
-                    <Text style={styles.editModeHint}>
-                        Tap the pencil to edit, the trash can to remove.
-                    </Text>
-                ) : null}
-
-                {!hasAnyItem ? (
-                    <EmptyState
-                        icon="checkbox-outline"
-                        title="Start your checklist"
-                        text="Note what matters to you on this trip — documents, packing, small tasks."
-                        ctaLabel={canEdit ? 'Add first item' : undefined}
-                        onCta={canEdit ? openAdd : undefined}
-                        disabled={!canEdit}
-                    />
-                ) : (
-                    grouped.map(([cat, list]) => {
-                        const [origin, categoryLabel] = cat.split('|');
-                        return (
-                        <View key={cat} style={styles.subgroup}>
-                            <Text style={styles.subgroupLabel}>
-                                {origin === 'creator' ? 'FROM ITINERARY' : 'MY CHECKLIST'} · {categoryLabel}
-                            </Text>
-                            {list.map(u => {
-                                // Pending só faz sentido pra traveler item.
-                                const pending = pendingIds.has(u.id)
-                                    || (u.origin === 'creator' && creatorProgressPending);
-                                // ESTRUTURA ACHATADA OBRIGATÓRIA — TouchableOpacity
-                                // aninhado quebrava o tap da lixeira no Expo Web.
-                                // Toggle é UM sub-TouchableOpacity; ações são
-                                // SIBLINGS, não filhos.
-                                return (
-                                    <View key={u.id} style={styles.row}>
-                                        <TouchableOpacity
-                                            style={styles.toggleArea}
-                                            onPress={() => { void handleToggle(u); }}
-                                            onLongPress={u.origin === 'traveler' ? () => handleEdit(u) : undefined}
-                                            activeOpacity={0.7}
-                                            disabled={!canEdit || pending}
-                                            accessibilityLabel={
-                                                u.completed
-                                                    ? `Uncheck ${u.item}`
-                                                    : `Check ${u.item}`
-                                            }
-                                        >
-                                            <View style={[styles.check, u.completed && styles.checkActive]}>
-                                                {u.completed && <Ionicons name="checkmark" size={14} color="#fff" />}
-                                            </View>
-                                            <Text
-                                                style={[styles.rowText, u.completed && styles.rowTextChecked]}
-                                                numberOfLines={3}
-                                            >
-                                                {u.item}
-                                            </Text>
-                                        </TouchableOpacity>
-                                        {canEdit && pending && (
-                                            <View style={styles.rowActions}>
-                                                <ActivityIndicator size="small" color={theme.colors.primary} />
-                                            </View>
-                                        )}
-                                        {canEdit && u.origin === 'traveler' && !pending && editMode && (
-                                            <View style={styles.rowActions}>
-                                                <TouchableOpacity
-                                                    onPress={() => handleEdit(u)}
-                                                    hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                                                    style={styles.actionBtn}
-                                                    accessibilityLabel="Edit item"
-                                                >
-                                                    <Ionicons name="pencil" size={16} color={theme.colors.primary} />
-                                                </TouchableOpacity>
-                                                <TouchableOpacity
-                                                    onPress={() => { void handleDelete(u); }}
-                                                    hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                                                    style={[styles.actionBtn, styles.actionBtnDanger]}
-                                                    accessibilityLabel="Delete item"
-                                                >
-                                                    <Ionicons name="trash-outline" size={16} color={theme.colors.error} />
-                                                </TouchableOpacity>
-                                            </View>
-                                        )}
-                                    </View>
-                                );
-                            })}
-                        </View>
-                    )})
-                )}
+        <View style={{ gap: 14 }}>
+            <H3 first>Trip checklist</H3>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <T>
+                    {count} of {unified.length}
+                </T>
+                <Btn
+                    soft
+                    label={remaining ? 'Show all' : 'Show remaining'}
+                    onPress={() => setRemaining(!remaining)}
+                />
             </View>
-
+            <View style={{ height: 8, backgroundColor: C.soft, borderRadius: 4 }}>
+                <View
+                    style={{
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: C.green,
+                        width: `${(100 * count) / (unified.length || 1)}%`,
+                    }}
+                />
+            </View>
+            {grouped.map(([group, rows]) => {
+                const visible = rows.filter((u) => !remaining || !u.completed);
+                if (!visible.length) return null;
+                return (
+                    <View key={group}>
+                        <Small>
+                            {group.startsWith('creator|') ? 'From itinerary' : 'My checklist'} · {group.split('|')[1]}
+                        </Small>
+                        {visible.map((u) => {
+                            const pending =
+                                pendingIds.has(u.id) || (u.origin === 'creator' && creatorProgressPending);
+                            return (
+                                <View
+                                    key={u.id}
+                                    style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        borderBottomColor: C.line,
+                                        borderBottomWidth: 1,
+                                    }}
+                                >
+                                    <TouchableOpacity
+                                        accessibilityRole="checkbox"
+                                        accessibilityLabel={u.item}
+                                        accessibilityState={{ checked: u.completed }}
+                                        style={{
+                                            flex: 1,
+                                            minHeight: 44,
+                                            paddingVertical: 12,
+                                            flexDirection: 'row',
+                                            gap: 10,
+                                            alignItems: 'flex-start',
+                                        }}
+                                        onPress={() => void handleToggle(u)}
+                                        disabled={!canEdit || pending}
+                                    >
+                                        <View
+                                            style={{
+                                                width: 22,
+                                                height: 22,
+                                                borderWidth: 1,
+                                                borderRadius: 4,
+                                                borderColor: C.green,
+                                                backgroundColor: u.completed ? C.green : C.paper,
+                                            }}
+                                        >
+                                            {u.completed && <Ic name="Check" color="#fff" />}
+                                        </View>
+                                        <T
+                                            style={{
+                                                flex: 1,
+                                                textDecorationLine: u.completed ? 'line-through' : 'none',
+                                            }}
+                                        >
+                                            {u.item}
+                                        </T>
+                                    </TouchableOpacity>
+                                    {u.origin === 'traveler' && canEdit && (
+                                        <>
+                                            <TouchableOpacity
+                                                disabled={pending}
+                                                style={{ padding: 12 }}
+                                                onPress={() => handleEdit(u)}
+                                            >
+                                                <T>Edit</T>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity
+                                                disabled={pending}
+                                                style={{ padding: 12 }}
+                                                accessibilityLabel={'Remove ' + u.item}
+                                                onPress={() => void handleDelete(u)}
+                                            >
+                                                <Ic name="X" />
+                                            </TouchableOpacity>
+                                        </>
+                                    )}
+                                </View>
+                            );
+                        })}
+                    </View>
+                );
+            })}
+            {!!count && count === unified.length && <T>All packed. Enjoy your trip!</T>}
+            {canEdit && <Btn label="+ Add item" onPress={openAdd} />}
             <AddChecklistItemModal
                 visible={modalVisible}
-                onClose={() => { setModalVisible(false); setEditing(null); }}
+                onClose={() => {
+                    setModalVisible(false);
+                    setEditing(null);
+                }}
                 onSave={handleAdd}
                 initial={editingInitial}
             />
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    group: {
-        marginTop: 14,
-    },
-    groupHeaderRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 4,
-    },
-    groupTitle: {
-        fontSize: 15,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-    },
-    groupHint: {
-        fontSize: 12,
-        color: theme.colors.text.secondary,
-        marginBottom: 8,
-    },
-    addBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 999,
-        backgroundColor: theme.colors.primary,
-    },
-    addBtnLabel: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: '#fff',
-    },
-    groupHeaderActions: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    editToggleBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 10,
-        paddingVertical: 7,
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: theme.colors.primary + '38',
-        backgroundColor: theme.colors.primary + '10',
-    },
-    editToggleBtnActive: {
-        backgroundColor: theme.colors.primary,
-        borderColor: theme.colors.primary,
-    },
-    editToggleLabel: {
-        fontSize: 11.5,
-        fontWeight: '700',
-        color: theme.colors.primary,
-    },
-    editToggleLabelActive: {
-        color: '#fff',
-    },
-    editModeHint: {
-        fontSize: 11,
-        color: theme.colors.text.tertiary,
-        marginTop: 4,
-        marginBottom: 4,
-        marginLeft: 2,
-        fontStyle: 'italic',
-    },
-    subgroup: {
-        marginTop: 10,
-    },
-    subgroupLabel: {
-        fontSize: 11,
-        fontWeight: '800',
-        color: theme.colors.primaryDark,
-        textTransform: 'uppercase',
-        letterSpacing: 0.4,
-        marginBottom: 6,
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        borderRadius: 14,
-        backgroundColor: theme.colors.surfaceLight,
-        marginBottom: 6,
-        minHeight: 44,
-    },
-    // Área tocável que dispara toggleTraveler (marcar/desmarcar). Fica
-    // dentro do row mas é SIBLING dos botões de ação — assim o tap nas
-    // ações não dispara o toggle. `flex: 1` ocupa o espaço sobrando após
-    // os botões de ação.
-    toggleArea: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingVertical: 6,
-        minHeight: 32,
-    },
-    check: {
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        borderWidth: 1.5,
-        borderColor: theme.colors.border,
-        backgroundColor: '#fff',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    checkActive: {
-        backgroundColor: theme.colors.primary,
-        borderColor: theme.colors.primary,
-    },
-    rowText: {
-        flex: 1,
-        fontSize: 14,
-        color: theme.colors.text.primary,
-        lineHeight: 18,
-    },
-    rowTextChecked: {
-        textDecorationLine: 'line-through',
-        color: theme.colors.text.tertiary,
-    },
-    rowActions: {
-        flexDirection: 'row',
-        gap: 8,
-        alignItems: 'center',
-    },
-    actionBtn: {
-        width: 32,
-        height: 32,
-        borderRadius: 8,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: theme.colors.glass.primary,
-    },
-    actionBtnDanger: {
-        backgroundColor: theme.colors.error + '14',
-    },
-});

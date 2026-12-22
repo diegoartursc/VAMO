@@ -46,6 +46,7 @@ import FilesTab from './FilesTab';
 type Tab = 'checklist' | 'files';
 
 export interface TripCenterProps {
+    panel?: Tab;
     /** Mantido para compat futura — backend ignora hoje. */
     purchaseId?: string;
     itineraryId: string;
@@ -62,6 +63,7 @@ export interface TripCenterProps {
 }
 
 export default function TripCenter({
+    panel,
     itineraryId,
     creatorChecklist,
     canEdit,
@@ -163,7 +165,8 @@ export default function TripCenter({
     };
 
     return (
-        <View style={styles.card}>
+        <View style={panel ? undefined : styles.card}>
+            {!panel && <>
             <View style={styles.headerRow}>
                 <View style={styles.headerIcon}>
                     <Ionicons name="briefcase" size={18} color={theme.colors.primary} />
@@ -212,6 +215,7 @@ export default function TripCenter({
                 </TouchableOpacity>
             </View>
 
+            </>}
             {!effectiveCanEdit && (
                 <View style={styles.readOnlyBanner}>
                     <Ionicons name="lock-closed-outline" size={14} color={theme.colors.text.secondary} />
@@ -243,7 +247,7 @@ export default function TripCenter({
                 <View style={styles.loadingWrap}>
                     <ActivityIndicator color={theme.colors.primary} />
                 </View>
-            ) : tab === 'checklist' ? (
+            ) : (panel ?? tab) === 'checklist' ? (
                 <ChecklistTab
                     itineraryId={itineraryId}
                     token={accessToken}
