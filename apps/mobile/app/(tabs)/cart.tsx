@@ -213,17 +213,16 @@ export default function CartScreen() {
                                 </P>
                             )}
                             {items.map((item) => (
-                                <View key={item.id} style={styles.line}>
+                                <View key={item.id} style={styles.item}><View style={styles.line}>
                                     <View style={{ flex: 1, minWidth: 0 }}>
                                         <LinkRow
                                             image={getCoverImages(item)[0] ?? ''}
+                                            last
                                             title={item.destination || item.title}
                                             sub={item.available
                                                 ? [
                                                     item.duration > 0 && `${item.duration} ${item.duration === 1 ? 'day' : 'days'}`,
                                                     item.country,
-                                                    `By ${item.creator.name}`,
-                                                    item.lifetimeAccess && 'Lifetime access',
                                                 ].filter(Boolean).join(' · ')
                                                 : 'We couldn\'t confirm right now.'}
                                             right={item.available ? formatPrice(item.price) : undefined}
@@ -232,6 +231,8 @@ export default function CartScreen() {
                                         />
                                     </View>
                                     <Btn soft label="Remove" onPress={() => handleRemove(item)} accessibilityLabel={`Remove ${item.title} from cart`} />
+                                </View>
+                                <Small>{[`By ${item.creator.name}`, item.lifetimeAccess && 'Lifetime access'].filter(Boolean).join(' · ')}</Small>
                                 </View>
                             ))}
                             {items.length > 1 && (
@@ -279,6 +280,7 @@ function Total({ amount }: { amount: number }) {
 }
 
 const styles = StyleSheet.create({
+    item: { paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.line },
     line: { flexDirection: 'row', alignItems: 'center', gap: 14 },
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 16 },
     total: { fontFamily: SANS, fontSize: 20, color: C.ink },

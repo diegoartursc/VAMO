@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
     ArrowLeft, ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Bell, BookOpen, CalendarDays, Camera, Check,
-    ChevronLeft, ChevronRight, Clock, Compass, Heart, Map, MapPin, Search, ShieldCheck, ShoppingCart,
+    ChevronLeft, ChevronRight, Clock, Compass, Heart, LockKeyhole, Map, MapPin, Search, ShieldCheck, ShoppingCart,
     SlidersHorizontal, Star, UserRound, Utensils, X,
 } from 'lucide-react-native';
 import VamoLogo from '../common/VamoLogo';
@@ -54,7 +54,7 @@ export function useV6() {
 // ─── Ícones (Lucide, traço 1.7, como no assets.js) ────────────
 const ICONS = {
     ArrowLeft, ArrowRight, ArrowUpRight, Backpack, BadgeCheck, Bell, BookOpen, CalendarDays, Camera, Check,
-    ChevronLeft, ChevronRight, Clock, Compass, Heart, Map, MapPin, Search, ShieldCheck, ShoppingCart,
+    ChevronLeft, ChevronRight, Clock, Compass, Heart, LockKeyhole, Map, MapPin, Search, ShieldCheck, ShoppingCart,
     SlidersHorizontal, Star, UserRound, Utensils, X,
 };
 export type V6Icon = keyof typeof ICONS;
@@ -434,7 +434,7 @@ export function MobileHeader({ height = 72, transparent }: { height?: number; tr
     const { pad, topMenu } = useV6();
     if (topMenu) return null;
     return (
-        <View style={[styles.header, { height: height + insets.top, paddingTop: insets.top, paddingHorizontal: pad }, transparent && { backgroundColor: 'transparent' }]}>
+        <View style={[styles.header, { height: height + insets.top, paddingTop: insets.top, paddingHorizontal: transparent ? 0 : pad }, transparent && { backgroundColor: 'transparent' }]}>
             <TouchableOpacity onPress={() => router.push('/')} accessibilityRole="link" accessibilityLabel="VAMO home">
                 <VamoLogo size={98} />
             </TouchableOpacity>

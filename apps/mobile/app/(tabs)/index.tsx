@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 
 import { useSearch } from '../../src/hooks/useSearch';
 import { analytics } from '../../src/services/analytics';
@@ -11,6 +11,7 @@ import {
 import { ErrorState } from '../../src/components/common/ErrorState';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import DecisionAssistant from '../../src/components/home/DecisionAssistant';
+import { isFirstVisit, markWelcomeSeen } from '../../src/features/welcome/firstVisit';
 import { HomeHero } from '../../src/components/home/HomeHero';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import {
@@ -21,7 +22,18 @@ import {
 const SECTION_SIZE = 4;
 
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
-export default function HomeScreen() {
+/** Primeira visita no navegador passa antes pela página de boas-vindas. */
+export default function HomeRoute() {
+    const firstVisit = isFirstVisit();
+    useEffect(() => {
+        // Chegou à Home sem precisar da página (link direto, sessão salva):
+        // não mostrar depois, no meio do uso.
+        if (!firstVisit) markWelcomeSeen();
+    }, [firstVisit]);
+    return firstVisit ? <Redirect href="/welcome" /> : <HomeScreen />;
+}
+
+function HomeScreen() {
     const router = useRouter();
     const {
         applyFilters,

@@ -9,13 +9,12 @@
  * trocar a persistência local por chamada autenticada e hidratar daqui.
  */
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch, ActivityIndicator } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
-import { ScreenHeader } from '../../src/components/common/ScreenHeader';
-import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { Box, Btn, C, H3, Head, Loading, P, Page, Small, T } from '../../src/components/v6';
 
 const PREFS_KEY_PREFIX = '@vamo_notification_prefs';
 const keyFor = (travelerId?: string | null) => travelerId ? `${PREFS_KEY_PREFIX}:${travelerId}` : null;
@@ -39,7 +38,7 @@ const PREF_ITEMS: PrefItem[] = [
 ];
 
 export default function NotificationsScreen() {
-    const { content, page } = useDesktop('reading');
+    const router = useRouter();
     const { user, isAuthenticated, isLoading } = useAuth();
     const isCreator = !!user?.creatorId;
 
@@ -83,76 +82,52 @@ export default function NotificationsScreen() {
     };
 
     return (
-        <View style={[s.container, page]}>
-            <ScreenHeader title="Notifications" subtitle="How VAMO keeps you posted." />
-            <ScrollView contentContainerStyle={[s.scroll, content]}>
-                {!hydrated ? (
-                    <View style={s.center}><ActivityIndicator color={theme.colors.primary} /></View>
-                ) : !isAuthenticated && !isLoading ? (
-                    <Text style={s.notice}>Sign in to your account to set up notifications.</Text>
-                ) : (
-                    <>
-                        <Text style={s.sectionTitle}>By email, always</Text>
-                        <View style={[s.card, s.infoCard]}>
-                            <Text style={s.infoText}>
-                                Essential updates always arrive at your account email: purchase confirmation,
-                                security (password reset and change) and answers to your questions.
-                                {isCreator ? ' As a creator, you also get sales, approved itineraries or requested changes, new questions and new reviews.' : ''}
-                            </Text>
-                        </View>
-                        <Text style={s.sectionTitle}>In-app preferences (coming soon)</Text>
-                        <View style={s.card}>
-                            {visibleItems.map((item, idx) => (
-                                <View
-                                    key={item.key}
-                                    style={[s.row, idx === visibleItems.length - 1 && s.rowLast]}
-                                >
-                                    <View style={s.rowText}>
-                                        <Text style={s.rowTitle}>{item.title}</Text>
-                                        <Text style={s.rowDesc}>{item.description}</Text>
-                                    </View>
-                                    <Switch
-                                        value={!!prefs[item.key]}
-                                        onValueChange={() => toggle(item.key)}
-                                        trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
-                                        thumbColor="#fff"
-                                    />
+        <Page fallback="/profile">
+            <Head title="Notifications" eyebrow="Account" />
+            {!hydrated || isLoading ? <Loading /> : !isAuthenticated ? (
+                <Box>
+                    <P>Sign in to your account to set up notifications.</P>
+                    <Btn label="Sign in" onPress={() => router.push('/login')} />
+                </Box>
+            ) : (
+                <>
+                    <Box>
+                        <H3 first>By email, always</H3>
+                        <P>
+                            Essential updates always arrive at your account email: purchase confirmation,
+                            security (password reset and change) and answers to your questions.
+                            {isCreator ? ' As a creator, you also get sales, approved itineraries or requested changes, new questions and new reviews.' : ''}
+                        </P>
+                    </Box>
+                    <Box>
+                        <H3 first>In-app preferences (coming soon)</H3>
+                        {visibleItems.map((item) => (
+                            <View key={item.key} style={styles.row}>
+                                <View style={{ flex: 1 }}>
+                                    <T>{item.title}</T>
+                                    <Small>{item.description}</Small>
                                 </View>
-                            ))}
-                        </View>
-                        <Text style={s.footnote}>
+                                <Switch
+                                    value={!!prefs[item.key]}
+                                    onValueChange={() => toggle(item.key)}
+                                    trackColor={{ false: C.line, true: C.green }}
+                                    thumbColor="#fff"
+                                    accessibilityLabel={item.title}
+                                />
+                            </View>
+                        ))}
+                        <Small>
                             These options don't control any sending yet: they're saved only on this
                             device and will take effect when the notification center arrives.
                             Essential email updates don't depend on them.
-                        </Text>
-                    </>
-                )}
-            </ScrollView>
-        </View>
+                        </Small>
+                    </Box>
+                </>
+            )}
+        </Page>
     );
 }
 
-const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.surfaceLight },
-    scroll: { padding: 20, paddingBottom: 60 },
-    center: { paddingVertical: 60, alignItems: 'center' },
-    notice: { fontSize: 14, color: theme.colors.text.secondary, textAlign: 'center', paddingVertical: 40 },
-    sectionTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.text.secondary, marginBottom: 8, marginTop: 4 },
-    infoCard: { padding: 16, marginBottom: 20 },
-    infoText: { fontSize: 14, lineHeight: 21, color: theme.colors.text.primary },
-    card: {
-        backgroundColor: theme.colors.surface,
-        borderRadius: 16, overflow: 'hidden',
-        borderWidth: 1, borderColor: theme.colors.borderLight,
-    },
-    row: {
-        flexDirection: 'row', alignItems: 'center', gap: 14,
-        paddingHorizontal: 16, paddingVertical: 16,
-        borderBottomWidth: 1, borderBottomColor: theme.colors.borderLight,
-    },
-    rowLast: { borderBottomWidth: 0 },
-    rowText: { flex: 1 },
-    rowTitle: { fontSize: 15, fontWeight: '600', color: theme.colors.text.primary },
-    rowDesc: { fontSize: 12.5, color: theme.colors.text.secondary, marginTop: 3, lineHeight: 17 },
-    footnote: { fontSize: 12, color: theme.colors.text.tertiary, marginTop: 16, lineHeight: 17, paddingHorizontal: 4 },
+const styles = StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
 });

@@ -101,7 +101,8 @@ function Volume({ trip, travelerId }: { trip: PurchasedItineraryItem; travelerId
 }
 
 export default function MyTripsScreen() {
-    const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
+    const router = useRouter();
+    const { user, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [loadError, setLoadError] = useState<string | null>(null);

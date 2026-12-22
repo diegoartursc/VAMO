@@ -69,7 +69,7 @@ export function HomeHero({ slides, onSearch, onFilters, onShortcut, onItinerary 
             <View style={{ paddingHorizontal: pad }}>
                 {topMenu
                     ? <DesktopHeader overPhoto onSearchPress={() => input.current?.focus()} />
-                    : <View style={[styles.mobileHeader, { marginHorizontal: -pad }]}><MobileHeader height={66} transparent /></View>}
+                    : <View style={styles.mobileHeader}><MobileHeader height={66} transparent /></View>}
 
                 <View style={{ paddingTop: mobile ? 42 : clamp(48, 4.6, 86), paddingBottom: mobile ? 86 : w <= 1040 ? 76 : 54 }}>
                     <Text accessibilityRole="header" style={[styles.title, { fontSize: size, lineHeight: Math.round(size * (mobile ? 1.02 : 0.94)), letterSpacing: size * -0.038 }]}>

@@ -8,7 +8,7 @@ import { useSearch } from '../../src/hooks/useSearch';
 import { SellItinerariesCard } from '../../src/components/home/SellItinerariesCard';
 import { parseQuizAnswers, sortByQuiz } from '../../src/utils/quizMatch';
 import { ItineraryGrid } from '../../src/components/cards/ItineraryCard';
-import { Blank, C, Fold, Ic, ListHead, Loading, Page, SANS, TrustLine, useV6 } from '../../src/components/v6';
+import { Blank, C, H3, Ic, ListHead, Loading, Page, SANS, Small, TrustLine, useV6, type V6Icon } from '../../src/components/v6';
 import { CATEGORIES } from '../../src/constants/categories';
 import { DEFAULT_DURATION_PRESET, getDurationRange } from '../../src/constants/durationPresets';
 import { isPublicItinerary } from '../../src/utils/searchUtils';
@@ -82,6 +82,9 @@ const sortItineraries = (itineraries: any[], sort: string | null) => {
             return list;
     }
 };
+
+/** Ícone de linha de cada nível de reputação, na ordem de CREATOR_REPUTATION_LEVELS. */
+const LEVEL_ICONS: V6Icon[] = ['UserRound', 'ShieldCheck', 'Star', 'Compass', 'BadgeCheck'];
 
 export default function ItinerariesScreen() {
     const router = useRouter();
@@ -256,10 +259,12 @@ export default function ItinerariesScreen() {
                 </View>
 
                 {/* Níveis de reputação: textos vêm de CREATOR_REPUTATION_LEVELS (fonte única). */}
-                <Fold title="Creator Reputation: what each level means">
+                <H3>Creator Reputation</H3>
+                <Small>What each level on an itinerary and creator profile means.</Small>
+                <View style={{ marginTop: 10 }}>
                     {CREATOR_REPUTATION_LEVELS.map((level, index) => (
                         <View key={level.level} style={styles.level} accessibilityRole="text">
-                            <Text style={{ fontSize: 20 }}>{level.icon}</Text>
+                            <Ic name={LEVEL_ICONS[index] ?? 'BadgeCheck'} color={C.green} />
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.levelName}>
                                     {index + 1}. {level.label}{level.manualOnly ? ' · VAMO Selection' : ''}
@@ -269,7 +274,7 @@ export default function ItinerariesScreen() {
                             </View>
                         </View>
                     ))}
-                </Fold>
+                </View>
 
                 <View style={{ marginTop: 34, marginBottom: 34 }}>
                     <SellItinerariesCard />
@@ -301,7 +306,7 @@ const styles = StyleSheet.create({
         borderRadius: 32, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff',
     },
     pillText: { fontFamily: SANS, fontSize: 13, color: C.ink },
-    level: { flexDirection: 'row', gap: 12, paddingVertical: 10 },
+    level: { flexDirection: 'row', gap: 14, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.line },
     levelName: { fontFamily: SANS, fontSize: 14, fontWeight: '600', color: C.ink },
     levelText: { fontFamily: SANS, fontSize: 13, lineHeight: 20, color: C.body, marginTop: 2 },
 });

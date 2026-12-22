@@ -92,8 +92,8 @@ export default function CreatorDetailScreen() {
                             <CreatorAvatar creator={creator} name={creator.name} size={44} />
                             <T style={styles.onPhoto}>
                                 {creator.reputation
-                                    ? `${creator.reputation.icon} ${creator.reputation.label}`
-                                    : VERIFICATION_CONFIGS[creator.verificationLevel]?.label}
+                                    ? creator.reputation.label
+                                    : VERIFICATION_CONFIGS[creator.verificationLevel as keyof typeof VERIFICATION_CONFIGS]?.label}
                                 {'\n'}Member since {creator.memberSince}
                             </T>
                         </View>

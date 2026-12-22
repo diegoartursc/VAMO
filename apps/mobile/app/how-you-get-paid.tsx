@@ -3,7 +3,6 @@
  * Comissão e prazo vêm de packages/shared/itinerary/commission.ts (fonte única).
  */
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
     PLATFORM_COMMISSION_PERCENT,
@@ -13,22 +12,17 @@ import {
     computeCreatorEarning,
     formatMoney,
 } from '@vamo/shared/itinerary';
-import { theme } from '../src/theme/theme';
-import { Icon, IconName } from '../src/components/common/Icons';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
-import { useDesktop } from '../src/hooks/useDesktop';
+import { Actions, Btn, Fold, Head, LinkRow, P, Page, Story } from '../src/components/v6';
 
 const EXAMPLE_PRICE = 26.9;
 
 interface Block {
-    icon: IconName;
     title: string;
     paragraphs: string[];
 }
 
 const BLOCKS: Block[] = [
     {
-        icon: 'wallet',
         title: `You keep ${CREATOR_SHARE_PERCENT}% of every sale`,
         paragraphs: [
             `VAMO's commission is ${PLATFORM_COMMISSION_PERCENT}% of the itinerary price. The rest is yours.`,
@@ -37,7 +31,6 @@ const BLOCKS: Block[] = [
         ],
     },
     {
-        icon: 'clock',
         title: 'When you get paid',
         paragraphs: [
             `Earnings from a sale are released ${PAYOUT_HOLD_DAYS} days after the purchase, which is the length of the refund window in our Refund Policy. This way a refund never takes back money that was already paid out.`,
@@ -45,7 +38,6 @@ const BLOCKS: Block[] = [
         ],
     },
     {
-        icon: 'shield-check',
         title: 'Set up your payout account',
         paragraphs: [
             'Go to Creator Portal → Settings → Payouts and balance and tap “Set up payouts”, then follow the steps. Stripe, our payment partner, verifies your identity and bank account. It usually takes about 10 minutes.',
@@ -54,7 +46,6 @@ const BLOCKS: Block[] = [
         ],
     },
     {
-        icon: 'info',
         title: 'Refunds and disputes',
         paragraphs: [
             'If a buyer is refunded under the Refund Policy (for example the itinerary does not match its listing), the earnings from that sale are reversed. If they were not paid out yet, they are removed from your balance.',
@@ -62,7 +53,6 @@ const BLOCKS: Block[] = [
         ],
     },
     {
-        icon: 'file',
         title: 'Fees and taxes',
         paragraphs: [
             'Card processing fees are charged by Stripe and paid by VAMO out of its commission. They are never deducted from your earnings.',
@@ -72,52 +62,24 @@ const BLOCKS: Block[] = [
 ];
 
 export default function HowYouGetPaidScreen() {
-    const { content, page } = useDesktop('reading');
     const router = useRouter();
     return (
-        <View style={[s.container, page]}>
-            <ScreenHeader title="How you get paid" subtitle="Commission, payouts and taxes for creators." />
-            <ScrollView contentContainerStyle={[s.scroll, content]}>
-                {BLOCKS.map((b) => (
-                    <View key={b.title} style={s.card}>
-                        <View style={s.cardIcon}>
-                            <Icon name={b.icon} size={20} color={theme.colors.primary} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <Text style={s.cardTitle}>{b.title}</Text>
-                            {b.paragraphs.map((p, i) => (
-                                <Text key={i} style={s.cardText}>{p}</Text>
-                            ))}
-                        </View>
-                    </View>
+        <Page fallback="/creator-settings">
+            <Story image={require('../assets/editorial/4.webp')}>
+                <Head title="Creator payouts" eyebrow="VAMO" />
+                <P>Commission, payouts and taxes for creators.</P>
+                {BLOCKS.map((block) => (
+                    <Fold key={block.title} open title={block.title}>
+                        {block.paragraphs.map((text) => <P key={text}>{text}</P>)}
+                    </Fold>
                 ))}
-
-                <TouchableOpacity onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'creators' } })}>
-                    <Text style={s.link}>Read the Creator Terms</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push('/help/contact-support')}>
-                    <Text style={s.link}>Questions about payouts? Contact support</Text>
-                </TouchableOpacity>
-            </ScrollView>
-        </View>
+                <Actions>
+                    <Btn label="Earnings" onPress={() => router.push('/creator-earnings')} />
+                    <Btn soft label="Help" onPress={() => router.push('/help')} />
+                </Actions>
+                <LinkRow title="Read the Creator Terms" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'creators' } })} />
+                <LinkRow title="Questions about payouts? Contact support" onPress={() => router.push('/help/contact-support')} />
+            </Story>
+        </Page>
     );
 }
-
-const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.surfaceLight },
-    scroll: { padding: 20, paddingBottom: 60 },
-    card: {
-        flexDirection: 'row', gap: 14,
-        backgroundColor: theme.colors.surface,
-        borderRadius: 16, padding: 16, marginBottom: 12,
-        borderWidth: 1, borderColor: theme.colors.borderLight,
-    },
-    cardIcon: {
-        width: 40, height: 40, borderRadius: 20,
-        backgroundColor: theme.colors.primary + '14',
-        alignItems: 'center', justifyContent: 'center',
-    },
-    cardTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.text.primary, marginBottom: 4 },
-    cardText: { fontSize: 13.5, color: theme.colors.text.secondary, lineHeight: 20, marginTop: 4 },
-    link: { fontSize: 14.5, fontWeight: '600', color: theme.colors.primary, marginTop: 14, textAlign: 'center' },
-});
