@@ -58,7 +58,7 @@ interface CartContextType {
     addToCart: (id: string) => Promise<void>;
     removeFromCart: (id: string) => Promise<void>;
     clearCart: () => Promise<void>;
-    reloadAvailability: () => Promise<void>;
+    reloadAvailability: () => Promise<Record<string,CartItemMeta>>;
     totalCount: number;
     availableCount: number;
     checkingErrorCount: number;
@@ -190,7 +190,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         if (ids.length === 0) {
             setItemsMeta({});
             setIsResolving(false);
-            return;
+            return {};
         }
         setIsResolving(true);
         setItemsMeta((prev) => {
@@ -246,6 +246,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
             const surviving = cartItemsRef.current.filter((id) => !toRemove.includes(id));
             await saveCart(surviving);
         }
+        return next;
     }, [saveCart]);
 
     // Roda sempre que cartItems ou ownedIds mudam (inclui a remoção automática acima).

@@ -74,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Token atual também numa ref: o logout é estável (useCallback sem deps) e
     // precisa do valor mais recente para revogar a sessão no servidor.
     const accessTokenRef = useRef<string | null>(null);
+    const previousToken = useRef<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     // ── Hidratar sessão salva no storage ─────────────────────
@@ -129,6 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         traveler: TravelerSession['traveler'],
         creator: TravelerSession['creator'],
     ) {
+        previousToken.current = null;
         setAccessToken(token);
         accessTokenRef.current = token;
         setUser({
@@ -174,25 +176,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // ── Logout ───────────────────────────────────────────────
     const logout = useCallback(async () => {
         console.log('[auth] logout — limpando sessão');
-        // Revoga no servidor antes de apagar o token local.
-        await logoutRemote(accessTokenRef.current);
+        const expired = accessTokenRef.current;
         accessTokenRef.current = null;
-        await removeStoredSession();
+        previousToken.current = null;
         setUser(null);
         setAccessToken(null);
+        await Promise.all([removeStoredSession(), logoutRemote(expired)]);
     }, []);
 
-    // ── 401 global (token expirado/inválido) ─────────────────
-    // O client de API (services/api.ts) dispara este callback APENAS quando
-    // uma requisição que ENVIOU Authorization recebeu 401 — sessão morta.
-    // Desloga para o app voltar a um estado consistente.
     useEffect(() => {
-        setOnUnauthorized(() => {
-            console.warn('[auth] 401 em chamada autenticada — sessão expirada, deslogando');
-            logout().catch((err) => console.error('[auth] erro ao deslogar após 401:', err));
+        let pending: {token:string; task:Promise<string|null>}|undefined;
+        const renew = async (token:string) => {
+            const session = await getStoredSession();
+            if(!session || session.traveler.id !== user?.travelerId || accessTokenRef.current !== token) return null;
+            // Other clients (uploads and Trip Center) may already have rotated it.
+            const tokens = session.accessToken !== token ? session : await refreshAccessToken(session.refreshToken);
+            if(accessTokenRef.current !== token) return null;
+            const latest = await getStoredSession();
+            if(accessTokenRef.current !== token || latest?.traveler.id !== session.traveler.id) return null;
+            if(!tokens){
+                if(latest.accessToken === token) await logout();
+                return null;
+            }
+            if(latest.accessToken===token) await setStoredSession({...latest,accessToken:tokens.accessToken,refreshToken:tokens.refreshToken});
+            if(accessTokenRef.current!==token)return null;
+            previousToken.current=token;
+            accessTokenRef.current=latest.accessToken===token?tokens.accessToken:latest.accessToken;
+            setAccessToken(accessTokenRef.current);
+            return accessTokenRef.current;
+        };
+        setOnUnauthorized(async (token,retried)=>{
+            if(!token || !user)return null;
+            if(token!==accessTokenRef.current)return !retried && previousToken.current===token ? accessTokenRef.current : null;
+            if(retried){await logout();return null;}
+            if(pending?.token===token)return pending.task;
+            pending={token,task:renew(token)};
+            try{return await pending.task}finally{if(pending?.token===token)pending=undefined}
         });
         return () => setOnUnauthorized(null);
-    }, [logout]);
+    }, [logout,user?.travelerId]);
 
     return (
         <AuthContext.Provider value={{

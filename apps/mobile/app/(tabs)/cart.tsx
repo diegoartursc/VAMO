@@ -19,6 +19,7 @@ interface CartItemData {
     destination: string;
     country: string;
     price: number;
+    currency?: string;
     duration: number;
     images: string[];          // URLs já normalizadas
     creator: { name: string; avatar: string };
@@ -46,6 +47,7 @@ function metaToItem(meta: CartItemMeta): CartItemData {
         title: it?.title || 'Itinerary',
         destination: it?.destination || '',
         country: it?.country || '',
+        currency: it?.currency,
         price: Number(it?.price) || 0,
         duration: Number(it?.duration) || 0,
         images: imgs.length ? imgs : [PLACEHOLDER_IMG],
@@ -60,8 +62,8 @@ function metaToItem(meta: CartItemMeta): CartItemData {
 }
 
 // ─── Helpers ────────────────────────────────────────────────────
-const formatPrice = (price: number) =>
-    price > 0 ? formatMoney(price) : 'Free';
+const formatPrice = (price: number,currency?: string) =>
+    price > 0 ? formatMoney(price,currency) : 'Free';
 
 // ════════════════════════════════════════════════════════════════
 //  SCREEN
@@ -112,13 +114,7 @@ export default function CartScreen() {
     const checkingErrorItems = items.filter((it) => it.status === 'checking_error');
     const checkingErrorCount = checkingErrorItems.length;
     const isEmpty = !loading && cartItems.length === 0;
-    const subtotal = availableItems.reduce((sum, it) => sum + it.price, 0);
-    // MVP: backend só aceita 1 compra por requisição. O CTA mostra o total
-    // de disponíveis e a quantidade real; ao tocar, abrimos checkout do
-    // primeiro com aviso quando há fila.
-    const checkoutAmount = subtotal;
-    const checkoutCount = availableItems.length;
-
+    const first = availableItems[0];
     const { mobile } = useV6();
 
     const handleRemove = async (item: CartItemData) => {
@@ -161,9 +157,9 @@ export default function CartScreen() {
      */
     const handleCheckout = async () => {
         if (availableItems.length === 0) return;
-        await reloadAvailability();
+        const refreshed = await reloadAvailability();
         const stillAvailable = cartItems
-            .map((id) => itemsMeta[id])
+            .map((id) => refreshed[id])
             .filter((m): m is CartItemMeta => !!m && m.status === 'available')
             .map(metaToItem);
         if (stillAvailable.length === 0) {
@@ -182,11 +178,15 @@ export default function CartScreen() {
                 params: { itineraryId: it.id, price: it.price.toString(), source: 'cart' },
             });
         };
+        if (first.id !== stillAvailable[0].id || first.price !== stillAvailable[0].price || first.currency !== stillAvailable[0].currency) {
+            notify({title:'Cart updated',message:'Review the updated itinerary and total before continuing.',variant:'warning'});
+            return;
+        }
         if (stillAvailable.length === 1) { proceed(stillAvailable[0]); return; }
         const ok = await confirm({
             title: 'One itinerary at a time',
             icon: 'cart-outline',
-            message: `You have ${stillAvailable.length} itineraries available, but checkout currently handles one purchase at a time. We'll start with "${stillAvailable[0].title}" for ${formatPrice(stillAvailable[0].price)}. The rest stay in your cart.`,
+            message: `You have ${stillAvailable.length} itineraries available, but checkout currently handles one purchase at a time. We'll start with "${stillAvailable[0].title}" for ${formatPrice(stillAvailable[0].price,stillAvailable[0].currency)}. The rest stay in your cart.`,
             confirmText: 'Buy first one',
         });
         if (ok) proceed(stillAvailable[0]);
@@ -232,7 +232,7 @@ export default function CartScreen() {
                                                     item.country,
                                                 ].filter(Boolean).join(' · ')
                                                 : 'We couldn\'t confirm right now.'}
-                                            right={item.available ? formatPrice(item.price) : undefined}
+                                            right={item.available ? formatPrice(item.price,item.currency) : undefined}
                                             onPress={item.available ? () => router.push(`/itinerary/${item.id}`) : undefined}
                                             accessibilityLabel={`Open ${item.title}`}
                                         />
@@ -253,19 +253,14 @@ export default function CartScreen() {
                     right={(
                         <Box>
                             <H3 first>Order summary</H3>
-                            {availableItems.length > 1 && availableItems.map((item) => (
-                                <View key={item.id} style={styles.row}>
-                                    <T style={{ flex: 1 }}>{item.title}</T>
-                                    <T>{formatPrice(item.price)}</T>
-                                </View>
-                            ))}
-                            <Total amount={subtotal} />
+                            {first && <T>{first.title}</T>}
+                            <Total amount={first?.price??0} currency={first?.currency}/>
                             {availableItems.length > 0 ? (
                                 <>
-                                    <Btn label="Continue to checkout" onPress={handleCheckout} />
+                                    <Btn label={first.price>0?'Buy one itinerary · '+formatPrice(first.price,first.currency):'Claim for free'} onPress={handleCheckout} />
                                     <P>
                                         {availableItems.length > 1
-                                            ? 'Checkout handles one itinerary at a time.'
+                                            ? 'Only this itinerary will be purchased. The rest stay in your cart.'
                                             : 'Secure payment · instant access after confirmation.'}
                                     </P>
                                 </>
@@ -280,11 +275,11 @@ export default function CartScreen() {
     );
 }
 
-function Total({ amount }: { amount: number }) {
+function Total({ amount,currency }: { amount: number;currency?:string }) {
     return (
         <View style={styles.row}>
             <Text style={styles.total}>Total</Text>
-            <Text style={[styles.total, { fontWeight: '600' }]}>{formatMoney(amount)}</Text>
+            <Text style={[styles.total, { fontWeight: '600' }]}>{formatMoney(amount,currency)}</Text>
         </View>
     );
 }
