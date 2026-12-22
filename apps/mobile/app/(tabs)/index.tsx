@@ -12,10 +12,11 @@ import { ErrorState } from '../../src/components/common/ErrorState';
 import { SearchModal } from '../../src/components/search/SearchModal';
 import DecisionAssistant from '../../src/components/home/DecisionAssistant';
 import { isFirstVisit, markWelcomeSeen } from '../../src/features/welcome/firstVisit';
+import { DestinationImageCarousel } from '../../src/components/home/DestinationImageCarousel';
 import { HomeHero } from '../../src/components/home/HomeHero';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import {
-    Blank, Btn, C, Head, Ic, LinkRow, Loading, P, Small, Story, styles, T, TrustLine, useV6,
+    Blank, Box, Btn, C, H3, Head, Ic, LinkRow, Loading, P, Small, Story, styles, T, TrustLine, useV6,
 } from '../../src/components/v6';
 
 /** Uma linha da grade no computador, duas no celular. */
@@ -51,6 +52,49 @@ function HomeScreen() {
         () => allItineraries.filter(isPublicItinerary),
         [allItineraries],
     );
+
+    const popularDestinations = useMemo(() => {
+        const normalizeKey = (s: string) =>
+            s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+        const grouped: Record<string, {
+            label: string;
+            images: string[];
+            count: number;
+            featured: number;
+            rating: number;
+        }> = Object.create(null);
+
+        publicItineraries.forEach((it) => {
+            const country = (it.country ?? '').toString().trim();
+            if (!country) return;
+            const key = normalizeKey(country);
+            if (!grouped[key]) {
+                grouped[key] = { label: country, images: [], count: 0, featured: 0, rating: 0 };
+            }
+            grouped[key].count += 1;
+            grouped[key].rating = Math.max(grouped[key].rating, it.rating ?? 0);
+            if (it.featured) grouped[key].featured += 1;
+            (it.images ?? []).filter(Boolean).forEach((img: string) => {
+                if (!grouped[key].images.includes(img)) grouped[key].images.push(img);
+            });
+        });
+
+        return Object.entries(grouped)
+            .sort((a, b) =>
+                b[1].featured - a[1].featured ||
+                b[1].count - a[1].count ||
+                b[1].rating - a[1].rating ||
+                a[1].label.localeCompare(b[1].label, 'en-US'),
+            )
+            .slice(0, 6)
+            .map(([key, data]) => ({
+                id: key.replace(/\s+/g, '-'),
+                name: data.label,
+                images: data.images.slice(0, 5),
+                count: data.count,
+            }));
+    }, [publicItineraries]);
 
     const newItineraries = useMemo(() => selectNew(publicItineraries, SECTION_SIZE), [publicItineraries]);
     const heroSlides = useMemo(() => selectHeroSlides(publicItineraries), [publicItineraries]);
@@ -170,6 +214,41 @@ function HomeScreen() {
                 </View>
 
                 <View style={{ paddingTop: mobile ? 19 : 25, paddingHorizontal: pad, paddingBottom: 80 }}>
+                    {!loading && popularDestinations.length > 0 && (
+                        <View style={{ marginBottom: 42 }}>
+                            <H3 first>Trending destinations</H3>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 20 }}>
+                                {popularDestinations.map(dest => (
+                                    <TouchableOpacity key={dest.id} accessibilityRole="button"
+                                        style={{ width: mobile ? '48%' : popularDestinations.length > 4 ? '32%' : '24%' }}
+                                        onPress={() => goToItineraries({ destination: dest.name })}>
+                                        <View style={{ aspectRatio: 1.65, borderRadius: 16, overflow: 'hidden', backgroundColor: C.soft }}>
+                                            <DestinationImageCarousel images={dest.images} />
+                                        </View>
+                                        <T style={{ marginTop: 10, fontSize: 17 }}>{dest.name}</T>
+                                        <Small>{dest.count} {dest.count === 1 ? 'itinerary' : 'itineraries'}</Small>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                            <LinkRow title="See all destinations" onPress={() => goToItineraries()} />
+                        </View>
+                    )}
+                    <H3 first>Why is VAMO different?</H3>
+                    <View style={{ flexDirection: mobile ? 'column' : 'row', gap: 14, marginBottom: 42 }}>
+                        {([
+                            ['Check', 'No fluff', 'Everything you need in one place'],
+                            ['BadgeCheck', 'No surprises', 'Real final price, no hidden fees'],
+                            ['ShieldCheck', 'Secure checkout', 'Payments processed by Stripe'],
+                        ] as const).map(([icon, title, description]) => (
+                            <View key={title} style={!mobile && styles.fill}>
+                                <Box>
+                                    <Ic name={icon} color={C.green} size={24} />
+                                    <T style={{ marginVertical: 9, fontSize: 18 }}>{title}</T>
+                                    <Small>{description}</Small>
+                                </Box>
+                            </View>
+                        ))}
+                    </View>
                     <Story image={require('../../assets/editorial/22.webp')} imageFirst>
                         <Head eyebrow="For creators" title="Tell your travel story" />
                         <P>Build a guide from your own photos, stops and travel notes.</P>

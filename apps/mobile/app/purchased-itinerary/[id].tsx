@@ -45,6 +45,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
 import { haptics } from '../../src/services/haptics';
 import { getReviews } from '../../src/services/api';
+import { CoverCarousel } from '../../src/components/common/CoverCarousel';
 import { getCoverImages } from '../../src/utils/itineraryMedia';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPurchasedItineraryDetail, getCurrencyRates } from '../../src/services/api';
@@ -505,15 +506,18 @@ function Reader({
                             }}
                         >
                             {hero && (
-                                <Image
-                                    source={{ uri: hero }}
-                                    style={{
-                                        position: 'absolute',
-                                        right: 0,
-                                        height: '100%',
-                                        width: mobile ? '67%' : '63%',
-                                    }}
-                                />
+                                <View style={{ position: 'absolute', right: 0, height: '100%', width: mobile ? '67%' : '63%' }}>
+                                    <CoverCarousel
+                                        key={hero}
+                                        images={[hero]}
+                                        fillParent
+                                        panEnabled={false}
+                                        showCounter={false}
+                                        showDots={false}
+                                        borderRadius={0}
+                                        coverMode={mobile ? 'cover' : 'containWithBlurredBg'}
+                                    />
+                                </View>
                             )}
                             <LinearGradient
                                 colors={['#092936', mobile ? '#092936cc' : '#092936dd', '#09293600']}

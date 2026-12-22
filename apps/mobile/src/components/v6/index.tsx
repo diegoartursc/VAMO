@@ -266,7 +266,10 @@ export function Gallery({ photos, onOpen }: { photos: string[]; onOpen: (index: 
             accessibilityRole="button"
             accessibilityLabel={`Photo ${index + 1}`}
         >
-            <Image source={{ uri: photos[index] }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+            {index === 0 && (
+                <Image accessible={false} source={{ uri: photos[index] }} style={[StyleSheet.absoluteFill, { opacity: 0.55 }]} blurRadius={22} resizeMode="cover" />
+            )}
+            <Image source={{ uri: photos[index] }} style={{ width: '100%', height: '100%' }} resizeMode={index === 0 ? 'contain' : 'cover'} />
         </TouchableOpacity>
     );
     if (!photos.length) return null;
