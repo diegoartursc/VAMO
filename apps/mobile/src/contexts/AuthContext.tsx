@@ -200,8 +200,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 const latest = await getStoredSession();
                 // Logout or a new login happened while this refresh was in flight.
                 // Do not write the previous session back, and do not treat that as a dead session.
-                if (!latest || latest.refreshToken !== session.refreshToken) {
-                    return latest?.accessToken ?? null;
+                if (!latest) return null;
+                if (latest.refreshToken !== session.refreshToken) {
+                    // Same traveler, token already rotated by another refresh: retry with that token.
+                    // A different traveler signed in: do not retry the old request as the new account.
+                    if (latest.traveler?.id && latest.traveler.id === session.traveler?.id && latest.accessToken) {
+                        return latest.accessToken;
+                    }
+                    throw new Error('session-changed');
                 }
                 if (!tokens) return null;
                 await setStoredSession({ ...session, ...tokens });

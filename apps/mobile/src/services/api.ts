@@ -162,7 +162,12 @@ async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<
             let renewed: string | null = null;
             try {
                 renewed = await refreshAuth();
-            } catch {
+            } catch (err) {
+                // Another traveler signed in while this request was refreshing.
+                // Do not retry with the new account, and do not log that account out.
+                if (err instanceof Error && err.message === 'session-changed') {
+                    throw new ApiError(MSG_UNAUTHORIZED, { endpoint, status: 401 });
+                }
                 // Network/5xx during refresh: keep the session and surface a connection error.
                 throw new ApiError(MSG_NETWORK, {
                     endpoint,
