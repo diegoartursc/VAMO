@@ -1,28 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { DESKTOP_BAND_COLORS, useDesktop } from '../../../src/hooks/useDesktop';
-import {
-    View,
-    Text,
-    StyleSheet,
-    ScrollView,
-    TouchableOpacity,
-    Dimensions,
-    StatusBar,
-    Platform,
-    ActivityIndicator,
-} from 'react-native';
-import { useShareItinerary } from '../../../src/hooks/useShareItinerary';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { safeBack } from '../../../src/utils/navigation';
-import { BlurView } from 'expo-blur';
-import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../../src/theme/theme';
+import { useShareItinerary } from '../../../src/hooks/useShareItinerary';
 import { getItineraryById, getCurrencyRates } from '../../../src/services/api';
-import { CreatorIdentityLink } from '../../../src/components/creator/CreatorIdentityLink';
 import { resolveCreatorId, buildCreatorProfileHref } from '../../../src/utils/creatorProfile';
 import { analytics } from '../../../src/services/analytics';
 import { VERIFICATION_CONFIGS, VerificationLevel } from '../../../src/types/creator';
-import CollapsibleSection from '../../../src/components/common/CollapsibleSection';
 import PremiumReviewsSection from '../../../src/components/reviews/PremiumReviewsSection';
 import { haptics } from '../../../src/services/haptics';
 import { getReceivedModules, getCategoryChips } from '../../../src/utils/itineraryCardBadges';
@@ -33,11 +16,9 @@ import {
     getUnlockPreviewCards,
     getBeforeBuyItems,
 } from '../../../src/utils/itinerarySales';
-import { Icon } from '../../../src/components/common/Icons';
-import { CoverCarousel } from '../../../src/components/common/CoverCarousel';
-import MediaGallery from '../../../src/components/common/MediaGallery';
-import { getCoverImages, getCoverFocalPoint } from '../../../src/utils/itineraryMedia';
-import { LinearGradient } from 'expo-linear-gradient';
+import { CreatorAvatar } from '../../../src/components/common/CreatorAvatar';
+import { useMediaLightbox } from '../../../src/components/common/MediaLightbox';
+import { getAllMedia, getCoverImages } from '../../../src/utils/itineraryMedia';
 import FAQSection from '../../../src/components/FAQSection';
 import { PurchaseSuccessModal } from '../../../src/components/modals/PurchaseSuccessModal';
 import { useFavorites } from '../../../src/hooks/useFavorites';
@@ -46,22 +27,19 @@ import { evaluateItineraryAvailability } from '../../../src/utils/availability';
 import { notify } from '../../../src/utils/notify';
 import { useAuth } from '../../../src/contexts/AuthContext';
 import { useSearchContext } from '../../../src/contexts/SearchContext';
-import {
-    InteractiveExperienceSection,
-    InteractiveRouteBadge,
-} from '../../../src/components/itinerary/InteractiveExperienceSection';
-import { PurchaseBenefitsCard } from '../../../src/components/itinerary/PurchaseBenefitsCard';
+import { InteractiveExperienceSection } from '../../../src/components/itinerary/InteractiveExperienceSection';
+import { PurchaseBenefits } from '../../../src/components/itinerary/PurchaseBenefitsCard';
 import { TravelCostSummarySection } from '../../../src/components/itinerary/TravelCostSummarySection';
-import { ExperienceSummaryCard } from '../../../src/components/itinerary/ExperienceSummaryCard';
-import { TrustStrip, TrustSignal } from '../../../src/components/itinerary/TrustStrip';
 import { features } from '../../../src/config/features';
-import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences, getCurrencySymbol } from '@vamo/shared/itinerary';
+import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences } from '@vamo/shared/itinerary';
 import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGuideSheet';
-
-const { width, height } = Dimensions.get('window');
+import {
+    Actions, Blank, Box, Btn, C, Eyebrow, Fold, Gallery, H3, Head, LinkRow, Loading, P, Page, Perk, Small, Split, T, useV6,
+} from '../../../src/components/v6';
 
 export default function ItineraryDetailScreen() {
-    const { isDesktop, content, page, contentWidth } = useDesktop();
+    const { stacked } = useV6();
+    const lightbox = useMediaLightbox();
     const { id, showSuccess } = useLocalSearchParams<{ id: string; showSuccess?: string }>();
     const itineraryId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
@@ -139,43 +117,22 @@ export default function ItineraryDetailScreen() {
         });
     }, [itinerary?.id, recordSearchIntent]);
 
-    const goBackOrExplore = () => {
-        if (router.canGoBack()) {
-            safeBack(router, '/(tabs)');
-            return;
-        }
-        router.replace('/(tabs)/itineraries' as any);
-    };
-
     if (isLoading) {
-        return (
-            <View style={styles.stateContainer}>
-                <ActivityIndicator size="large" color={theme.colors.primary} />
-                <Text style={styles.stateTitle}>Loading itinerary...</Text>
-                <Text style={styles.stateText}>We're fetching the details, photos and reviews for this digital itinerary.</Text>
-            </View>
-        );
+        return <Page fallback="/itineraries"><Loading label="Loading itinerary..." /></Page>;
     }
 
     if (!itinerary) {
         return (
-            <View style={styles.stateContainer}>
-                <Ionicons name="map-outline" size={42} color={theme.colors.text.tertiary} />
-                <Text style={styles.stateTitle}>{loadError || 'Itinerary unavailable'}</Text>
-                <Text style={styles.stateText}>
-                    It may have been removed, paused or not yet approved for the storefront.
-                </Text>
-                <View style={styles.stateActions}>
-                    <TouchableOpacity style={styles.stateSecondaryButton} onPress={goBackOrExplore}>
-                        <Ionicons name="arrow-back" size={17} color={theme.colors.primary} />
-                        <Text style={styles.stateSecondaryText}>Back</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.statePrimaryButton} onPress={loadItinerary}>
-                        <Ionicons name="refresh" size={17} color="#fff" />
-                        <Text style={styles.statePrimaryText}>Try again</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
+            <Page fallback="/itineraries">
+                <Blank
+                    icon="Compass"
+                    title={loadError || 'Itinerary unavailable'}
+                    text="It may have been removed, paused or not yet approved for the storefront."
+                    action="Try again"
+                    onPress={loadItinerary}
+                />
+                <LinkRow title="Explore all trips" onPress={() => router.replace('/itineraries')} />
+            </Page>
         );
     }
 
@@ -200,7 +157,6 @@ export default function ItineraryDetailScreen() {
     const creatorReputation =
         VERIFICATION_CONFIGS[(creator.verificationLevel || 'basic') as VerificationLevel]
         ?? VERIFICATION_CONFIGS.basic;
-    const destinationLabel = [itinerary.destination, itinerary.country].filter(Boolean).join(', ') || 'VAMO Destination';
     const reviews = Array.isArray(itinerary.reviews) ? itinerary.reviews : [];
     const averageReviewRating = reviews.length > 0
         ? Number((reviews.reduce((sum: number, review: any) => sum + (Number(review.rating) || 0), 0) / reviews.length).toFixed(1))
@@ -225,6 +181,7 @@ export default function ItineraryDetailScreen() {
                 source: 'itinerary_details',
             });
         }
+        if (creatorProfileHref) router.push(creatorProfileHref as any);
     };
 
     const handleGoToMyTrips = () => {
@@ -300,1242 +257,254 @@ export default function ItineraryDetailScreen() {
     };
 
 
-    return (
-        <View style={[styles.container, page]}>
-            <StatusBar barStyle="light-content" />
+    const owned = isOwned(itineraryId);
+    const inCart = isInCart(itineraryId);
+    const saved = isFavorite(itineraryId);
+    const days = `${duration} ${duration === 1 ? 'day' : 'days'}`;
+    const place = itinerary.destination || itinerary.title;
+    const extraPlaces = getExtraPlaces(itinerary);
+    const ratingInfo = getRouteRatingDisplay({ averageRating: averageReviewRating ?? rating, reviewCount });
+    const ratingLabel = ratingInfo.type === 'rating' ? `★ ${ratingInfo.label} (${ratingInfo.reviewCount})` : ratingInfo.label;
+    const [lead, ...moreAbout] = String(itinerary.description || '').split(/\n\s*\n+/).filter(Boolean);
+    const expStyle = getExperienceStyle(itinerary);
+    const categoryChips = getCategoryChips(itinerary);
+    const idealFor = getIdealForBullets(itinerary);
+    const whyBuy = getWhyBuyBullets(itinerary);
+    const receivedModules = getReceivedModules(itinerary);
+    const unlockCards = getUnlockPreviewCards(itinerary);
 
-            <ScrollView style={styles.scrollView} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
-                {/* Hero Image */}
-                <View style={[styles.heroContainer, isDesktop && styles.heroDesktop]}>
-                    <CoverCarousel
-                        images={getCoverImages(itinerary)}
-                        height={420}
-                        width={isDesktop ? contentWidth - 40 : undefined}
-                        focalPoint={getCoverFocalPoint(itinerary)}
-                        panEnabled={false}
-                    />
-                    {/* Bottom gradient for smooth transition to content sheet */}
-                    <LinearGradient
-                        colors={['transparent', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.6)']}
-                        style={[{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80 }, isDesktop && { display: 'none' }]}
-                        pointerEvents="none"
-                    />
+    // Destaques primeiro; a galeria completa (fotos e vídeos) abre no visualizador.
+    const media = getAllMedia(itinerary);
+    const covers = getCoverImages(itinerary);
+    const photos = covers.length >= 3 ? covers : Array.from(new Set([...covers, ...media.filter((m) => m.type === 'image').map((m) => m.url)]));
+    const openMedia = (url?: string) => lightbox.open(media, Math.max(0, media.findIndex((m) => m.url === url)), itinerary.title);
 
-                    {/* Navigation Header with Blur */}
-                    <BlurView intensity={80} tint="dark" style={styles.navBlur}>
-                        <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)')}>
-                            <Ionicons name="arrow-back" size={24} color="#fff" />
-                        </TouchableOpacity>
-                        <View style={styles.navActions}>
-                            <TouchableOpacity
-                                style={styles.navIconButton}
-                                onPress={handleToggleFavorite}
-                            >
-                                <Ionicons
-                                    name={isFavorite(itineraryId) ? 'heart' : 'heart-outline'}
-                                    size={22}
-                                    color={isFavorite(itineraryId) ? '#EF4444' : '#fff'}
-                                />
-                            </TouchableOpacity>
-                            {itinerary.allowShare !== false && (
-                                <TouchableOpacity
-                                    style={styles.navIconButton}
-                                    onPress={() => { haptics.light(); shareItinerary(); }}
-                                    disabled={isSharing}
-                                    accessibilityLabel="Share itinerary"
-                                >
-                                    <Ionicons name="share-outline" size={22} color="#fff" />
-                                </TouchableOpacity>
-                            )}
-                        </View>
-                    </BlurView>
-                </View>
+    const costForm = {
+        accommodations: itinerary.accommodations,
+        attractions: itinerary.attractions,
+        transports: itinerary.transports,
+        restaurants: itinerary.restaurants,
+        extraSpendingItems: itinerary.extraSpendingItems,
+        flightCost: itinerary.flightInfo?.cost,
+        flightSpending: itinerary.flightInfo?.spending,
+    };
+    const hasCostData = getCostReferences(costForm as any).length > 0;
 
-                {/* Content Sheet */}
-                <View style={[styles.contentSheet, isDesktop && styles.contentDesktop]}>
-                    {/* Title & Location */}
-                    <Text style={styles.title}>{itinerary.title}</Text>
-                    <View style={[styles.locationRow, { flexWrap: 'wrap', gap: 10 }]}>
-                        {(() => {
-                            const parts: string[] = [];
-                            // Main location
-                            if (itinerary.country && itinerary.destination) parts.push(`${itinerary.country} (${itinerary.destination})`);
-                            else if (itinerary.country) parts.push(itinerary.country);
-                            else if (itinerary.destination) parts.push(itinerary.destination);
-                            // Structured extra locations (new format)
-                            if (itinerary.locations && Array.isArray(itinerary.locations) && itinerary.locations.length > 0) {
-                                itinerary.locations.forEach((loc: { country: string; cities: string[] }) => {
-                                    if (!loc.country && (!loc.cities || loc.cities.length === 0)) return;
-                                    const citiesStr = (loc.cities || []).filter(Boolean).join(", ");
-                                    if (loc.country && citiesStr) parts.push(`${loc.country} (${citiesStr})`);
-                                    else if (loc.country) parts.push(loc.country);
-                                    else if (citiesStr) parts.push(citiesStr);
-                                });
-                            } else {
-                                // Legacy flat arrays fallback
-                                const maxLen = Math.max((itinerary.extraCountries || []).length, (itinerary.extraCities || []).length);
-                                for (let i = 0; i < maxLen; i++) {
-                                    const c = (itinerary.extraCountries || [])[i];
-                                    const d = (itinerary.extraCities || [])[i];
-                                    if (c && d) parts.push(`${c} (${d})`);
-                                    else if (c) parts.push(c);
-                                    else if (d) parts.push(d);
-                                }
-                            }
-                            return parts.map((part, index) => (
-                                <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                    <Ionicons name="location" size={16} color={theme.colors.primary} />
-                                    <Text style={styles.location}>{part}</Text>
-                                </View>
-                            ));
-                        })()}
-                    </View>
+    // ── Apresentação: o que é a viagem e quem escreveu ──
+    const introduction = (
+        <>
+            <Head title={place} eyebrow={[itinerary.country, days].filter(Boolean).join(' · ')} />
+            <T style={styles.title}>{itinerary.title}</T>
+            {extraPlaces.length > 0 && <Small>Also visits {extraPlaces.join(' · ')}</Small>}
+            <Small>
+                {[ratingLabel, features.interactivePurchasedRouteEnabled && 'Interactive itinerary'].filter(Boolean).join(' · ')}
+            </Small>
+            {!!lead && <P>{lead}</P>}
+            {moreAbout.length > 0 && <Fold title="More about this trip">{moreAbout.join('\n\n')}</Fold>}
 
-                    {/* Stats Row */}
-                    <View style={styles.statsCard}>
-                        <View style={styles.statItem}>
-                            {(() => {
-                                const rd = getRouteRatingDisplay({
-                                    averageRating: averageReviewRating ?? rating,
-                                    reviewCount,
-                                });
-                                const muted = rd.type === 'new';
-                                return (
-                                    <>
-                                        <Icon
-                                            name="star"
-                                            size={16}
-                                            color={muted ? theme.colors.text.tertiary : '#F59E0B'}
-                                            strokeWidth={2.5}
-                                        />
-                                        <Text style={styles.statText}>{rd.label}</Text>
-                                        {rd.type === 'rating' && (
-                                            <Text style={styles.statLabel}>({rd.reviewCount})</Text>
-                                        )}
-                                    </>
-                                );
-                            })()}
-                        </View>
-                        <View style={styles.statDivider} />
-                        <View style={styles.statItem}>
-                            <Icon name="calendar" size={16} color={theme.colors.primary} />
-                            <Text style={styles.statText}>{duration} {duration === 1 ? 'day' : 'days'}</Text>
-                        </View>
-                    </View>
+            <LinkRow
+                title={creatorName}
+                sub={[
+                    'Itinerary creator',
+                    creatorRating > 0 && `★ ${creatorRating.toFixed(1)}`,
+                    creatorSales > 0 && `${creatorSales.toLocaleString('en-US')} ${creatorSales === 1 ? 'sale' : 'sales'}`,
+                ].filter(Boolean).join(' · ')}
+                leading={<CreatorAvatar creator={creator} name={creatorName} size={56} style={styles.creatorPhoto} />}
+                onPress={creatorProfileHref ? handleOpenCreatorProfile : undefined}
+                accessibilityLabel={`View ${creatorName}'s profile`}
+            />
+            <Small style={{ marginTop: 12 }}>
+                {creatorReputation.label}: {creatorName} has {creatorReputation.description.toLowerCase()}.
+            </Small>
 
-                    {/* Badge: roteiro interativo */}
-                    {features.interactivePurchasedRouteEnabled && (
-                        <View style={{ marginBottom: theme.spacing.md }}>
-                            <InteractiveRouteBadge />
-                        </View>
-                    )}
+            {itinerary.highlights?.length > 0 && (
+                <>
+                    <H3>Highlights</H3>
+                    {itinerary.highlights.map((highlight: string, index: number) => <Perk key={index}>{highlight}</Perk>)}
+                </>
+            )}
 
-                    {/* Sobre o Roteiro */}
-                    <CollapsibleSection title="About this Itinerary" defaultExpanded>
-                        <Text style={styles.description}>{itinerary.description}</Text>
-                    </CollapsibleSection>
+            {media.length > 3 && (
+                <Actions>
+                    <Btn soft icon="Camera" label={`See all ${media.length} photos and videos`} onPress={() => openMedia(media[0].url)} />
+                </Actions>
+            )}
 
-                    {/* Resumo da experiência — estilo + categorias, compacto */}
-                    {(() => {
-                        const expStyle = getExperienceStyle(itinerary);
-                        const categoryChips = getCategoryChips(itinerary);
-                        return (
-                            <ExperienceSummaryCard
-                                styleLabel={expStyle?.label}
-                                styleBlurb={expStyle?.blurb}
-                                categories={categoryChips}
-                                onOpenStyleGuide={() => setBudgetHelpOpen(true)}
-                            />
-                        );
-                    })()}
-
-                    {/* Destaques */}
-                    {itinerary.highlights && itinerary.highlights.length > 0 && (
-                        <CollapsibleSection title="Trip highlights" defaultExpanded>
-                            <View style={styles.highlightsContainer}>
-                                {itinerary.highlights.map((highlight: any, index: number) => (
-                                    <View key={index} style={styles.highlightRow}>
-                                        <View style={styles.checkIcon}>
-                                            <Ionicons name="checkmark" size={12} color="#fff" />
-                                        </View>
-                                        <Text style={styles.highlightText}>{highlight}</Text>
-                                    </View>
-                                ))}
-                            </View>
-                        </CollapsibleSection>
-                    )}
-
-                    {/* Fotos e Vídeos da Viagem (highlightPhotos + images + mediaUrls) */}
-                    <MediaGallery itinerary={itinerary} />
-
-                    {/* Para quem é este roteiro */}
-                    {(() => {
-                        const bullets = getIdealForBullets(itinerary);
-                        if (bullets.length === 0) return null;
-                        return (
-                            <View style={styles.idealForCard}>
-                                <View style={styles.idealForHeader}>
-                                    <Ionicons name="people-circle-outline" size={20} color={theme.colors.primaryDark} />
-                                    <Text style={styles.idealForTitle}>Who this itinerary is for</Text>
-                                </View>
-                                <Text style={styles.idealForIntro}>This itinerary is ideal if you're looking for:</Text>
-                                <View style={styles.idealForList}>
-                                    {bullets.map((b, i) => (
-                                        <View key={i} style={styles.idealForItem}>
-                                            <View style={styles.idealForBullet} />
-                                            <Text style={styles.idealForText}>{b}</Text>
-                                        </View>
-                                    ))}
-                                </View>
-                            </View>
-                        );
-                    })()}
-
-                    {/* Por que comprar este roteiro? */}
-                    {(() => {
-                        const bullets = getWhyBuyBullets(itinerary);
-                        if (bullets.length === 0) return null;
-                        return (
-                            <View style={styles.whyBuyCard}>
-                                <View style={styles.whyBuyHeader}>
-                                    <Ionicons name="ribbon" size={18} color={theme.colors.primary} />
-                                    <Text style={styles.whyBuyTitle}>Why buy this itinerary?</Text>
-                                </View>
-                                <View style={styles.whyBuyList}>
-                                    {bullets.map((text, i) => (
-                                        <View key={i} style={styles.whyBuyItem}>
-                                            <View style={styles.whyBuyDot}>
-                                                <Ionicons name="checkmark" size={11} color="#fff" />
-                                            </View>
-                                            <Text style={styles.whyBuyText}>{text}</Text>
-                                        </View>
-                                    ))}
-                                </View>
-                            </View>
-                        );
-                    })()}
-
-                    {/* Creator Badge */}
-                    <View style={styles.creatorRow}>
-                        <CreatorIdentityLink
-                            creator={creator}
-                            name={creatorName}
-                            rating={creatorRating}
-                            salesCount={creatorSales}
-                            href={creatorProfileHref}
-                            onOpen={handleOpenCreatorProfile}
+            {(!!expStyle || categoryChips.length > 0) && (
+                <>
+                    <H3>Experience summary</H3>
+                    {!!expStyle && (
+                        <LinkRow
+                            title={`Style: ${expStyle.label}`}
+                            sub={expStyle.blurb}
+                            onPress={() => setBudgetHelpOpen(true)}
+                            accessibilityLabel="Understand the style"
                         />
-
-                        {/* Creator Verification Link — ação SEPARADA do perfil */}
-                        <TouchableOpacity
-                            style={styles.verificationLink}
-                            onPress={() => router.push('/verification-explained' as any)}
-                        >
-                            <Ionicons name="shield-checkmark" size={16} color={theme.colors.verified} />
-                            <Text style={styles.verificationLinkText}>How we verify creators</Text>
-                            <Ionicons name="chevron-forward" size={16} color={theme.colors.text.tertiary} />
-                        </TouchableOpacity>
-                    </View>
-
-                    {/* Price & CTA — card de compra com 2 linhas claras
-                        Linha 1: preço total (o VAMO não parcela)
-                        Linha 2: [Adicionar ao carrinho] [Comprar agora] */}
-                    <View style={isDesktop && styles.priceRail} pointerEvents="box-none">
-                    <LinearGradient
-                        colors={isDesktop ? DESKTOP_BAND_COLORS : ['#102e37', '#1b4d54']}
-                        style={[styles.priceSection, isDesktop && styles.priceSticky]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                    >
-                        <View style={styles.priceInfo}>
-                            <Text style={styles.priceLabelText}>Complete itinerary</Text>
-                            <View style={styles.priceRow}>
-                                <Text style={styles.priceSymbolText}>{getCurrencySymbol(itinerary.currency)}</Text>
-                                <Text style={styles.priceValueText}>
-                                    {price.toFixed(2)}
-                                </Text>
-                            </View>
-                            <View style={styles.priceMeta}>
-                                <Ionicons name="flash" size={12} color="#adf3de" />
-                                <Text style={styles.priceMetaText}>Instant access after purchase</Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.purchaseActions}>
-                            {/* Adicionar ao carrinho / No carrinho */}
-                            <TouchableOpacity
-                                style={[styles.cartCtaWide, isInCart(itineraryId) && styles.cartCtaWideActive]}
-                                onPress={handleAddToCart}
-                                activeOpacity={0.85}
-                                accessibilityLabel={isInCart(itineraryId) ? 'In cart' : 'Add to cart'}
-                            >
-                                <Icon
-                                    name={isInCart(itineraryId) ? 'verified' : 'shopping-cart'}
-                                    size={18}
-                                    color={isInCart(itineraryId) ? '#adf3de' : '#FFFFFF'}
-                                />
-                                <Text style={[styles.cartCtaWideText, isInCart(itineraryId) && styles.cartCtaWideTextActive]}>
-                                    {isInCart(itineraryId) ? 'In cart' : 'Add'}
-                                </Text>
-                            </TouchableOpacity>
-
-                            {/* Comprar Agora — CTA primário */}
-                            <TouchableOpacity
-                                style={styles.buyButton}
-                                onPress={handleBuyNow}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={styles.buyButtonText}>Buy now</Text>
-                                <Icon name="chevron-right" size={16} color="#fff" strokeWidth={2.5} />
-                            </TouchableOpacity>
-                        </View>
-                    </LinearGradient>
-
-                    {/* Toast carrinho adicionado */}
-                    {cartToast && (
-                        <View style={styles.cartToast}>
-                            <Ionicons name="cart-outline" size={16} color="#fff" />
-                            <Text style={styles.cartToastText}>Added to cart!</Text>
+                    )}
+                    {categoryChips.length > 0 && (
+                        <View style={styles.chips}>
+                            {categoryChips.map((chip) => <T key={chip.key} style={styles.chip}>{chip.label}</T>)}
                         </View>
                     )}
-                    </View>
+                </>
+            )}
 
-                    {/* O que você recebe — seção única (produto digital + entrega +
-                        organização pós-compra), substitui os dois cards antigos que
-                        repetiam a mesma mensagem. */}
-                    <PurchaseBenefitsCard />
+            {idealFor.length > 0 && (
+                <Fold open title="Who this itinerary is for">
+                    <T style={styles.foldIntro}>This itinerary is ideal if you're looking for:</T>
+                    {idealFor.map((text) => <Perk key={text}>{text}</Perk>)}
+                </Fold>
+            )}
+            {whyBuy.length > 0 && (
+                <Fold open title="Why buy this itinerary?">
+                    {whyBuy.map((text) => <Perk key={text}>{text}</Perk>)}
+                </Fold>
+            )}
+        </>
+    );
 
-                    {/* O que você vai receber — apenas módulos ativos E preenchidos no roteiro real */}
-                    {(() => {
-                        const receivedModules = getReceivedModules(itinerary);
-                        if (receivedModules.length === 0) return null;
-                        return (
-                            <CollapsibleSection title="What you'll get" defaultExpanded>
-                                <Text style={styles.inclusionsIntro}>
-                                    When you buy this itinerary, you'll get access to:
-                                </Text>
+    // ── .panel de compra: à direita no computador, depois da apresentação no celular ──
+    const purchase = (
+        <Box>
+            <Eyebrow>Digital itinerary</Eyebrow>
+            {owned ? <H3 first>In your library</H3> : <H3 first>{formatMoney(price, itinerary.currency)}</H3>}
+            <P>Complete itinerary. Instant access after purchase. Travel bookings are separate.</P>
+            {owned ? (
+                <Actions>
+                    <Btn label="Open itinerary" onPress={handleViewPurchasedItinerary} />
+                    <Btn soft icon="Heart" label={saved ? 'Saved' : 'Save'} onPress={handleToggleFavorite} />
+                </Actions>
+            ) : (
+                <Actions>
+                    <Btn label="Buy now" onPress={handleBuyNow} />
+                    <Btn label={inCart ? 'View cart' : 'Add to cart'} onPress={handleAddToCart} />
+                    <Btn soft icon="Heart" label={saved ? 'Saved' : 'Save'} onPress={handleToggleFavorite} />
+                </Actions>
+            )}
+            {cartToast && <T style={{ color: C.green, marginBottom: 8 }}>Added to cart!</T>}
+            <Perk>Verified creator</Perk>
+            <Perk>Instant access</Perk>
+            {hasCostData && <Perk>Costs provided</Perk>}
+            <LinkRow
+                title="How verification works"
+                onPress={() => router.push('/verification-explained')}
+                last={itinerary.allowShare === false}
+            />
+            {itinerary.allowShare !== false && (
+                <LinkRow last title={isSharing ? 'Sharing...' : 'Share this itinerary'} onPress={() => { haptics.light(); shareItinerary(); }} />
+            )}
+        </Box>
+    );
 
-                                <View style={styles.inclusionsList}>
-                                    {receivedModules.map((item) => (
-                                        <View key={item.key} style={styles.inclusionItem}>
-                                            <View style={[styles.inclusionIcon, { backgroundColor: item.bgColor }]}>
-                                                <Icon name={item.icon} size={24} color={item.iconColor} />
-                                            </View>
-                                            <View style={styles.inclusionContent}>
-                                                <Text style={styles.inclusionTitle}>{item.title}</Text>
-                                                <Text style={styles.inclusionDesc}>
-                                                    {item.description}
-                                                </Text>
-                                            </View>
-                                        </View>
-                                    ))}
-                                </View>
-                            </CollapsibleSection>
-                        );
-                    })()}
+    // ── Detalhes da compra, custos, avaliações e perguntas ──
+    const details = (
+        <>
+            {receivedModules.length > 0 && (
+                <>
+                    <H3>What you'll get</H3>
+                    <T style={styles.foldIntro}>When you buy this itinerary, you'll get access to:</T>
+                    {receivedModules.map((item) => (
+                        <Fold key={item.key} open title={item.title}>{item.description}</Fold>
+                    ))}
+                </>
+            )}
+            <PurchaseBenefits />
 
-                    {/* Prévia do que você vai desbloquear */}
-                    {(() => {
-                        const cards = getUnlockPreviewCards(itinerary);
-                        if (cards.length === 0) return null;
-                        return (
-                            <View style={styles.unlockSection}>
-                                <View style={styles.unlockHeader}>
-                                    <Ionicons name="lock-closed" size={16} color={theme.colors.primary} />
-                                    <Text style={styles.unlockTitle}>Preview of what you'll unlock</Text>
-                                </View>
-                                <Text style={styles.unlockSubtitle}>
-                                    Full content unlocked in My Itineraries after purchase.
-                                </Text>
-                                <View style={styles.unlockGrid}>
-                                    {cards.map((card) => (
-                                        <View key={card.key} style={styles.unlockCard}>
-                                            <View style={styles.unlockIconBox}>
-                                                <Icon name={card.icon} size={18} color={theme.colors.primaryDark} />
-                                            </View>
-                                            <Text style={styles.unlockCardTitle} numberOfLines={2}>{card.title}</Text>
-                                            <Text style={styles.unlockCardSub} numberOfLines={2}>{card.subtitle}</Text>
-                                            <View style={styles.unlockLockRow}>
-                                                <Ionicons name="lock-closed" size={11} color={theme.colors.text.tertiary} />
-                                                <Text style={styles.unlockLockText}>After purchase</Text>
-                                            </View>
-                                        </View>
-                                    ))}
-                                </View>
-                            </View>
-                        );
-                    })()}
+            {unlockCards.length > 0 && (
+                <>
+                    <H3>Preview of what you'll unlock</H3>
+                    <T style={styles.foldIntro}>Full content unlocked in My Itineraries after purchase.</T>
+                    {unlockCards.map((card) => <LinkRow key={card.key} title={card.title} sub={card.subtitle} right={<Small>After purchase</Small>} />)}
+                </>
+            )}
 
-                    {/* Depois da compra, este roteiro vira sua central de viagem */}
-                    {features.interactivePurchasedRouteEnabled && <InteractiveExperienceSection />}
+            {features.interactivePurchasedRouteEnabled && <InteractiveExperienceSection />}
 
-                    {/* Referência de custos da viagem — seção única (resumo geral +
-                        categorias agregadas + simulador de grupo + aviso), substitui
-                        as três áreas antigas que repetiam o mesmo assunto. */}
-                    {(() => {
-                        const costForm = {
-                            accommodations: itinerary.accommodations,
-                            attractions: itinerary.attractions,
-                            transports: itinerary.transports,
-                            restaurants: itinerary.restaurants,
-                            extraSpendingItems: itinerary.extraSpendingItems,
-                            flightCost: itinerary.flightInfo?.cost,
-                            flightSpending: itinerary.flightInfo?.spending,
-                        };
-                        const hasCostData = getCostReferences(costForm as any).length > 0;
-                        const trustItems: TrustSignal[] = [
-                            { icon: 'shield-checkmark', label: 'Verified creator' },
-                            { icon: 'flash', label: 'Instant access' },
-                        ];
-                        if (hasCostData) {
-                            trustItems.push({ icon: 'wallet-outline', label: 'Costs provided' });
-                        }
-                        return (
-                            <>
-                                <TravelCostSummarySection
-                                    form={costForm as any}
-                                    activeModules={itinerary.activeModules}
-                                    currencyRates={currencyRates}
-                                    peopleCount={peopleCount}
-                                    onPeopleCountChange={setPeopleCount}
-                                />
-                                <TrustStrip items={trustItems} />
-                            </>
-                        );
-                    })()}
+            <TravelCostSummarySection
+                form={costForm as any}
+                activeModules={itinerary.activeModules}
+                currencyRates={currencyRates}
+                peopleCount={peopleCount}
+                onPeopleCountChange={setPeopleCount}
+            />
 
-                    {/* Trust Info */}
-                    <View style={styles.trustBox}>
-                        <Ionicons name="shield-checkmark" size={24} color={theme.colors.verified} />
-                        <View style={styles.trustContent}>
-                            <Text style={styles.trustTitle}>{creatorReputation.label}</Text>
-                            <Text style={styles.trustText}>
-                                {creatorName} has {creatorReputation.description.toLowerCase()}
-                                {creatorSales > 0 ? ` and ${creatorSales.toLocaleString('en-US')} itinerar${creatorSales === 1 ? 'y' : 'ies'} sold` : ''}.
-                            </Text>
-                        </View>
-                    </View>
+            {reviews.length > 0 && (
+                <PremiumReviewsSection
+                    reviews={reviews}
+                    averageRating={averageReviewRating}
+                    totalReviews={reviews.length}
+                    communityPhotos={reviewPhotos}
+                    topRatedSummary="Reviews from travelers who purchased this itinerary"
+                />
+            )}
 
-                    {/* Premium Reviews Section */}
-                    {reviews.length > 0 && (
-                        <View style={styles.reviewsSection}>
-                            <PremiumReviewsSection
-                                reviews={reviews}
-                                averageRating={averageReviewRating}
-                                totalReviews={reviews.length}
-                                communityPhotos={reviewPhotos}
-                                topRatedSummary="Reviews from travelers who purchased this itinerary"
-                            />
-                        </View>
-                    )}
+            <Fold title="How you'll receive it">
+                <Perk>Buy the itinerary: secure payment and instant access after confirmation.</Perk>
+                <Perk>Open it in the app: your itinerary appears in My Itineraries instantly.</Perk>
+                <Perk>Save as PDF: after purchase, export the itinerary as a PDF to use outside VAMO.</Perk>
+                <Perk>
+                    {itinerary.lifetimeAccess
+                        ? 'Lifetime access: open the itinerary whenever you want, as many times as you need.'
+                        : 'Content saved to your account: open the itinerary in the app any time you\'re signed in.'}
+                </Perk>
+            </Fold>
+            <Fold open title="Before you buy">
+                {getBeforeBuyItems(itinerary).map((item) => <Perk key={item.text}>{item.text}</Perk>)}
+                <Small>
+                    Amounts are references provided by the creator and can vary by date, season, exchange rate, availability and spending style.
+                </Small>
+            </Fold>
 
-                    {/* Como você vai receber */}
-                    <CollapsibleSection title="How you'll receive it">
-                        <View style={styles.howReceiveContainer}>
-                            <View style={styles.howReceiveStep}>
-                                <View style={styles.howReceiveIconBox}>
-                                    <Ionicons name="cart-outline" size={22} color={theme.colors.primary} />
-                                </View>
-                                <View style={styles.howReceiveContent}>
-                                    <Text style={styles.howReceiveStepTitle}>1. Buy the itinerary</Text>
-                                    <Text style={styles.howReceiveStepDesc}>Secure payment and instant access after confirmation</Text>
-                                </View>
-                            </View>
-                            <View style={styles.howReceiveLine} />
-                            <View style={styles.howReceiveStep}>
-                                <View style={styles.howReceiveIconBox}>
-                                    <Ionicons name="phone-portrait-outline" size={22} color={theme.colors.primary} />
-                                </View>
-                                <View style={styles.howReceiveContent}>
-                                    <Text style={styles.howReceiveStepTitle}>2. Open it in the app</Text>
-                                    <Text style={styles.howReceiveStepDesc}>Your itinerary appears in My Itineraries instantly</Text>
-                                </View>
-                            </View>
-                            <View style={styles.howReceiveLine} />
-                            <View style={styles.howReceiveStep}>
-                                <View style={styles.howReceiveIconBox}>
-                                    <Ionicons name="document-text-outline" size={22} color={theme.colors.primary} />
-                                </View>
-                                <View style={styles.howReceiveContent}>
-                                    <Text style={styles.howReceiveStepTitle}>3. Save as PDF</Text>
-                                    <Text style={styles.howReceiveStepDesc}>After purchase, export the itinerary as a PDF to use outside VAMO</Text>
-                                </View>
-                            </View>
-                            <View style={styles.howReceiveLine} />
-                            <View style={styles.howReceiveStep}>
-                                <View style={styles.howReceiveIconBox}>
-                                    <Ionicons name="infinite-outline" size={22} color={theme.colors.primary} />
-                                </View>
-                                <View style={styles.howReceiveContent}>
-                                    <Text style={styles.howReceiveStepTitle}>
-                                        {itinerary.lifetimeAccess ? '4. Lifetime access' : '4. Content saved to your account'}
-                                    </Text>
-                                    <Text style={styles.howReceiveStepDesc}>
-                                        {itinerary.lifetimeAccess
-                                            ? 'Open the itinerary whenever you want, as many times as you need'
-                                            : 'Open the itinerary in the app any time you\'re signed in to your account'}
-                                    </Text>
-                                </View>
-                            </View>
-                        </View>
-                    </CollapsibleSection>
+            <FAQSection itineraryId={itineraryId} creatorName={creatorName} creatorId={creator?.id} />
+        </>
+    );
 
-                    {/* Antes de comprar, saiba */}
-                    <View style={styles.beforeBuyBox}>
-                        <View style={styles.beforeBuyHeader}>
-                            <Ionicons name="information-circle-outline" size={18} color={theme.colors.text.primary} />
-                            <Text style={styles.beforeBuyTitle}>Before you buy</Text>
-                        </View>
-                        <View style={styles.beforeBuyList}>
-                            {getBeforeBuyItems(itinerary).map((item, i) => (
-                                <View key={i} style={styles.beforeBuyItem}>
-                                    <Icon name={item.icon} size={15} color={theme.colors.text.secondary} />
-                                    <Text style={styles.beforeBuyItemText}>{item.text}</Text>
-                                </View>
-                            ))}
-                        </View>
-                        <Text style={styles.beforeBuyDisclaimer}>
-                            Amounts are references provided by the creator and can vary by date, season, exchange rate, availability and spending style.
-                        </Text>
-                    </View>
-
-                    {/* Perguntas Frequentes */}
-                    <FAQSection
-                        itineraryId={itineraryId}
-                        creatorName={creatorName}
-                        creatorId={creator?.id}
+    return (
+        <Page
+            fallback="/itineraries"
+            overlay={(
+                <>
+                    {lightbox.element}
+                    <PurchaseSuccessModal
+                        visible={showSuccessModal}
+                        onClose={() => setShowSuccessModal(false)}
+                        onGoToMyTrips={handleGoToMyTrips}
+                        onViewItinerary={handleViewPurchasedItinerary}
+                        itineraryTitle={itinerary.title}
                     />
-
-                    <View style={{ height: 100 }} />
-                </View>
-            </ScrollView>
-
-            {/* Purchase Success Modal */}
-            <PurchaseSuccessModal
-                visible={showSuccessModal}
-                onClose={() => setShowSuccessModal(false)}
-                onGoToMyTrips={handleGoToMyTrips}
-                onViewItinerary={handleViewPurchasedItinerary}
-                itineraryTitle={itinerary.title}
-            />
-
-            {/* Critérios da VAMO para o estilo de orçamento */}
-            <BudgetStyleGuideSheet
-                visible={budgetHelpOpen}
-                onClose={() => setBudgetHelpOpen(false)}
-                highlightKey={getPrimaryBudgetStyle(itinerary?.travelStyles)}
-            />
-        </View>
+                    {/* Critérios da VAMO para o estilo de orçamento */}
+                    <BudgetStyleGuideSheet
+                        visible={budgetHelpOpen}
+                        onClose={() => setBudgetHelpOpen(false)}
+                        highlightKey={getPrimaryBudgetStyle(itinerary?.travelStyles)}
+                    />
+                </>
+            )}
+        >
+            <Gallery photos={photos} onOpen={(index) => openMedia(photos[index])} />
+            {stacked
+                ? <>{introduction}<View style={{ marginTop: 24 }}>{purchase}</View>{details}</>
+                : <Split left={<>{introduction}{details}</>} right={purchase} />}
+        </Page>
     );
 }
 
+/** Outros lugares do roteiro, no formato novo (locations) ou no antigo (extraCountries/extraCities). */
+function getExtraPlaces(itinerary: any): string[] {
+    const label = (country?: string, cities?: string) => (country && cities ? `${country} (${cities})` : country || cities || '');
+    const places = Array.isArray(itinerary.locations) && itinerary.locations.length > 0
+        ? itinerary.locations.map((loc: { country: string; cities: string[] }) => label(loc.country, (loc.cities || []).filter(Boolean).join(', ')))
+        : Array.from(
+            { length: Math.max((itinerary.extraCountries || []).length, (itinerary.extraCities || []).length) },
+            (_, i) => label(itinerary.extraCountries?.[i], itinerary.extraCities?.[i]),
+        );
+    return places.filter(Boolean);
+}
+
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: theme.colors.background,
-    },
-    scrollView: {
-        flex: 1,
-    },
-    heroContainer: {
-        height: 420,
-        position: 'relative',
-    },
-    // ── Computador: conteúdo à esquerda, compra acompanhando a rolagem à direita ──
-    heroDesktop: { marginHorizontal: 20, marginTop: 24, borderRadius: 24, overflow: 'hidden' },
-    contentDesktop: {
-        marginTop: 0, paddingTop: 32, paddingRight: 400, backgroundColor: 'transparent',
-    },
-    priceRail: { position: 'absolute', top: 32, bottom: 40, right: 20, width: 340 },
-    priceSticky: { position: 'sticky' as 'absolute', top: 24, padding: 24 },
-    heroImage: {
-        width: '100%',
-        height: '100%',
-    },
-    navBlur: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingTop: Platform.OS === 'ios' ? 50 : 20,
-        paddingBottom: 12,
-        paddingHorizontal: 16,
-        overflow: 'hidden',
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255,255,255,0.1)',
-    },
-    backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    navActions: {
-        flexDirection: 'row',
-        gap: 8,
-    },
-    navIconButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    shareButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: 'rgba(0,0,0,0.3)',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    contentSheet: {
-        backgroundColor: theme.colors.background,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        marginTop: -24,
-        paddingTop: 24,
-        paddingHorizontal: 20,
-    },
-    creatorRow: {
-        marginBottom: 20,
-    },
-    // Estilos do bloco do criador vivem em components/creator/CreatorIdentityLink.
-    title: {
-        fontFamily: 'VamoDisplay', fontSize: 32,
-        fontWeight: '400',
-        color: theme.colors.text.primary,
-        marginBottom: 8,
-        lineHeight: 37,
-    },
-    locationRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        marginBottom: 16,
-    },
-    location: {
-        fontSize: 16,
-        color: theme.colors.text.secondary,
-    },
-    statsCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 14,
-        paddingVertical: 14,
-        paddingHorizontal: 20,
-        marginBottom: 20,
-        gap: 0,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    statDivider: {
-        width: 1,
-        height: 28,
-        backgroundColor: theme.colors.border,
-        marginHorizontal: 16,
-    },
-    statItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-    },
-    statText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: theme.colors.text.primary,
-    },
-    statLabel: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-    },
-    priceSection: {
-        flexDirection: 'column',
-        backgroundColor: theme.colors.surface,
-        padding: 18,
-        borderRadius: 18,
-        marginBottom: 24,
-        gap: 14,
-        ...theme.shadows.medium,
-    },
-    priceInfo: {
-        gap: 4,
-    },
-    priceLabelText: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: 'rgba(255,255,255,0.65)',
-        textTransform: 'uppercase',
-        letterSpacing: 0.6,
-    },
-    priceRow: {
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        gap: 4,
-        marginTop: 2,
-    },
-    priceSymbolText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: '#adf3de',
-    },
-    priceValueText: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: '#FFFFFF',
-        letterSpacing: -0.8,
-    },
-    priceMeta: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        marginTop: 6,
-    },
-    priceMetaText: {
-        fontSize: 11,
-        color: 'rgba(255,255,255,0.6)',
-    },
-    purchaseActions: {
-        flexDirection: 'row',
-        gap: 10,
-        marginTop: 4,
-    },
-    // Botão "Adicionar" — secundário, outline branca
-    cartCtaWide: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        paddingHorizontal: 16,
-        paddingVertical: 13,
-        borderRadius: 999,
-        borderWidth: 1.5,
-        borderColor: 'rgba(255,255,255,0.28)',
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        minHeight: 48,
-        minWidth: 130,
-    },
-    cartCtaWideActive: {
-        borderColor: '#adf3de',
-        backgroundColor: 'rgba(173,243,222,0.12)',
-    },
-    cartCtaWideText: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        letterSpacing: -0.1,
-    },
-    cartCtaWideTextActive: {
-        color: '#adf3de',
-    },
-    // Botão "Comprar agora" — primário teal, ocupa o resto da linha
-    buyButton: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        backgroundColor: theme.colors.primary,
-        paddingHorizontal: 18,
-        paddingVertical: 13,
-        borderRadius: 999,
-        minHeight: 48,
-        ...theme.shadows.button,
-    },
-    buyButtonText: {
-        fontSize: 15,
-        fontWeight: '800',
-        color: '#fff',
-        letterSpacing: -0.2,
-    },
-    cartToast: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        backgroundColor: '#102e37',
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderRadius: 20,
-        marginBottom: 12,
-        alignSelf: 'center',
-    },
-    cartToastText: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#fff',
-    },
-    description: {
-        fontSize: 15,
-        color: theme.colors.text.primary,
-        lineHeight: 22,
-    },
-    inclusionsIntro: {
-        fontSize: 14,
-        color: theme.colors.text.secondary,
-        lineHeight: 20,
-        marginBottom: 20,
-    },
-    inclusionsList: {
-        gap: 16,
-    },
-    inclusionItem: {
-        flexDirection: 'row',
-        gap: 12,
-    },
-    inclusionIcon: {
-        width: 48,
-        height: 48,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    inclusionContent: {
-        flex: 1,
-    },
-    inclusionTitle: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: theme.colors.text.primary,
-        marginBottom: 4,
-    },
-    inclusionDesc: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        lineHeight: 18,
-    },
-
-    // Spending Estimate Styles
-    spendingTotalCard: {
-        borderRadius: 16,
-        padding: 20,
-        marginBottom: 16,
-    },
-    spendingTotalLabel: {
-        fontSize: 12,
-        color: 'rgba(255,255,255,0.65)',
-        fontWeight: '500',
-        marginBottom: 6,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-    },
-    spendingTotalRange: {
-        fontSize: 26,
-        fontWeight: '800',
-        color: '#FFFFFF',
-        letterSpacing: -0.5,
-    },
-    flightDepartureRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        marginTop: 8,
-    },
-    flightDepartureText: {
-        fontSize: 12,
-        color: 'rgba(255,255,255,0.75)',
-        fontWeight: '500',
-    },
-    spendingTotalNote: {
-        fontSize: 11,
-        color: 'rgba(255,255,255,0.4)',
-        marginTop: 10,
-        fontStyle: 'italic',
-    },
-    // Highlights Styles
-    highlightsContainer: {
-        gap: 12,
-        paddingVertical: 8,
-    },
-    highlightRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-    },
-    checkIcon: {
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        backgroundColor: theme.colors.success,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    highlightText: {
-        fontSize: 15,
-        color: theme.colors.text.primary,
-        flex: 1,
-    },
-
-    reviewsSection: {
-        marginTop: 24,
-    },
-    verificationLink: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        paddingVertical: 12,
-        paddingHorizontal: 4,
-        marginTop: 12,
-    },
-    verificationLinkText: {
-        flex: 1,
-        fontSize: 13,
-        color: theme.colors.verified,
-        fontWeight: '500',
-    },
-    trustBox: {
-        flexDirection: 'row',
-        gap: 12,
-        backgroundColor: `${theme.colors.primary}08`,
-        padding: 16,
-        borderRadius: 12,
-        marginTop: 16,
-        borderWidth: 1,
-        borderColor: `${theme.colors.primary}20`,
-        borderLeftWidth: 3,
-        borderLeftColor: theme.colors.primary,
-    },
-    trustContent: {
-        flex: 1,
-    },
-    trustTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: theme.colors.text.primary,
-        marginBottom: 4,
-    },
-    trustText: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        lineHeight: 18,
-    },
-    errorText: {
-        fontSize: 16,
-        color: theme.colors.error,
-        textAlign: 'center',
-    },
-    stateContainer: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 28,
-        backgroundColor: theme.colors.background,
-    },
-    stateTitle: {
-        marginTop: 14,
-        fontSize: 18,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-        textAlign: 'center',
-    },
-    stateText: {
-        marginTop: 8,
-        fontSize: 14,
-        lineHeight: 20,
-        color: theme.colors.text.secondary,
-        textAlign: 'center',
-    },
-    stateActions: {
-        flexDirection: 'row',
-        gap: 10,
-        marginTop: 22,
-    },
-    statePrimaryButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        minHeight: 44,
-        paddingHorizontal: 16,
-        borderRadius: 999,
-        backgroundColor: theme.colors.primary,
-    },
-    statePrimaryText: {
-        fontSize: 13,
-        fontWeight: '800',
-        color: '#fff',
-    },
-    stateSecondaryButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        minHeight: 44,
-        paddingHorizontal: 16,
-        borderRadius: 999,
-        backgroundColor: theme.colors.surface,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    stateSecondaryText: {
-        fontSize: 13,
-        fontWeight: '800',
-        color: theme.colors.primary,
-    },
-
-    // Disclaimer Box (detailed section)
-    disclaimerBox: {
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 12,
-        padding: 16,
-        marginTop: 20,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    disclaimerHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 14,
-    },
-    disclaimerTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: theme.colors.text.secondary,
-    },
-    disclaimerItems: {
-        gap: 12,
-    },
-    disclaimerItem: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
-    },
-    disclaimerBullet: {
-        fontSize: 14,
-        marginTop: 1,
-    },
-    disclaimerItemText: {
-        flex: 1,
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        lineHeight: 19,
-    },
-    disclaimerItemBold: {
-        fontWeight: '600',
-        color: theme.colors.text.primary,
-    },
-
-    // ── How Receive
-    howReceiveContainer: { paddingVertical: 4 },
-    howReceiveStep: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-    howReceiveIconBox: {
-        width: 44, height: 44, borderRadius: 12,
-        backgroundColor: theme.colors.primary + '12',
-        alignItems: 'center', justifyContent: 'center',
-    },
-    howReceiveContent: { flex: 1, paddingTop: 2 },
-    howReceiveStepTitle: { fontSize: 14, fontWeight: '700', color: theme.colors.text.primary, marginBottom: 2 },
-    howReceiveStepDesc: { fontSize: 13, color: theme.colors.text.secondary, lineHeight: 19 },
-    howReceiveLine: { width: 2, height: 16, backgroundColor: theme.colors.primary + '25', marginLeft: 21 },
-
-    // ── Why buy
-    whyBuyCard: {
-        marginBottom: 16,
-        padding: 16,
-        backgroundColor: theme.colors.surface,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    whyBuyHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 12,
-    },
-    whyBuyTitle: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-    },
-    whyBuyList: {
-        gap: 10,
-    },
-    whyBuyItem: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
-    },
-    whyBuyDot: {
-        width: 18,
-        height: 18,
-        borderRadius: 9,
-        backgroundColor: theme.colors.primary,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: 1,
-    },
-    whyBuyText: {
-        flex: 1,
-        fontSize: 13.5,
-        lineHeight: 19,
-        color: theme.colors.text.primary,
-    },
-
-    // ── Unlock preview
-    unlockSection: {
-        marginBottom: 16,
-        padding: 16,
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    unlockHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        marginBottom: 4,
-    },
-    unlockTitle: {
-        fontSize: 15,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-    },
-    unlockSubtitle: {
-        fontSize: 12,
-        color: theme.colors.text.secondary,
-        marginBottom: 12,
-    },
-    unlockGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 10,
-    },
-    unlockCard: {
-        width: '48%',
-        backgroundColor: theme.colors.surface,
-        borderRadius: 12,
-        padding: 12,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    unlockIconBox: {
-        width: 32,
-        height: 32,
-        borderRadius: 10,
-        backgroundColor: `${theme.colors.primary}1A`,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 8,
-    },
-    unlockCardTitle: {
-        fontSize: 13,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-        marginBottom: 3,
-    },
-    unlockCardSub: {
-        fontSize: 11.5,
-        color: theme.colors.text.secondary,
-        lineHeight: 15,
-        marginBottom: 8,
-    },
-    unlockLockRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    unlockLockText: {
-        fontSize: 10.5,
-        color: theme.colors.text.tertiary,
-        fontWeight: '600',
-    },
-
-    // ── Para quem é este roteiro
-    idealForCard: {
-        marginBottom: 16,
-        padding: 16,
-        backgroundColor: theme.colors.surface,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    idealForHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 6,
-    },
-    idealForTitle: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-    },
-    idealForIntro: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
-        marginBottom: 10,
-    },
-    idealForList: {
-        gap: 8,
-    },
-    idealForItem: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
-    },
-    idealForBullet: {
-        width: 6,
-        height: 6,
-        borderRadius: 3,
-        marginTop: 7,
-        backgroundColor: theme.colors.primary,
-    },
-    idealForText: {
-        flex: 1,
-        fontSize: 13.5,
-        lineHeight: 19,
-        color: theme.colors.text.primary,
-    },
-
-    // ── Antes de comprar saiba
-    beforeBuyBox: {
-        marginBottom: 16,
-        padding: 16,
-        backgroundColor: theme.colors.surfaceLight,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.colors.borderLight,
-    },
-    beforeBuyHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 12,
-    },
-    beforeBuyTitle: {
-        fontSize: 14,
-        fontWeight: '800',
-        color: theme.colors.text.primary,
-    },
-    beforeBuyList: {
-        gap: 10,
-    },
-    beforeBuyItem: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 10,
-    },
-    beforeBuyItemText: {
-        flex: 1,
-        fontSize: 12.5,
-        lineHeight: 17,
-        color: theme.colors.text.secondary,
-    },
-    beforeBuyDisclaimer: {
-        marginTop: 12,
-        paddingTop: 12,
-        borderTopWidth: 1,
-        borderTopColor: theme.colors.borderLight,
-        fontSize: 11,
-        lineHeight: 15,
-        color: theme.colors.text.tertiary,
-        fontStyle: 'italic',
-    },
+    title: { fontSize: 18, lineHeight: 26, marginTop: -10, marginBottom: 6 },
+    creatorPhoto: { borderRadius: 9, width: 68, height: 62 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 16 },
+    chip: { backgroundColor: C.soft, borderRadius: 32, paddingVertical: 7, paddingHorizontal: 13, fontSize: 13, overflow: 'hidden' },
+    foldIntro: { color: C.body, marginBottom: 6 },
 });

@@ -50,8 +50,8 @@ export function SellItinerariesCard() {
 }
 
 const styles = StyleSheet.create({
-    wrap: { marginHorizontal: 16, marginBottom: 24 },
-    card: { borderRadius: 20, padding: 24, gap: 20, alignItems: 'flex-start' },
+    wrap: { marginBottom: 24 },
+    card: { borderRadius: 16, padding: 24, gap: 20, alignItems: 'flex-start' },
     cardDesktop: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 40, paddingVertical: 40, gap: 40 },
     textDesktop: { flex: 1 },
     title: { fontFamily: 'VamoDisplay', fontSize: 30, lineHeight: 36, letterSpacing: -0.5, color: '#fff' },

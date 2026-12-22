@@ -10,7 +10,6 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { Icon } from '../common/Icons';
 import { Skeleton } from '../common/Skeleton';
 import { RecommendedCreatorCard } from './RecommendedCreatorCard';
 import { getRecommendedCreators, RecommendedCreator, RecommendedCreatorsResultType } from '../../services/api';
@@ -133,10 +132,7 @@ export function RecommendedCreatorsSection({
 
     return (
         <View style={styles.section}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name="award" size={18} color={theme.colors.primary} strokeWidth={2} />
-                <Text style={styles.sectionTitle}>{copy.title}</Text>
-            </View>
+            <Text style={styles.sectionTitle}>{copy.title}</Text>
             <Text style={styles.sectionSubtitle}>{copy.subtitle}</Text>
 
             <ScrollView
@@ -182,8 +178,9 @@ const styles = StyleSheet.create({
         padding: theme.spacing.md,
     },
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: '700',
+        fontFamily: 'VamoDisplay',
+        fontSize: 30,
+        letterSpacing: -1.1,
         color: theme.colors.text.primary,
         marginBottom: 4,
     },

@@ -45,22 +45,9 @@ test('as opções de duração vêm da constante compartilhada, não de literais
     assert.ok(!modalSource.includes('DURATION_CHIPS'), 'a constante antiga não pode voltar');
 });
 
-test('24. todos os cabeçalhos de seção usam a mesma estrutura de ícone', () => {
-    const headers = modalSource.match(/<FilterHeader\s+icon="[a-z-]+"\s+label="[^"]+"\s*\/>/g) ?? [];
-    assert.equal(headers.length, 4, `esperava 4 cabeçalhos padronizados, achei ${headers.length}`);
-    // Nenhum cabeçalho pode montar ícone + texto "na mão".
-    assert.ok(!/filterLabelWithIcon/.test(modalSource), 'estrutura antiga de cabeçalho não pode sobrar');
-    assert.ok(modalSource.includes('FILTER_HEADER_ICON_SIZE = 18'), 'tamanho único de ícone declarado uma vez');
-});
-
-test('cabeçalhos não usam emoji', () => {
-    const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-    const headerLines = modalSource
-        .split('\n')
-        .filter(line => line.includes('<FilterHeader'));
-    for (const line of headerLines) {
-        assert.ok(!emoji.test(line), `emoji em cabeçalho: ${line.trim()}`);
-    }
+test('24. todos os títulos de seção usam o mesmo estilo e nenhum sumiu', () => {
+    const titulos = [...modalSource.matchAll(/<T style=\{styles\.label\}>([^<]+)<\/T>/g)].map((m) => m[1]);
+    assert.deepEqual(titulos, ['Destination', 'Trip length', 'How do you want to travel?', 'Categories']);
 });
 
 test('a prévia de contagem usa a função pura compartilhada', () => {

@@ -10,6 +10,7 @@
  *  3. Ação — miniaturas dos roteiros ativos + CTA "Ver perfil".
  */
 import React, { useState } from 'react';
+import { C, Ic } from '../v6';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { CreatorAvatar } from '../common/CreatorAvatar';
 import { Icon } from '../common/Icons';
@@ -47,18 +48,18 @@ export function RecommendedCreatorCard({ creator, onPress, onThumbnailPress, sty
         >
             {/* Zona 1 — Identidade */}
             <View style={styles.header}>
-                <View style={[styles.avatarRing, { borderColor: reputation.color }]}>
+                <View style={[styles.avatarRing, { borderColor: C.line }]}>
                     <CreatorAvatar avatar={creator.avatar} name={creator.name} size={56} />
                 </View>
                 <View style={{ flex: 1 }}>
                     <Text style={styles.name} numberOfLines={1}>{creator.name}</Text>
                     <View
-                        style={[styles.reputationPill, { backgroundColor: `${reputation.color}15` }]}
+                        style={[styles.reputationPill, { backgroundColor: '#e3efea' }]}
                         accessibilityElementsHidden
                         importantForAccessibility="no"
                     >
-                        <Text style={styles.reputationIcon}>{reputation.icon}</Text>
-                        <Text style={[styles.reputationLabel, { color: reputation.color }]} numberOfLines={1}>
+                        <Ic name="BadgeCheck" size={14} color={C.green} />
+                        <Text style={[styles.reputationLabel, { color: C.green }]} numberOfLines={1}>
                             {reputation.label}
                         </Text>
                     </View>

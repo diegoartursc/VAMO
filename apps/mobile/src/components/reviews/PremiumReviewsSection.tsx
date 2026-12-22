@@ -325,12 +325,12 @@ export default function PremiumReviewsSection({
 const styles = StyleSheet.create({
     reportBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
     reportSheet: { backgroundColor: '#fff', borderRadius: 18, padding: 20, maxWidth: 420, width: '100%', alignSelf: 'center' },
-    reportTitle: { fontSize: 17, fontWeight: '800', color: theme.colors.text.primary },
+    reportTitle: { fontSize: 17, fontWeight: '600', color: theme.colors.text.primary },
     reportSubtitle: { fontSize: 13, color: theme.colors.text.secondary, marginTop: 4, marginBottom: 12, lineHeight: 18 },
     reportOption: { paddingVertical: 13, borderTopWidth: 1, borderTopColor: theme.colors.borderLight },
     reportOptionText: { fontSize: 15, color: theme.colors.text.primary, fontWeight: '600' },
     reportCancel: { paddingTop: 14, alignItems: 'center' },
-    reportCancelText: { fontSize: 15, color: theme.colors.text.secondary, fontWeight: '700' },
+    reportCancelText: { fontSize: 15, color: theme.colors.text.secondary, fontWeight: '600' },
     container: {
         paddingVertical: 8,
     },
@@ -343,11 +343,11 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     aggregateTitle: {
-        fontSize: 20,
-        fontWeight: '800',
+        fontFamily: 'VamoDisplay',
+        fontSize: 36,
+        letterSpacing: -1.4,
         color: theme.colors.text.primary,
-        marginBottom: 14,
-        letterSpacing: -0.3,
+        marginBottom: 12,
     },
     ratingDisplay: {
         flexDirection: 'row',
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     },
     ratingNumber: {
         fontSize: 44,
-        fontWeight: '800',
+        fontWeight: '600',
         color: theme.colors.text.primary,
         letterSpacing: -1.5,
         lineHeight: 48,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     },
     ratingCount: {
         fontSize: 15,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     ratingTrust: {
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     },
     ratingValue: {
         fontSize: 14,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
         width: 36,
         textAlign: 'right',
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     },
     photosTitle: {
         fontSize: 16,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
         marginBottom: 12,
     },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     },
     photoOverlayText: {
         fontSize: 22,
-        fontWeight: '700',
+        fontWeight: '600',
         color: '#fff',
     },
 
@@ -497,7 +497,6 @@ const styles = StyleSheet.create({
         padding: 16,
         borderWidth: 1,
         borderColor: theme.colors.borderLight,
-        ...theme.shadows.small,
     },
     reviewHeader: {
         flexDirection: 'row',
@@ -515,7 +514,7 @@ const styles = StyleSheet.create({
     },
     avatarText: {
         color: '#fff',
-        fontWeight: '700',
+        fontWeight: '600',
         fontSize: 16,
     },
     userInfo: {
@@ -523,7 +522,7 @@ const styles = StyleSheet.create({
     },
     userName: {
         fontSize: 14,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
         marginBottom: 4,
     },
@@ -534,7 +533,7 @@ const styles = StyleSheet.create({
     },
     reviewRatingNumber: {
         fontSize: 12.5,
-        fontWeight: '700',
+        fontWeight: '600',
         color: '#B45309',
     },
     reviewDate: {
@@ -587,7 +586,7 @@ const styles = StyleSheet.create({
     },
     responseTitle: {
         fontSize: 13,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.text.primary,
         flex: 1,
     },
@@ -611,11 +610,11 @@ const styles = StyleSheet.create({
         marginTop: 8,
         borderWidth: 1.5,
         borderColor: theme.colors.primary,
-        borderRadius: 12,
+        borderRadius: 32,
     },
     showMoreText: {
         fontSize: 14,
-        fontWeight: '700',
+        fontWeight: '600',
         color: theme.colors.primary,
     },
 });
