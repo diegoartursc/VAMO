@@ -6,7 +6,7 @@
  *  - Falha de rede / timeout / 5xx → lança `ApiError` (mensagem PT-BR amigável).
  *  - 404 em buscas por id (`getById`) → retorna `null` (não é erro de sistema).
  *  - 401 em requisição QUE ENVIOU Authorization → dispara o callback registrado
- *    via `setOnUnauthorized` (AuthContext usa para deslogar) e lança `ApiError`.
+ *    via `setOnUnauthorized` para renovar uma vez antes de encerrar a sessão.
  *  - Listagens NÃO engolem mais erros: backend fora do ar = erro visível na UI.
  */
 
@@ -98,14 +98,9 @@ export function describeDashboardError(err: unknown): string {
 }
 
 // ─── 401 global (token expirado) ─────────────────────────────────
-type UnauthorizedCallback = () => void;
+type UnauthorizedCallback = (token: string, retried: boolean) => Promise<string | null>;
 let onUnauthorized: UnauthorizedCallback | null = null;
 
-/**
- * Registra um callback global disparado quando uma requisição AUTENTICADA
- * (enviou header Authorization) recebe 401. Endpoints públicos que retornem
- * 401 NÃO disparam o callback. Registrado pelo AuthContext (logout).
- */
 export function setOnUnauthorized(cb: UnauthorizedCallback | null): void {
     onUnauthorized = cb;
 }
@@ -119,7 +114,7 @@ interface RequestOptions {
     accessToken?: string | null;
 }
 
-async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<T> {
+async function request<T>(endpoint: string, opts: RequestOptions = {}, retried = false): Promise<T> {
     const headers: Record<string, string> = {};
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     const sentAuth = !!opts.accessToken;
@@ -147,9 +142,9 @@ async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<
     }
 
     if (!res.ok) {
-        // 401 em chamada autenticada = sessão inválida/expirada → logout global.
-        if (res.status === 401 && sentAuth && onUnauthorized) {
-            try { onUnauthorized(); } catch { /* callback não pode quebrar a request */ }
+        if (res.status === 401 && opts.accessToken && onUnauthorized) {
+            const token = await onUnauthorized(opts.accessToken, retried);
+            if (token && !retried) return request<T>(endpoint, { ...opts, accessToken: token }, true);
         }
         const data = await res.json().catch(() => null);
         const backendMessage =
