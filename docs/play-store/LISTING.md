@@ -15,7 +15,7 @@ Imagens nesta pasta: `icon-512.png` (ícone da loja), `feature-graphic-1024x500.
 | Pacote | `app.vamo.travel` (não muda depois de publicado) |
 | Categoria | Travel & Local |
 | Tags sugeridas | Travel planning, Travel guides |
-| E-mail de contato | vamoappviagens@gmail.com |
+| E-mail de contato | contact@vamotrips.com |
 | Site | https://vamo-ten.vercel.app |
 | Política de privacidade | https://vamo-ten.vercel.app/legal/privacy |
 | Exclusão de conta (link web) | https://vamo-ten.vercel.app/account/security (entrar → Delete account). No app: Profile → Account → Security. |
@@ -96,8 +96,8 @@ O app vende conteúdo digital (roteiros) com Stripe, fora do Google Play Billing
 
 ## Pendências antes de enviar para revisão
 
-- [ ] Preencher nos textos legais (`packages/shared/legal/index.ts`, `LEGAL_PLACEHOLDERS`): nome legal da empresa, estado e endereço comercial. A política de privacidade publicada não pode ter campos entre colchetes.
-- [ ] Confirmar o e-mail da tela "Contact support": hoje é `suporte@vamo.app` (`apps/mobile/app/help/contact-support.tsx`). Se o domínio vamo.app não for da VAMO, trocar por vamoappviagens@gmail.com.
+- [x] Preencher nos textos legais (`packages/shared/legal/index.ts`, `LEGAL_COMPANY`): nome legal da empresa, estado e endereço comercial. A política de privacidade publicada não pode ter campos entre colchetes.
+- [x] E-mail da tela "Contact support": contact@vamotrips.com (`SUPPORT_EMAIL`).
 - [ ] Ícone oficial (opcional; o provisório já funciona).
 
 ## Estado do teste no Android (2026-11-07)

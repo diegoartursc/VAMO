@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OPERATED_BY, SUPPORT_EMAIL } from "@vamo/shared/legal";
 import { BASE_CURRENCY_SYMBOL } from "@vamo/shared/itinerary";
 
 export default function CriadoresPage() {
@@ -155,8 +156,7 @@ export default function CriadoresPage() {
                     </div>
                     <div className="footer-column">
                         <h4>Suporte</h4>
-                        <a href="mailto:contato@vamo.app">Central de ajuda</a>
-                        <a href="https://wa.me/5511999999999?text=Olá! Preciso de ajuda." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                        <a href={`mailto:${SUPPORT_EMAIL}`}>Central de ajuda</a>
                     </div>
                     <div className="footer-column">
                         <h4>Legal</h4>
@@ -166,6 +166,7 @@ export default function CriadoresPage() {
                 </div>
                 <div className="footer-bottom">
                     <span>© 2026 VAMO. Todos os direitos reservados.</span>
+                    <span>{OPERATED_BY}</span>
                     <span>Feito com ❤️ no Brasil</span>
                 </div>
             </footer>

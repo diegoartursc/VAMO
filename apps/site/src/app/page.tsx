@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OPERATED_BY, SUPPORT_EMAIL } from "@vamo/shared/legal";
 import HeroSection from "@/components/HeroSection";
 import GlobalHeader from "@/components/GlobalHeader";
 
@@ -329,9 +330,8 @@ export default function Home() {
           </div>
           <div className="footer-column">
             <h4>Suporte</h4>
-            <a href="mailto:contato@vamo.app">Central de ajuda</a>
-            <a href="mailto:contato@vamo.app">Fale conosco</a>
-            <a href="https://wa.me/5511999999999?text=Olá! Preciso de ajuda." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>Central de ajuda</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>Fale conosco</a>
             <a href="https://status.vamo.app" target="_blank" rel="noopener noreferrer">Status</a>
           </div>
           <div className="footer-column">
@@ -343,6 +343,7 @@ export default function Home() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 VAMO. Todos os direitos reservados.</span>
+          <span>{OPERATED_BY}</span>
           <span>Feito com ❤️ no Brasil</span>
         </div>
       </footer>

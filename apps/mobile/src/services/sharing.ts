@@ -9,7 +9,8 @@ import { formatMoney } from '@vamo/shared/itinerary';
  */
 
 const APP_SCHEME = 'vamo';
-const WEB_BASE_URL = 'https://vamo.app'; // Replace with actual URL
+/** Endereço público do VAMO, usado em todo link compartilhado. */
+export const WEB_BASE_URL = 'https://www.vamotrips.com';
 
 interface ShareContent {
     title: string;
