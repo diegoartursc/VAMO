@@ -4,7 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useFavorites } from '../../src/hooks/useFavorites';
 import { ApiError, getItineraryByIdStrict } from '../../src/services/api';
@@ -122,7 +122,7 @@ export default function SavedScreen() {
             ) : (
                 <ItineraryGrid itineraries={items} onOpen={(id) => router.push(`/itinerary/${id}`)} />
             )}
-            <TrustLine />
+            <View style={{ marginTop: 24 }}><TrustLine /></View>
         </Page>
     );
 }

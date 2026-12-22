@@ -337,9 +337,9 @@ export function Blank({ icon, title, text, action, onPress }: { icon: V6Icon; ti
     return (
         <View style={styles.blank}>
             <Ic name={icon} />
-            <H3 style={{ textAlign: 'center', marginTop: 12 }}>{title}</H3>
-            <P style={{ textAlign: 'center' }}>{text}</P>
-            {!!action && <Btn label={action} onPress={onPress} />}
+            <Text accessibilityRole="header" style={[heading(36, 1.1), { textAlign: 'center', marginRight: 24 }]}>{title}</Text>
+            <T style={{ textAlign: 'center', marginVertical: 15 }}>{text}</T>
+            {!!action && <Btn label={action} onPress={onPress} style={{ alignSelf: 'center', paddingHorizontal: 19 }} />}
         </View>
     );
 }

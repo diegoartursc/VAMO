@@ -9,6 +9,8 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { useCart } from '../../hooks/useCart';
 import { hover, hoverZoom } from '../../utils/hover';
 import { getCoverImages } from '../../utils/itineraryMedia';
+import { getCategoryChips, getModuleBadges } from '../../utils/itineraryCardBadges';
+import { ItinerarySummaryPanel } from './ItinerarySummaryPanel';
 import { C, Ic, SANS, useV6 } from '../v6';
 
 export interface ItineraryCardProps {
@@ -77,6 +79,11 @@ export function ItineraryCard({ itinerary, onPress }: ItineraryCardProps) {
             >
                 <Ic name="Heart" size={mobile ? 17 : 20} color={saved ? C.heart : C.ink} fill={saved ? C.heart : 'none'} />
             </TouchableOpacity>
+            <ItinerarySummaryPanel
+                categories={getCategoryChips(itinerary)}
+                modules={getModuleBadges(itinerary)}
+                onOpen={onPress}
+            />
         </View>
     );
 }

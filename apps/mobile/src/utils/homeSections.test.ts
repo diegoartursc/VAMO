@@ -14,6 +14,7 @@ import {
     calculateFeaturedRankScore,
     selectHeroImages,
     selectHeroSlides,
+    withoutRepeats,
 } from './homeSections';
 
 /** Fixture válida pra isShowcaseItinerary (status/título/preço/criador). */
@@ -170,4 +171,11 @@ test('capa: cada foto aponta para o próprio roteiro', () => {
     const slides = selectHeroSlides(list);
     assert.equal(slides.length, 4);
     assert.ok(slides.every(({ url, itinerary }) => owner(url) === itinerary.id));
+});
+
+test('withoutRepeats: um roteiro já mostrado não volta nas seções de baixo', () => {
+    const r = (id: string) => ({ id });
+    const [a, b] = withoutRepeats([r('1')], [[r('1'), r('2')], [r('2'), r('3')]]);
+    assert.deepEqual(a.map((x: any) => x.id), ['2']);
+    assert.deepEqual(b.map((x: any) => x.id), ['3']);
 });

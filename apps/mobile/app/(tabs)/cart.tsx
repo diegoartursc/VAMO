@@ -7,7 +7,7 @@ import { haptics } from '../../src/services/haptics';
 import { confirm } from '../../src/utils/confirm';
 import { notify } from '../../src/utils/notify';
 import { getCoverImages } from '../../src/utils/itineraryMedia';
-import { Actions, Box, Btn, C, H3, Head, LinkRow, Loading, P, Page, SANS, Small, Split, T } from '../../src/components/v6';
+import { Actions, Box, Btn, C, H3, Head, LinkRow, Loading, P, Page, SANS, Small, Split, T, useV6 } from '../../src/components/v6';
 
 // ─── Tipo mínimo usado pelo card do carrinho ─────────────────────
 // Derivado do CartItemMeta hidratado pelo CartProvider — uma única fonte de
@@ -119,6 +119,8 @@ export default function CartScreen() {
     const checkoutAmount = subtotal;
     const checkoutCount = availableItems.length;
 
+    const { mobile } = useV6();
+
     const handleRemove = async (item: CartItemData) => {
         haptics.medium();
         const ok = await confirm({
@@ -129,6 +131,11 @@ export default function CartScreen() {
         });
         if (ok) { haptics.light(); removeFromCart(item.id); }
     };
+
+    // No celular o botão desce para a linha de baixo: ao lado, espremia o nome.
+    const removeButton = (item: CartItemData) => (
+        <Btn soft label="Remove" onPress={() => handleRemove(item)} accessibilityLabel={`Remove ${item.title} from cart`} />
+    );
 
     const handleClearAll = async () => {
         haptics.medium();
@@ -230,9 +237,12 @@ export default function CartScreen() {
                                             accessibilityLabel={`Open ${item.title}`}
                                         />
                                     </View>
-                                    <Btn soft label="Remove" onPress={() => handleRemove(item)} accessibilityLabel={`Remove ${item.title} from cart`} />
+                                    {!mobile && removeButton(item)}
                                 </View>
-                                <Small>{[`By ${item.creator.name}`, item.lifetimeAccess && 'Lifetime access'].filter(Boolean).join(' · ')}</Small>
+                                <View style={styles.line}>
+                                    <Small style={{ flex: 1 }}>{[`By ${item.creator.name}`, item.lifetimeAccess && 'Lifetime access'].filter(Boolean).join(' · ')}</Small>
+                                    {mobile && removeButton(item)}
+                                </View>
                                 </View>
                             ))}
                             {items.length > 1 && (
