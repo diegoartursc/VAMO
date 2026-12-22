@@ -25,3 +25,20 @@ export function getHomeItineraryCardWidth(windowWidth: number): number {
     const available = windowWidth - HOME_CAROUSEL_PADDING_HORIZONTAL * 2;
     return Math.max(1, Math.min(HOME_ITINERARY_CARD_MAX_WIDTH, available));
 }
+
+/**
+ * No desktop o card divide o container para caberem 3 (1024) ou 4 (1440)
+ * cards visíveis. Abaixo de 900px esta função não deve ser usada.
+ */
+export function getDesktopHomeItineraryCardWidth(
+    windowWidth: number,
+    containerInnerWidth: number,
+    visibleCount: number,
+): number {
+    if (!Number.isFinite(containerInnerWidth) || containerInnerWidth <= 0) {
+        return getHomeItineraryCardWidth(windowWidth);
+    }
+    const count = Math.max(1, visibleCount);
+    const available = containerInnerWidth - HOME_CAROUSEL_PADDING_HORIZONTAL * 2;
+    return Math.max(1, (available - HOME_CAROUSEL_GAP * (count - 1)) / count);
+}

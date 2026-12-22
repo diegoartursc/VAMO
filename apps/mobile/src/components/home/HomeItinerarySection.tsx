@@ -10,15 +10,18 @@
  * o conjunto de roteiros e a origem no analytics. O card, a largura, o gap e
  * o padding são idênticos em todas.
  */
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { theme } from '../../theme/theme';
 import { ItineraryCard } from '../cards/ItineraryCard';
 import {
     getHomeItineraryCardWidth,
+    getDesktopHomeItineraryCardWidth,
     HOME_CAROUSEL_GAP,
     HOME_CAROUSEL_PADDING_HORIZONTAL,
 } from '../../utils/homeItineraryLayout';
+import { DASHBOARD_MAX_WIDTH, getDesktopHomeCardCount, WIDE_BREAKPOINT } from '../../layout/breakpoints';
+import { DesktopCarouselArrows } from '../layout/DesktopCarouselArrows';
 
 export interface HomeItinerarySectionProps {
     title: string;
@@ -46,30 +49,60 @@ export function HomeItinerarySection({
     fallback,
 }: HomeItinerarySectionProps) {
     const { width: windowWidth } = useWindowDimensions();
-    const cardWidth = getHomeItineraryCardWidth(windowWidth);
+    const isDesktop = windowWidth >= WIDE_BREAKPOINT;
+    const containerInnerWidth = isDesktop
+        ? Math.min(windowWidth, DASHBOARD_MAX_WIDTH) - 48
+        : windowWidth;
+    const visibleCount = getDesktopHomeCardCount(windowWidth);
+    const mobileCardWidth = getHomeItineraryCardWidth(windowWidth);
+    const cardWidth = isDesktop
+        ? getDesktopHomeItineraryCardWidth(windowWidth, containerInnerWidth, visibleCount)
+        : mobileCardWidth;
+    const scrollRef = useRef<ScrollView>(null);
+    const [offsetX, setOffsetX] = useState(0);
+    const snap = cardWidth + HOME_CAROUSEL_GAP;
 
     const hasItineraries = itineraries.length > 0;
     if (!hasItineraries && !fallback) return null;
+
+    const scrollBy = (direction: -1 | 1) => {
+        const next = Math.max(0, offsetX + direction * snap * Math.max(1, visibleCount));
+        scrollRef.current?.scrollTo({ x: next, animated: true });
+        setOffsetX(next);
+    };
 
     return (
         <View style={styles.section}>
             <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>{title}</Text>
-                <TouchableOpacity
-                    onPress={onSeeAll}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${seeAllLabel}: ${title}`}
-                >
-                    <Text style={styles.seeAllText}>{seeAllLabel}</Text>
-                </TouchableOpacity>
+                <View style={styles.headerActions}>
+                    {hasItineraries && (
+                        <DesktopCarouselArrows
+                            onPrev={() => scrollBy(-1)}
+                            onNext={() => scrollBy(1)}
+                            canPrev={offsetX > 4}
+                            canNext={itineraries.length > visibleCount}
+                        />
+                    )}
+                    <TouchableOpacity
+                        onPress={onSeeAll}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${seeAllLabel}: ${title}`}
+                    >
+                        <Text style={styles.seeAllText}>{seeAllLabel}</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
             <Text style={styles.sectionSubtitle}>{subtitle}</Text>
 
             {hasItineraries ? (
                 <ScrollView
+                    ref={scrollRef}
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.carouselContent}
+                    onScroll={(e) => setOffsetX(e.nativeEvent.contentOffset.x)}
+                    scrollEventThrottle={16}
                 >
                     {itineraries.map((itinerary) => (
                         <ItineraryCard
@@ -97,12 +130,19 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
         paddingHorizontal: HOME_CAROUSEL_PADDING_HORIZONTAL,
         marginBottom: 8,
+        gap: 12,
+    },
+    headerActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
     },
     sectionTitle: {
         fontSize: 20,
         fontWeight: '700',
         color: theme.colors.text.primary,
         letterSpacing: -0.5,
+        flexShrink: 1,
     },
     sectionSubtitle: {
         fontSize: 14,

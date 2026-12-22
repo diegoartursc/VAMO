@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../src/theme/theme';
@@ -15,6 +15,9 @@ import { ItineraryCard } from '../../src/components/cards/ItineraryCard';
 import { CATEGORIES } from '../../src/constants/categories';
 import { DEFAULT_DURATION_PRESET, getDurationRange } from '../../src/constants/durationPresets';
 import { isPublicItinerary } from '../../src/utils/searchUtils';
+import { useIsDesktop } from '../../src/hooks/useIsDesktop';
+import { PageContainer } from '../../src/components/layout/PageContainer';
+import { DASHBOARD_MAX_WIDTH, getItineraryGridColumns } from '../../src/layout/breakpoints';
 
 // Critérios de ORDENAÇÃO (não filtro). Cada opção apenas reorganiza a
 // lista — nunca esconde resultados. "relevance" é o estado padrão.
@@ -88,6 +91,14 @@ const sortItineraries = (itineraries: any[], sort: string | null) => {
 
 export default function ItinerariesScreen() {
     const router = useRouter();
+    const { width } = useWindowDimensions();
+    const isDesktop = useIsDesktop();
+    const gridColumns = getItineraryGridColumns(width);
+    const gridGap = 16;
+    // PageContainer (24*2) + section padding (16*2) no desktop.
+    const gridCardWidth = isDesktop
+        ? Math.max(1, (Math.min(width, DASHBOARD_MAX_WIDTH) - 80 - gridGap * (gridColumns - 1)) / gridColumns)
+        : undefined;
     const {
         sort: sortParam,
         category: categoryParam,
@@ -179,12 +190,14 @@ export default function ItinerariesScreen() {
                 colors={theme.colors.gradients.institutional as unknown as [string, string]}
                 style={styles.gradientHeader}
             >
+                <PageContainer>
                 <View style={styles.headerContent}>
                     <Text style={styles.headerTitle}>Traveler Itineraries</Text>
                     <Text style={styles.headerSubtitle}>
                         Explore detailed itineraries from people who've lived each destination
                     </Text>
                 </View>
+                </PageContainer>
             </LinearGradient>
 
             {/* Iconic Search Bar */}
@@ -196,6 +209,7 @@ export default function ItinerariesScreen() {
             </View>
 
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+            <PageContainer>
                 {/* Ordenação — chips que só reorganizam, nunca filtram a lista */}
                 <View style={styles.sortChipsRow}>
                     <Text style={styles.sortChipsLabel}>Sort by</Text>
@@ -292,13 +306,17 @@ export default function ItinerariesScreen() {
                             )}
                         </View>
                     ) : (
-                        itinerariesToShow.map((itinerary) => (
+                        <View style={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: gridGap } : undefined}>
+                        {itinerariesToShow.map((itinerary) => (
+                            <View key={itinerary.id} style={isDesktop ? { width: gridCardWidth } : undefined}>
                             <ItineraryCard
-                                key={itinerary.id}
                                 itinerary={itinerary}
+                                width={gridCardWidth}
                                 onPress={() => router.push(`/itinerary/${itinerary.id}`)}
                             />
-                        ))
+                            </View>
+                        ))}
+                        </View>
                     )}
                 </View>
 
@@ -432,6 +450,7 @@ export default function ItinerariesScreen() {
                 </View>
 
                 <View style={{ height: 40 }} />
+            </PageContainer>
             </ScrollView>
             {/* Search Modal */}
             <SearchModal

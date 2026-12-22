@@ -9,16 +9,16 @@
  * placeholder, sem mensagem "nenhum criador recomendado".
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { Icon } from '../common/Icons';
 import { Skeleton } from '../common/Skeleton';
 import { RecommendedCreatorCard } from './RecommendedCreatorCard';
 import { getRecommendedCreators, RecommendedCreator, RecommendedCreatorsResultType } from '../../services/api';
 import { analytics } from '../../services/analytics';
 import { theme } from '../../theme/theme';
+import { DesktopCarouselArrows } from '../layout/DesktopCarouselArrows';
+import { WIDE_BREAKPOINT } from '../../layout/breakpoints';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = Math.round(SCREEN_WIDTH * 0.82);
 const CARD_GAP = theme.spacing.md;
 
 interface RecommendedCreatorsSectionProps {
@@ -56,6 +56,12 @@ function sectionCopy(opts: { hasResults: boolean; hasActiveFilters: boolean; typ
 export function RecommendedCreatorsSection({
     destination, categories, hasResults, hasActiveFilters, onOpenCreator, onOpenItinerary,
 }: RecommendedCreatorsSectionProps) {
+    const { width: windowWidth } = useWindowDimensions();
+    const cardWidth = windowWidth >= WIDE_BREAKPOINT
+        ? 320
+        : Math.round(windowWidth * 0.82);
+    const scrollRef = useRef<ScrollView>(null);
+    const [offsetX, setOffsetX] = useState(0);
     const [creators, setCreators] = useState<RecommendedCreator[] | null>(null);
     const [resultType, setResultType] = useState<RecommendedCreatorsResultType>('global_fallback');
     const [loading, setLoading] = useState(true);
@@ -99,7 +105,7 @@ export function RecommendedCreatorsSection({
                 <Skeleton width={220} height={20} style={{ marginBottom: 8 }} />
                 <Skeleton width={260} height={14} style={{ marginBottom: 14 }} />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-                    {[0, 1].map((i) => <CardSkeleton key={i} />)}
+                    {[0, 1].map((i) => <CardSkeleton key={i} width={cardWidth} />)}
                 </ScrollView>
             </View>
         );
@@ -139,19 +145,38 @@ export function RecommendedCreatorsSection({
             </View>
             <Text style={styles.sectionSubtitle}>{copy.subtitle}</Text>
 
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 8 }}>
+                <DesktopCarouselArrows
+                    onPrev={() => {
+                        const next = Math.max(0, offsetX - (cardWidth + CARD_GAP));
+                        scrollRef.current?.scrollTo({ x: next, animated: true });
+                        setOffsetX(next);
+                    }}
+                    onNext={() => {
+                        const next = offsetX + (cardWidth + CARD_GAP);
+                        scrollRef.current?.scrollTo({ x: next, animated: true });
+                        setOffsetX(next);
+                    }}
+                    canPrev={offsetX > 4}
+                    canNext={creators.length > 1}
+                />
+            </View>
             <ScrollView
+                ref={scrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 decelerationRate="fast"
-                snapToInterval={CARD_WIDTH + CARD_GAP}
+                snapToInterval={cardWidth + CARD_GAP}
                 snapToAlignment="start"
                 contentContainerStyle={styles.row}
+                onScroll={(e) => setOffsetX(e.nativeEvent.contentOffset.x)}
+                scrollEventThrottle={16}
             >
                 {creators.map((creator, index) => (
                     <RecommendedCreatorCard
                         key={creator.id}
                         creator={creator}
-                        style={{ width: CARD_WIDTH }}
+                        style={{ width: cardWidth }}
                         onPress={() => handleOpenCreator(creator, index)}
                         onThumbnailPress={(itineraryId) => handleOpenItinerary(creator, index, itineraryId)}
                     />
@@ -161,9 +186,9 @@ export function RecommendedCreatorsSection({
     );
 }
 
-function CardSkeleton() {
+function CardSkeleton({ width }: { width: number }) {
     return (
-        <View style={[styles.cardSkeleton, { width: CARD_WIDTH }]}>
+        <View style={[styles.cardSkeleton, { width }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
                 <Skeleton width={56} height={56} borderRadius={28} />
                 <View style={{ flex: 1, gap: 6 }}>

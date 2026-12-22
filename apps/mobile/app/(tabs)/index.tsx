@@ -31,6 +31,9 @@ import WhyDifferent from '../../src/components/common/WhyDifferent';
 import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySection';
 import { selectContinueSearch, selectFeatured, selectHeroImages, selectNew, selectUnforgettable } from '../../src/utils/homeSections';
 import { CoverCarousel } from '../../src/components/common/CoverCarousel';
+import { useIsDesktop } from '../../src/hooks/useIsDesktop';
+import { PageContainer } from '../../src/components/layout/PageContainer';
+import { READING_MAX_WIDTH } from '../../src/layout/breakpoints';
 
 
 const isPublicItinerary = (itinerary: any) => {
@@ -52,6 +55,7 @@ const HeroHeader = ({
     onSearchPress: () => void;
     onShortcutPress: (params?: Record<string, string>) => void;
 }) => {
+    const isDesktop = useIsDesktop();
     const shortcuts: Array<{ label: string; icon: 'star' | 'utensils' | 'backpack' | 'heart'; params: Record<string, string> }> = [
         { label: 'Most popular', icon: 'star' as const, params: { sort: 'popular' } },
         { label: 'Food & Drink', icon: 'utensils' as const, params: { category: 'gastronomia' } },
@@ -90,13 +94,13 @@ const HeroHeader = ({
                     </View>
                 </View>
 
-                <View style={styles.heroContent}>
-                    <Text style={styles.heroTitle}>Where will your{'\n'}next adventure be?</Text>
+                <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
+                    <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>Where will your{'\n'}next adventure be?</Text>
                     <Text style={styles.heroTagline}>Itineraries from people who've lived it.</Text>
                     <Text style={styles.heroSubtitle}>Detailed plans from{'\n'}experts who've been there.</Text>
 
                     {/* Search Bar - Glassmorphism */}
-                    <TouchableOpacity style={styles.heroSearchBar} activeOpacity={0.9} onPress={onSearchPress}>
+                    <TouchableOpacity style={[styles.heroSearchBar, isDesktop && styles.heroSearchBarDesktop]} activeOpacity={0.9} onPress={onSearchPress}>
                         <Icon name="search" size={20} color="rgba(255,255,255,0.7)" />
                         <Text style={styles.heroSearchPlaceholder}>Where do you want to go?</Text>
                         <View style={styles.heroFilterIcon}>
@@ -105,11 +109,11 @@ const HeroHeader = ({
                     </TouchableOpacity>
 
                     {/* Explore Shortcuts 2x2 Grid — marketplace style */}
-                    <View style={styles.heroShortcutsGrid}>
+                    <View style={[styles.heroShortcutsGrid, isDesktop && styles.heroShortcutsGridDesktop]}>
                         {shortcuts.map((shortcut) => (
                             <TouchableOpacity
                                 key={shortcut.label}
-                                style={styles.heroShortcutCard}
+                                style={[styles.heroShortcutCard, isDesktop && styles.heroShortcutCardDesktop]}
                                 onPress={() => onShortcutPress(shortcut.params)}
                                 activeOpacity={0.85}
                             >
@@ -131,6 +135,10 @@ const HeroHeader = ({
 export default function HomeScreen() {
     const router = useRouter();
     const { width } = useWindowDimensions();
+    const isDesktop = useIsDesktop();
+    const destinationCardWidth = isDesktop
+        ? (Math.min(width, 1160) - 48 - 12 * ((width >= 1440 ? 4 : 3) - 1)) / (width >= 1440 ? 4 : 3)
+        : (width - 52) / 2;
     const {
         applyFilters,
         filters,
@@ -280,6 +288,7 @@ export default function HomeScreen() {
                     onShortcutPress={goToItineraries}
                 />
 
+                <PageContainer>
                 {/* 2. Trust Indicators (Below Header) */}
                 <View style={styles.trustBar}>
                     <View style={styles.trustItem}>
@@ -294,7 +303,7 @@ export default function HomeScreen() {
 
                 {/* 3. Decision Assistant (Quiz) */}
                 <TouchableOpacity
-                    style={styles.quizCard}
+                    style={[styles.quizCard, isDesktop && { marginHorizontal: 0 }]}
                     onPress={() => setDecisionAssistantVisible(true)}
                     activeOpacity={0.9}
                 >
@@ -373,7 +382,7 @@ export default function HomeScreen() {
                             {popularDestinations.map((dest) => (
                                 <TouchableOpacity
                                     key={dest.id}
-                                    style={[styles.destinationCard, { width: (width - 52) / 2 }]}
+                                    style={[styles.destinationCard, { width: destinationCardWidth }]}
                                     onPress={() => goToItineraries({ destination: dest.name })}
                                     activeOpacity={0.9}
                                 >
@@ -399,6 +408,7 @@ export default function HomeScreen() {
 
                 {/* 8. Institutional Footer/Why Different */}
                 <WhyDifferent />
+                </PageContainer>
 
             </ScrollView>
 
@@ -685,6 +695,28 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         lineHeight: 32,
         marginBottom: 4,
+    },
+    heroTitleDesktop: {
+        fontSize: 44,
+        lineHeight: 50,
+    },
+    heroContentDesktop: {
+        width: '100%',
+        maxWidth: 1160,
+        alignSelf: 'center',
+        paddingHorizontal: 24,
+        paddingBottom: 40,
+    },
+    heroSearchBarDesktop: {
+        maxWidth: READING_MAX_WIDTH,
+        width: '100%',
+    },
+    heroShortcutsGridDesktop: {
+        flexWrap: 'nowrap',
+    },
+    heroShortcutCardDesktop: {
+        width: undefined,
+        flex: 1,
     },
     heroTagline: {
         fontSize: 20,

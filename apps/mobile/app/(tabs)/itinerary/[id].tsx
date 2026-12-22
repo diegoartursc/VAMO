@@ -56,9 +56,13 @@ import { TrustStrip, TrustSignal } from '../../../src/components/itinerary/Trust
 import { features } from '../../../src/config/features';
 import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences, getCurrencySymbol } from '@vamo/shared/itinerary';
 import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGuideSheet';
+import { useIsDesktop } from '../../../src/hooks/useIsDesktop';
+import { PageContainer } from '../../../src/components/layout/PageContainer';
+import { SALE_SIDEBAR_WIDTH } from '../../../src/layout/breakpoints';
 
 export default function ItineraryDetailScreen() {
     const { width, height } = useWindowDimensions();
+    const isDesktop = useIsDesktop();
     void width;
     void height;
     const { id, showSuccess } = useLocalSearchParams<{ id: string; showSuccess?: string }>();
@@ -298,6 +302,70 @@ export default function ItineraryDetailScreen() {
         setTimeout(() => setCartToast(false), 2500);
     };
 
+    const pricePurchaseBlock = (
+        <>
+                    {/* Price & CTA — card de compra com 2 linhas claras
+                        Linha 1: preço total (o VAMO não parcela)
+                        Linha 2: [Adicionar ao carrinho] [Comprar agora] */}
+                    <LinearGradient
+                        colors={['#1A3263', '#162A55']}
+                        style={styles.priceSection}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                    >
+                        <View style={styles.priceInfo}>
+                            <Text style={styles.priceLabelText}>Complete itinerary</Text>
+                            <View style={styles.priceRow}>
+                                <Text style={styles.priceSymbolText}>{getCurrencySymbol(itinerary.currency)}</Text>
+                                <Text style={styles.priceValueText}>
+                                    {price.toFixed(2)}
+                                </Text>
+                            </View>
+                            <View style={styles.priceMeta}>
+                                <Ionicons name="flash" size={12} color="#28C9BF" />
+                                <Text style={styles.priceMetaText}>Instant access after purchase</Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.purchaseActions}>
+                            {/* Adicionar ao carrinho / No carrinho */}
+                            <TouchableOpacity
+                                style={[styles.cartCtaWide, isInCart(itineraryId) && styles.cartCtaWideActive]}
+                                onPress={handleAddToCart}
+                                activeOpacity={0.85}
+                                accessibilityLabel={isInCart(itineraryId) ? 'In cart' : 'Add to cart'}
+                            >
+                                <Icon
+                                    name={isInCart(itineraryId) ? 'verified' : 'shopping-cart'}
+                                    size={18}
+                                    color={isInCart(itineraryId) ? '#28C9BF' : '#FFFFFF'}
+                                />
+                                <Text style={[styles.cartCtaWideText, isInCart(itineraryId) && styles.cartCtaWideTextActive]}>
+                                    {isInCart(itineraryId) ? 'In cart' : 'Add'}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {/* Comprar Agora — CTA primário */}
+                            <TouchableOpacity
+                                style={styles.buyButton}
+                                onPress={handleBuyNow}
+                                activeOpacity={0.85}
+                            >
+                                <Text style={styles.buyButtonText}>Buy now</Text>
+                                <Icon name="chevron-right" size={16} color="#fff" strokeWidth={2.5} />
+                            </TouchableOpacity>
+                        </View>
+                    </LinearGradient>
+
+                    {/* Toast carrinho adicionado */}
+                    {cartToast && (
+                        <View style={styles.cartToast}>
+                            <Ionicons name="cart-outline" size={16} color="#fff" />
+                            <Text style={styles.cartToastText}>Added to cart!</Text>
+                        </View>
+                    )}
+        </>
+    );
 
     return (
         <View style={styles.container}>
@@ -350,7 +418,9 @@ export default function ItineraryDetailScreen() {
                 </View>
 
                 {/* Content Sheet */}
-                <View style={styles.contentSheet}>
+                <PageContainer>
+                <View style={isDesktop ? styles.saleDesktopRow : undefined}>
+                <View style={[styles.contentSheet, isDesktop && styles.contentSheetDesktop]}>
                     {/* Title & Location */}
                     <Text style={styles.title}>{itinerary.title}</Text>
                     <View style={[styles.locationRow, { flexWrap: 'wrap', gap: 10 }]}>
@@ -535,66 +605,7 @@ export default function ItineraryDetailScreen() {
                         </TouchableOpacity>
                     </View>
 
-                    {/* Price & CTA — card de compra com 2 linhas claras
-                        Linha 1: preço total (o VAMO não parcela)
-                        Linha 2: [Adicionar ao carrinho] [Comprar agora] */}
-                    <LinearGradient
-                        colors={['#1A3263', '#162A55']}
-                        style={styles.priceSection}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                    >
-                        <View style={styles.priceInfo}>
-                            <Text style={styles.priceLabelText}>Complete itinerary</Text>
-                            <View style={styles.priceRow}>
-                                <Text style={styles.priceSymbolText}>{getCurrencySymbol(itinerary.currency)}</Text>
-                                <Text style={styles.priceValueText}>
-                                    {price.toFixed(2)}
-                                </Text>
-                            </View>
-                            <View style={styles.priceMeta}>
-                                <Ionicons name="flash" size={12} color="#28C9BF" />
-                                <Text style={styles.priceMetaText}>Instant access after purchase</Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.purchaseActions}>
-                            {/* Adicionar ao carrinho / No carrinho */}
-                            <TouchableOpacity
-                                style={[styles.cartCtaWide, isInCart(itineraryId) && styles.cartCtaWideActive]}
-                                onPress={handleAddToCart}
-                                activeOpacity={0.85}
-                                accessibilityLabel={isInCart(itineraryId) ? 'In cart' : 'Add to cart'}
-                            >
-                                <Icon
-                                    name={isInCart(itineraryId) ? 'verified' : 'shopping-cart'}
-                                    size={18}
-                                    color={isInCart(itineraryId) ? '#28C9BF' : '#FFFFFF'}
-                                />
-                                <Text style={[styles.cartCtaWideText, isInCart(itineraryId) && styles.cartCtaWideTextActive]}>
-                                    {isInCart(itineraryId) ? 'In cart' : 'Add'}
-                                </Text>
-                            </TouchableOpacity>
-
-                            {/* Comprar Agora — CTA primário */}
-                            <TouchableOpacity
-                                style={styles.buyButton}
-                                onPress={handleBuyNow}
-                                activeOpacity={0.85}
-                            >
-                                <Text style={styles.buyButtonText}>Buy now</Text>
-                                <Icon name="chevron-right" size={16} color="#fff" strokeWidth={2.5} />
-                            </TouchableOpacity>
-                        </View>
-                    </LinearGradient>
-
-                    {/* Toast carrinho adicionado */}
-                    {cartToast && (
-                        <View style={styles.cartToast}>
-                            <Ionicons name="cart-outline" size={16} color="#fff" />
-                            <Text style={styles.cartToastText}>Added to cart!</Text>
-                        </View>
-                    )}
+                    {!isDesktop && pricePurchaseBlock}
 
                     {/* O que você recebe — seção única (produto digital + entrega +
                         organização pós-compra), substitui os dois cards antigos que
@@ -804,6 +815,13 @@ export default function ItineraryDetailScreen() {
 
                     <View style={{ height: 100 }} />
                 </View>
+                {isDesktop && (
+                    <View style={styles.saleSidebar}>
+                        {pricePurchaseBlock}
+                    </View>
+                )}
+                </View>
+                </PageContainer>
             </ScrollView>
 
             {/* Purchase Success Modal */}
@@ -891,6 +909,23 @@ const styles = StyleSheet.create({
         marginTop: -24,
         paddingTop: 24,
         paddingHorizontal: 20,
+    },
+    saleDesktopRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 24,
+    },
+    contentSheetDesktop: {
+        flex: 1,
+        paddingHorizontal: 0,
+        minWidth: 0,
+    },
+    saleSidebar: {
+        width: SALE_SIDEBAR_WIDTH,
+        position: (Platform.OS === 'web' ? 'sticky' : 'relative') as any,
+        top: 16,
+        alignSelf: 'flex-start',
+        paddingTop: 8,
     },
     creatorRow: {
         marginBottom: 20,

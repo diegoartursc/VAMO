@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { theme } from '../../theme/theme';
 import { Icon, IconName } from '../common/Icons';
+import { DesktopCarouselArrows } from '../layout/DesktopCarouselArrows';
 
 const AUTO_SCROLL_INTERVAL = 3500;
 // Padding lateral da seção (igual nas duas pontas — card ativo cabe inteiro).
@@ -194,6 +195,27 @@ export const CTACarousel: React.FC = () => {
                     </TouchableOpacity>
                 ))}
             </ScrollView>
+
+            <View style={{ alignItems: 'flex-end', paddingHorizontal: HORIZONTAL_PADDING, marginTop: 8 }}>
+                <DesktopCarouselArrows
+                    onPrev={() => {
+                        const nextIndex = Math.max(0, currentIndex - 1);
+                        if (snapInterval > 0) {
+                            scrollViewRef.current?.scrollTo({ x: nextIndex * snapInterval, animated: true });
+                        }
+                        setCurrentIndex(nextIndex);
+                    }}
+                    onNext={() => {
+                        const nextIndex = Math.min(slides.length - 1, currentIndex + 1);
+                        if (snapInterval > 0) {
+                            scrollViewRef.current?.scrollTo({ x: nextIndex * snapInterval, animated: true });
+                        }
+                        setCurrentIndex(nextIndex);
+                    }}
+                    canPrev={currentIndex > 0}
+                    canNext={currentIndex < slides.length - 1}
+                />
+            </View>
 
             {/* Pagination Dots */}
             <View style={styles.pagination}>

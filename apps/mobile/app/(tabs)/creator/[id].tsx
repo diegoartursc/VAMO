@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { safeBack } from '../../../src/utils/navigation';
@@ -14,6 +14,9 @@ import { Skeleton } from '../../../src/components/common/Skeleton';
 import { ItineraryCard } from '../../../src/components/cards/ItineraryCard';
 import { notify } from '../../../src/utils/notify';
 import { haptics } from '../../../src/services/haptics';
+import { useIsDesktop } from '../../../src/hooks/useIsDesktop';
+import { PageContainer } from '../../../src/components/layout/PageContainer';
+import { DASHBOARD_MAX_WIDTH, getItineraryGridColumns } from '../../../src/layout/breakpoints';
 
 type LoadErrorKind = 'not_found' | 'network';
 
@@ -35,6 +38,13 @@ export default function CreatorDetailScreen() {
         else safeBack(router, '/(tabs)');
     }, [returnPath, router]);
     const insets = useSafeAreaInsets();
+    const { width } = useWindowDimensions();
+    const isDesktop = useIsDesktop();
+    const gridColumns = getItineraryGridColumns(width);
+    const gridGap = 16;
+    const gridCardWidth = isDesktop
+        ? Math.max(1, (Math.min(width, DASHBOARD_MAX_WIDTH) - 88 - gridGap * (gridColumns - 1)) / gridColumns)
+        : undefined;
     const [creator, setCreator] = useState<CreatorDetail | null>(null);
     const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
     const [isFollowing, setIsFollowing] = useState(false);
@@ -97,9 +107,9 @@ export default function CreatorDetailScreen() {
             )}
 
             {creator ? (
-                <View style={styles.heroContent}>
-                    <CreatorAvatar creator={creator} name={creator.name} size={80} style={styles.avatar} />
-                    <View style={styles.nameRow}>
+                <View style={[styles.heroContent, isDesktop && styles.heroContentDesktop]}>
+                    <CreatorAvatar creator={creator} name={creator.name} size={isDesktop ? 64 : 80} style={styles.avatar} />
+                    <View style={[styles.nameRow, isDesktop && styles.nameRowDesktop]}>
                         <Text style={styles.name} numberOfLines={2}>{creator.name}</Text>
                         {/* Reputação REAL calculada (mesma fórmula/config do card
                             "Recommended creators") — nunca o VerificationLevel
@@ -126,6 +136,28 @@ export default function CreatorDetailScreen() {
                     <View style={styles.sinceBadge}>
                         <Text style={styles.sinceText}>Member since {creator.memberSince}</Text>
                     </View>
+                    {isDesktop && (
+                        <View style={styles.heroStatsDesktop}>
+                            <View style={styles.stat}>
+                                <Text style={[styles.statValue, styles.statValueOnHero]}>{creator.stats.itinerariesCount}</Text>
+                                <Text style={[styles.statLabel, styles.statLabelOnHero]}>Published itineraries</Text>
+                            </View>
+                            <View style={styles.stat}>
+                                <Text style={[styles.statValue, styles.statValueOnHero]}>{creator.stats.totalSales}</Text>
+                                <Text style={[styles.statLabel, styles.statLabelOnHero]}>Sales</Text>
+                            </View>
+                            <View style={styles.stat}>
+                                <Text style={[styles.statValue, styles.statValueOnHero]}>{formatAverageRating(creator.stats.averageRating)}</Text>
+                                <Text style={[styles.statLabel, styles.statLabelOnHero]}>Rating</Text>
+                            </View>
+                            {showResponseTime && (
+                                <View style={styles.stat}>
+                                    <Text style={[styles.statValue, styles.statValueOnHero]}>{creator.stats.responseTime}</Text>
+                                    <Text style={[styles.statLabel, styles.statLabelOnHero]}>Response</Text>
+                                </View>
+                            )}
+                        </View>
+                    )}
                 </View>
             ) : (
                 <View style={styles.heroContent}>
@@ -182,8 +214,9 @@ export default function CreatorDetailScreen() {
                 <ScrollView ref={scrollRef} style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                     {renderHeader()}
 
+                    <PageContainer>
                     {/* CTAs — "Ver roteiros" é a ação principal, "Seguir" é secundário */}
-                    <View style={styles.actionButtons}>
+                    <View style={[styles.actionButtons, isDesktop && { paddingHorizontal: 0 }]}>
                         <TouchableOpacity style={styles.primaryButton} onPress={() => { haptics.light(); scrollToItineraries(); }}>
                             <Text style={styles.primaryButtonText}>View itineraries</Text>
                         </TouchableOpacity>
@@ -198,6 +231,7 @@ export default function CreatorDetailScreen() {
                     </View>
 
                     {/* Stats */}
+                    {!isDesktop && (
                     <View style={styles.statsContainer}>
                         <View style={styles.stat}>
                             <Text style={styles.statValue}>{creator.stats.itinerariesCount}</Text>
@@ -223,6 +257,7 @@ export default function CreatorDetailScreen() {
                             </>
                         )}
                     </View>
+                    )}
 
                     {/* Destinos — derivados dos roteiros publicados, nunca de campo manual */}
                     {publishedDestinations.length > 0 && (
@@ -243,13 +278,15 @@ export default function CreatorDetailScreen() {
                     >
                         <Text style={styles.sectionTitle}>Available itineraries</Text>
                         {creator.itineraries.length > 0 ? (
-                            <View style={{ gap: 16 }}>
+                            <View style={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: gridGap } : { gap: 16 }}>
                                 {creator.itineraries.map((it) => (
+                                    <View key={it.id} style={isDesktop ? { width: gridCardWidth } : undefined}>
                                     <ItineraryCard
-                                        key={it.id}
                                         itinerary={{ ...it, creator: { id: creator.id, name: creator.name, avatar: creator.avatar } }}
+                                        width={gridCardWidth}
                                         onPress={() => router.push(`/(tabs)/itinerary/${it.id}` as any)}
                                     />
+                                    </View>
                                 ))}
                             </View>
                         ) : (
@@ -258,6 +295,7 @@ export default function CreatorDetailScreen() {
                     </View>
 
                     <View style={{ height: 40 }} />
+                    </PageContainer>
                 </ScrollView>
             )}
         </View>
@@ -302,6 +340,34 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: '100%',
         marginTop: 24,
+    },
+    heroContentDesktop: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        gap: 16,
+        maxWidth: 1160,
+        alignSelf: 'center',
+        paddingHorizontal: 24,
+        flexWrap: 'wrap',
+    },
+    nameRowDesktop: {
+        justifyContent: 'flex-start',
+        marginBottom: 0,
+        paddingHorizontal: 0,
+    },
+    heroStatsDesktop: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 20,
+        marginLeft: 'auto',
+        flexWrap: 'wrap',
+    },
+    statValueOnHero: {
+        color: theme.colors.text.inverse,
+    },
+    statLabelOnHero: {
+        color: 'rgba(255,255,255,0.85)',
     },
     avatar: {
         borderWidth: 3,

@@ -14,10 +14,12 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
     getHomeItineraryCardWidth,
+    getDesktopHomeItineraryCardWidth,
     HOME_ITINERARY_CARD_MAX_WIDTH,
     HOME_CAROUSEL_GAP,
     HOME_CAROUSEL_PADDING_HORIZONTAL,
 } from '../../utils/homeItineraryLayout';
+import { getDesktopHomeCardCount } from '../../layout/breakpoints';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const section = readFileSync(join(here, 'HomeItinerarySection.tsx'), 'utf8');
@@ -35,9 +37,11 @@ const sectionCode = stripComments(section);
 
 test('6. largura padrão é 320 sempre que couber', () => {
     assert.equal(HOME_ITINERARY_CARD_MAX_WIDTH, 320);
-    for (const vw of [375, 390, 414, 768, 1280]) {
+    for (const vw of [375, 390, 414, 768]) {
         assert.equal(getHomeItineraryCardWidth(vw), 320, `viewport ${vw}`);
     }
+    // 1280 continua 320 na função mobile; o desktop usa outra conta (3–4 cards).
+    assert.equal(getHomeItineraryCardWidth(1280), 320);
 });
 
 test('em tela estreita o card encolhe e não encosta nas bordas', () => {
@@ -80,6 +84,18 @@ test('a seção usa a mesma largura calculada para todos os cards', () => {
     assert.ok(/getHomeItineraryCardWidth\(windowWidth\)/.test(sectionCode));
     assert.ok(/width=\{cardWidth\}/.test(sectionCode), 'todos os cards recebem a mesma largura');
     assert.ok(!/width=\{\d+\}/.test(sectionCode), 'nada de largura numérica fixa');
+});
+
+test('no desktop a Home mostra 3 cards a 1024 e 4 a 1440', () => {
+    assert.equal(getDesktopHomeCardCount(1024), 3);
+    assert.equal(getDesktopHomeCardCount(1440), 4);
+    const inner1024 = 1024 - 48;
+    const inner1440 = 1160 - 48;
+    const w3 = getDesktopHomeItineraryCardWidth(1024, inner1024, 3);
+    const w4 = getDesktopHomeItineraryCardWidth(1440, inner1440, 4);
+    assert.ok(w3 * 3 + HOME_CAROUSEL_GAP * 2 <= inner1024 - HOME_CAROUSEL_PADDING_HORIZONTAL * 2 + 0.5);
+    assert.ok(w4 * 4 + HOME_CAROUSEL_GAP * 3 <= inner1440 - HOME_CAROUSEL_PADDING_HORIZONTAL * 2 + 0.5);
+    assert.ok(sectionCode.includes('DesktopCarouselArrows'), 'carrossel desktop precisa de setas');
 });
 
 test('a largura responde ao redimensionamento (useWindowDimensions)', () => {

@@ -32,7 +32,7 @@ const SECOES_ESPERADAS = [
     ['Para quem é este roteiro', 'styles.idealForCard'],
     ['Por que comprar este roteiro?', 'styles.whyBuyCard'],
     ['Criador + verificação', '<CreatorIdentityLink'],
-    ['Preço + CTA', 'styles.priceSection'],
+    ['Preço + CTA', '{!isDesktop && pricePurchaseBlock}'],
     ['O que você recebe (PurchaseBenefitsCard)', '<PurchaseBenefitsCard />'],
     ['O que você vai receber (módulos)', 'title="What you\'ll get"'],
     ['Prévia do que vai desbloquear', 'styles.unlockSection'],
@@ -50,6 +50,9 @@ test('cada marcador estrutural existe exatamente uma vez no arquivo', () => {
         const ocorrencias = src.split(marcador).length - 1;
         assert.equal(ocorrencias, 1, `"${nome}" (${marcador}) deveria aparecer 1x, aparece ${ocorrencias}x`);
     }
+    const priceBlocks = src.split('styles.priceSection').length - 1;
+    assert.equal(priceBlocks, 1, 'o bloco de preço/CTA deve existir uma vez só no arquivo');
+    assert.ok(src.includes('{isDesktop && ('), 'no desktop o mesmo bloco vai para a coluna sticky');
 });
 
 test('a hierarquia de seções segue a jornada de decisão de compra', () => {
@@ -67,7 +70,7 @@ test('a hierarquia de seções segue a jornada de decisão de compra', () => {
 });
 
 test('o preço/CTA aparece só depois da construção de valor (não no topo, não no fim)', () => {
-    const posPreco = src.indexOf('styles.priceSection');
+    const posPreco = src.indexOf('{!isDesktop && pricePurchaseBlock}');
     const posSobre = src.indexOf('title="About this Itinerary"');
     const posFAQ = src.indexOf('<FAQSection');
     assert.ok(posPreco > posSobre, 'preço não pode vir antes de "Sobre o Roteiro"');
@@ -85,7 +88,7 @@ test('avaliações (reviews) aparecem depois da descrição do roteiro, não no 
 test('criador aparece depois do título/destino, mas antes da oferta', () => {
     const posTitulo = src.indexOf('<Text style={styles.title}>{itinerary.title}</Text>');
     const posCriador = src.indexOf('<CreatorIdentityLink');
-    const posPreco = src.indexOf('styles.priceSection');
+    const posPreco = src.indexOf('{!isDesktop && pricePurchaseBlock}');
     assert.ok(posCriador > posTitulo, 'criador não pode aparecer antes do usuário saber o que é o roteiro');
     assert.ok(posCriador < posPreco, 'criador deve funcionar como prova de autoria antes do preço');
 });
