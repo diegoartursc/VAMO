@@ -42,7 +42,7 @@ export function CreatorPortalEntryCard({
     return (
         <View style={s.wrap}>
             <LinearGradient
-                colors={['#102e37', '#006e65']}
+                colors={['#1A3263', '#28C9BF']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={s.card}

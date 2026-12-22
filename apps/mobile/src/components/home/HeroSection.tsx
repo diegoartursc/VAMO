@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.15)',
-        backgroundColor: 'rgba(0,110,101, 0.2)', // Tinted teal
+        backgroundColor: 'rgba(40, 201, 191, 0.2)', // Tinted teal
     },
     badgeIcon: {
         fontSize: 14,

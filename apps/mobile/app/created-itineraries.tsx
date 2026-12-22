@@ -15,7 +15,6 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 import { useAuth } from '../src/contexts/AuthContext';
 import { formatMoney } from '@vamo/shared/itinerary';
@@ -99,7 +98,6 @@ const tabs = StyleSheet.create({
 // ─── Main screen ───────────────────────────────────────────────
 export default function CreatedItinerariesScreen() {
     const router = useRouter();
-    const { page } = useDesktop();
     const { user, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { width } = useWindowDimensions();
     const isWide = width >= WIDE_BREAKPOINT;
@@ -181,7 +179,7 @@ export default function CreatedItinerariesScreen() {
     // ── Não autenticado ─────────────────────────────────────────
     if (!isAuthenticated) {
         return (
-            <View style={[s.container, page]}>
+            <View style={s.container}>
                 <CreatorTopBar count={0} onBack={() => safeBack(router, '/(tabs)/profile')} onNew={() => router.push({ pathname: '/login' as any, params: { next: '/become-creator' } })} />
                 <View style={s.centerState}>
                     <CreatorEmptyState
@@ -199,7 +197,7 @@ export default function CreatedItinerariesScreen() {
     // ── Erro ────────────────────────────────────────────────────
     if (error) {
         return (
-            <View style={[s.container, page]}>
+            <View style={s.container}>
                 <CreatorTopBar count={0} onBack={() => safeBack(router, '/(tabs)/profile')} onNew={() => router.push('/new-itinerary')} />
                 <View style={s.centerState}>
                     <CreatorEmptyState
@@ -218,7 +216,7 @@ export default function CreatedItinerariesScreen() {
     // ── Ainda não é roteirista ──────────────────────────────────
     if (stats?.isCreator === false) {
         return (
-            <View style={[s.container, page]}>
+            <View style={s.container}>
                 <CreatorTopBar count={0} onBack={() => safeBack(router, '/(tabs)/profile')} onNew={() => router.push('/become-creator')} />
                 <View style={s.centerState}>
                     <CreatorEmptyState
@@ -378,7 +376,7 @@ export default function CreatedItinerariesScreen() {
     ] : [];
 
     return (
-        <View style={[s.container, page]}>
+        <View style={s.container}>
             <StatusBar barStyle="dark-content" />
             <CreatorTopBar
                 count={allItineraries.length}

@@ -61,15 +61,6 @@ interface CoverCarouselProps {
     /** Ocupa todo o pai (posição absoluta, altura 100%) em vez de altura fixa.
      *  Usado como fundo animado (ex.: capa da Home), onde a altura vem do conteúdo. */
     fillParent?: boolean;
-    /** Avisa qual foto está no ar (a URL, porque fotos com erro saem da fila). */
-    onActiveImageChange?: (url: string) => void;
-    /** Permite trocar a foto por fora, com setas próprias. */
-    controlRef?: React.MutableRefObject<CoverCarouselControl | null>;
-}
-
-export interface CoverCarouselControl {
-    /** +1 avança, -1 volta (dá a volta nas pontas). */
-    step: (delta: number) => void;
 }
 
 // ── Timing ──
@@ -260,8 +251,6 @@ const CoverCarouselInner = ({
     showCounter = true,
     showDots = true,
     fillParent = false,
-    onActiveImageChange,
-    controlRef,
 }: CoverCarouselProps) => {
     const { width: windowWidth } = useWindowDimensions();
     const [activeIndex, setActiveIndex] = useState(0);
@@ -356,21 +345,7 @@ const CoverCarouselInner = ({
             setActiveIndex(prev => (prev + 1) % validImages.length);
         }, AUTO_PLAY_INTERVAL_MS);
         return () => clearInterval(interval);
-        // Reinicia a contagem a cada troca: a foto escolhida na seta fica o tempo inteiro.
-    }, [validImages.length, activeIndex]);
-
-    const activeUrl = validImages[activeIndex];
-    useEffect(() => {
-        if (activeUrl) onActiveImageChange?.(activeUrl);
-    }, [activeUrl, onActiveImageChange]);
-
-    useEffect(() => {
-        if (!controlRef) return;
-        controlRef.current = {
-            step: (delta) => setActiveIndex((prev) => (slideCount ? (prev + delta + slideCount) % slideCount : 0)),
-        };
-        return () => { controlRef.current = null; };
-    }, [controlRef, slideCount]);
+    }, [validImages.length]);
 
     // Crossfade quando activeIndex muda
     useEffect(() => {
@@ -388,14 +363,12 @@ const CoverCarouselInner = ({
 
     // ── Fallback ──
     if (validImages.length === 0) {
-        // Como fundo, quem usa já tem a própria imagem por baixo: não cobrir.
-        if (fillParent) return null;
         return (
             <LinearGradient
-                colors={['#102e37', '#006e65']}
+                colors={['#1A3263', '#28C9BF']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={[styles.placeholder, { height: resolvedHeight }, { borderRadius }]}
+                style={[styles.placeholder, fillParent ? StyleSheet.absoluteFillObject : { height: resolvedHeight }, { borderRadius }]}
             >
                 <Ionicons name="images-outline" size={36} color="rgba(255,255,255,0.6)" />
                 <Text style={styles.placeholderText}>Image unavailable</Text>
@@ -407,7 +380,7 @@ const CoverCarouselInner = ({
         <View
             style={[
                 styles.container,
-                fillParent ? styles.background : { height: resolvedHeight },
+                fillParent ? StyleSheet.absoluteFillObject : { height: resolvedHeight },
                 { borderRadius, overflow: 'hidden' },
             ]}
         >
@@ -498,11 +471,6 @@ const styles = StyleSheet.create({
         position: 'relative',
         width: '100%',
         backgroundColor: '#000',
-    },
-    // Transparente: a imagem de reserva aparece enquanto as fotos carregam.
-    background: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'transparent',
     },
     slide: {
         position: 'absolute',

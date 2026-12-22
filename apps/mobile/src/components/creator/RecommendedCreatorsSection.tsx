@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { Icon } from '../common/Icons';
 import { Skeleton } from '../common/Skeleton';
 import { RecommendedCreatorCard } from './RecommendedCreatorCard';
 import { getRecommendedCreators, RecommendedCreator, RecommendedCreatorsResultType } from '../../services/api';
@@ -17,7 +18,7 @@ import { analytics } from '../../services/analytics';
 import { theme } from '../../theme/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = Math.min(Math.round(SCREEN_WIDTH * 0.82), 380);
+const CARD_WIDTH = Math.round(SCREEN_WIDTH * 0.82);
 const CARD_GAP = theme.spacing.md;
 
 interface RecommendedCreatorsSectionProps {
@@ -132,7 +133,10 @@ export function RecommendedCreatorsSection({
 
     return (
         <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{copy.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name="award" size={18} color={theme.colors.primary} strokeWidth={2} />
+                <Text style={styles.sectionTitle}>{copy.title}</Text>
+            </View>
             <Text style={styles.sectionSubtitle}>{copy.subtitle}</Text>
 
             <ScrollView
@@ -178,9 +182,8 @@ const styles = StyleSheet.create({
         padding: theme.spacing.md,
     },
     sectionTitle: {
-        fontFamily: 'VamoDisplay',
-        fontSize: 30,
-        letterSpacing: -1.1,
+        fontSize: 20,
+        fontWeight: '700',
         color: theme.colors.text.primary,
         marginBottom: 4,
     },
@@ -195,7 +198,7 @@ const styles = StyleSheet.create({
         paddingRight: theme.spacing.md,
     },
     cardSkeleton: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderRadius: theme.borderRadius.lg,
         padding: 16,
         borderWidth: 1,

@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     notesInput: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderWidth: 1,
         borderColor: theme.colors.border,
         borderRadius: theme.borderRadius.md,

@@ -373,19 +373,17 @@ function publishedTime(it: any): number {
 }
 
 // ─── Capa da Home (fundo animado) ───────────────────────────────
-export interface HeroSlide { url: string; itinerary: any }
-
 /**
  * Fotos do fundo da capa da Home: roteiros em destaque primeiro, depois os
  * mais vendidos (e, se faltar, os de melhor qualidade). As fotos são
  * INTERCALADAS entre roteiros (1ª de cada, depois 2ª de cada…), então duas
  * fotos seguidas nunca são do mesmo roteiro enquanto houver mais de um.
- * Cada foto leva o roteiro dela: a capa mostra o nome do lugar e abre a página.
+ * Só visual: a capa não é clicável.
  */
-export function selectHeroSlides(
+export function selectHeroImages(
     itineraries: any[],
     opts: { maxItineraries?: number; perItinerary?: number; max?: number } = {},
-): HeroSlide[] {
+): string[] {
     const { maxItineraries = 6, perItinerary = 3, max = 12 } = opts;
     if (!Array.isArray(itineraries)) return [];
     const photosOf = (it: any): string[] =>
@@ -403,36 +401,21 @@ export function selectHeroSlides(
             || publishedTime(b) - publishedTime(a));
 
     const chosen = [...featured, ...rest]
-        .map((itinerary) => ({ itinerary, photos: photosOf(itinerary).slice(0, perItinerary) }))
-        .filter(({ photos }) => photos.length > 0)
+        .map((it) => photosOf(it).slice(0, perItinerary))
+        .filter((photos) => photos.length > 0)
         .slice(0, maxItineraries);
 
-    const out: HeroSlide[] = [];
+    const out: string[] = [];
     const seen = new Set<string>();
     for (let round = 0; round < perItinerary && out.length < max; round++) {
-        const inRound = chosen.filter(({ photos }) => photos[round]);
+        const inRound = chosen.filter((photos) => photos[round]);
         // Com um único roteiro restante, parar evita fotos seguidas do mesmo lugar.
         if (round > 0 && inRound.length < 2) break;
-        for (const { itinerary, photos } of inRound) {
+        for (const photos of inRound) {
             const url = photos[round];
-            if (!seen.has(url)) { seen.add(url); out.push({ url, itinerary }); }
+            if (!seen.has(url)) { seen.add(url); out.push(url); }
             if (out.length >= max) break;
         }
     }
     return out;
-}
-
-/** Só as fotos de selectHeroSlides. */
-export function selectHeroImages(...args: Parameters<typeof selectHeroSlides>): string[] {
-    return selectHeroSlides(...args).map(({ url }) => url);
-}
-
-/** Tira de cada lista o que já apareceu nas anteriores (ou em `shown`). */
-export function withoutRepeats(shown: any[], lists: any[][], limit: number): any[][] {
-    const seen = new Set(shown.map((it) => it.id));
-    return lists.map((list) => {
-        const kept = list.filter((it) => !seen.has(it.id)).slice(0, limit);
-        kept.forEach((it) => seen.add(it.id));
-        return kept;
-    });
 }

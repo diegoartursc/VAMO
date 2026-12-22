@@ -13,8 +13,6 @@ import {
 import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { theme } from '../src/theme/theme';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { Icon } from '../src/components/common/Icons';
 import { ErrorState } from '../src/components/common/ErrorState';
 import { getMyReviews } from '../src/services/api';
@@ -24,7 +22,6 @@ type MyReview = Awaited<ReturnType<typeof getMyReviews>>['reviews'][number];
 
 export default function MyReviewsScreen() {
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('reading');
     const { accessToken } = useAuth();
     const [reviews, setReviews] = useState<MyReview[]>([]);
     const [loading, setLoading] = useState(true);
@@ -47,26 +44,22 @@ export default function MyReviewsScreen() {
     useEffect(() => { load(); }, [load]);
 
     return (
-        <View style={[styles.container, page, isDesktop && { paddingTop: 0 }]}>
+        <View style={styles.container}>
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            {isDesktop ? (
-                <ScreenHeader title="My Reviews" subtitle={`${reviews.length} published review${reviews.length !== 1 ? 's' : ''}`} />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
-                        <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <View style={styles.headerCenter}>
-                        <Text style={styles.headerTitle}>My Reviews</Text>
-                        <Text style={styles.headerSubtitle}>
-                            {reviews.length} published review{reviews.length !== 1 ? 's' : ''}
-                        </Text>
-                    </View>
-                    <View style={{ width: 40 }} />
+            <View style={styles.header}>
+                <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
+                    <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
+                </TouchableOpacity>
+                <View style={styles.headerCenter}>
+                    <Text style={styles.headerTitle}>My Reviews</Text>
+                    <Text style={styles.headerSubtitle}>
+                        {reviews.length} published review{reviews.length !== 1 ? 's' : ''}
+                    </Text>
                 </View>
-            )}
+                <View style={{ width: 40 }} />
+            </View>
 
             {loading ? (
                 <View style={styles.emptyState}>
@@ -86,7 +79,7 @@ export default function MyReviewsScreen() {
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={[styles.scrollContent, content]}
+                    contentContainerStyle={styles.scrollContent}
                 >
                     {reviews.map((review) => (
                         <ReviewCard key={review.id} review={review} />
@@ -201,8 +194,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 21,
-        fontWeight: '400',
+        fontSize: 17,
+        fontWeight: '700',
         color: theme.colors.text.primary,
     },
     headerSubtitle: {
@@ -222,8 +215,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 40,
     },
     emptyTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 22,
-        fontWeight: '400',
+        fontSize: 18,
+        fontWeight: '700',
         color: theme.colors.text.primary,
         marginTop: 16,
     },
@@ -317,7 +310,7 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     responseBox: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: theme.colors.background,
         borderLeftWidth: 3,
         borderLeftColor: theme.colors.primary,
         borderRadius: 8,

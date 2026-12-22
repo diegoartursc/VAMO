@@ -16,8 +16,6 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { Icon } from '../src/components/common/Icons';
 import { ErrorState } from '../src/components/common/ErrorState';
 import { useAuth } from '../src/contexts/AuthContext';
@@ -29,7 +27,6 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 export default function MyQuestionsScreen() {
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('reading');
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const [questions, setQuestions] = useState<ItineraryQuestion[]>([]);
     const [loading, setLoading] = useState(true);
@@ -73,26 +70,22 @@ export default function MyQuestionsScreen() {
     }
 
     return (
-        <View style={[styles.container, page, isDesktop && { paddingTop: 0 }]}>
+        <View style={styles.container}>
             <StatusBar barStyle="dark-content" />
 
             {/* Header */}
-            {isDesktop ? (
-                <ScreenHeader title="My Questions" subtitle={`${questions.length} ${questions.length === 1 ? 'question' : 'questions'} • ${pending.length} awaiting`} />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
-                        <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <View style={styles.headerCenter}>
-                        <Text style={styles.headerTitle}>My Questions</Text>
-                        <Text style={styles.headerSubtitle}>
-                            {questions.length} {questions.length === 1 ? 'question' : 'questions'} • {pending.length} awaiting
-                        </Text>
-                    </View>
-                    <View style={{ width: 40 }} />
+            <View style={styles.header}>
+                <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
+                    <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
+                </TouchableOpacity>
+                <View style={styles.headerCenter}>
+                    <Text style={styles.headerTitle}>My Questions</Text>
+                    <Text style={styles.headerSubtitle}>
+                        {questions.length} pergunta{questions.length !== 1 ? 's' : ''} • {pending.length} aguardando
+                    </Text>
                 </View>
-            )}
+                <View style={{ width: 40 }} />
+            </View>
 
             {loadError ? (
                 <ErrorState message={loadError} onRetry={load} />
@@ -107,7 +100,7 @@ export default function MyQuestionsScreen() {
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={[styles.scrollContent, content]}
+                    contentContainerStyle={styles.scrollContent}
                 >
                     {/* Pending Section */}
                     {pending.length > 0 && (
@@ -254,8 +247,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 21,
-        fontWeight: '400',
+        fontSize: 17,
+        fontWeight: '700',
         color: theme.colors.text.primary,
     },
     headerSubtitle: {
@@ -275,8 +268,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 40,
     },
     emptyTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 22,
-        fontWeight: '400',
+        fontSize: 18,
+        fontWeight: '700',
         color: theme.colors.text.primary,
         marginTop: 16,
     },

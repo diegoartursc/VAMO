@@ -39,12 +39,12 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 20,
         fontWeight: '700',
-        color: '#102e37',
+        color: '#1A3263',
         textAlign: 'center',
     },
     text: {
         fontSize: 15,
-        color: '#506469',
+        color: '#64748B',
         textAlign: 'center',
         maxWidth: 320,
         marginBottom: 6,

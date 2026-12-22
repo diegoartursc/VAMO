@@ -6,8 +6,8 @@
 import type { LevelConfig, TravelerLevel } from './gamification.types';
 
 // Paleta base do tema (evita import circular com theme.ts).
-const SECONDARY = '#102e37';
-const PRIMARY = '#006e65';
+const SECONDARY = '#1A3263';
+const PRIMARY = '#28C9BF';
 const PRIMARY_BG = '#E6FAF8';
 const NAVY_BG = '#EEF1F8';
 

@@ -15,8 +15,6 @@ import { safeBack } from '../../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { getItineraryById, createCheckoutSession } from '../../src/services/api';
 import { theme } from '../../src/theme/theme';
-import { ScreenHeader } from '../../src/components/common/ScreenHeader';
-import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useCart } from '../../src/hooks/useCart';
 import { formatMoney } from '@vamo/shared/itinerary';
@@ -52,7 +50,6 @@ const hasValidContactData = ({
 
 export default function ItineraryPaymentScreen() {
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('detail');
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { removeFromCart } = useCart();
     const params = useLocalSearchParams();
@@ -225,21 +222,16 @@ export default function ItineraryPaymentScreen() {
     }
 
     return (
-        <SafeAreaView style={[styles.container, page]}>
+        <SafeAreaView style={styles.container}>
             {/* Header */}
-            {isDesktop ? (
-                <ScreenHeader title="Payment" fallback="/(tabs)/cart" size="detail" />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity onPress={() => safeBack(router, '/(tabs)/cart')} style={styles.backButton}>
-                        <Ionicons name="chevron-back" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <Text style={styles.headerTitle}>Payment</Text>
-                    <View style={{ width: 40 }} />
-                </View>
-            )}
+            <View style={styles.header}>
+                <TouchableOpacity onPress={() => safeBack(router, '/(tabs)/cart')} style={styles.backButton}>
+                    <Ionicons name="chevron-back" size={24} color={theme.colors.text.primary} />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>Payment</Text>
+                <View style={{ width: 40 }} />
+            </View>
 
-            <View style={[styles.bodyMobile, content, isDesktop && styles.columnsDesktop]}>
             <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
                 {/* Progress Bar */}
                 <View style={styles.progressContainer}>
@@ -356,11 +348,11 @@ export default function ItineraryPaymentScreen() {
                     </View>
                 )}
 
-                <View style={{ height: isDesktop ? 48 : 220 }} />
+                <View style={{ height: 220 }} />
             </ScrollView>
 
             {/* Footer */}
-            <View style={[styles.footer, isDesktop && styles.footerDesktop]}>
+            <View style={styles.footer}>
                 <View style={styles.totalSection}>
                     <Text style={styles.totalLabel}>Total</Text>
                     <Text style={styles.totalPrice}>{formatPrice(paymentAmount, itinerary?.currency)}</Text>
@@ -399,7 +391,7 @@ export default function ItineraryPaymentScreen() {
                     {processing ? (
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <ActivityIndicator color="#fff" />
-                            <Text style={styles.confirmButtonText}>Processing...</Text>
+                            <Text style={styles.confirmButtonText}>Processando...</Text>
                         </View>
                     ) : (
                         <Text style={styles.confirmButtonText}>
@@ -408,18 +400,11 @@ export default function ItineraryPaymentScreen() {
                     )}
                 </TouchableOpacity>
             </View>
-            </View>
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    bodyMobile: { flex: 1 },
-    columnsDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
-    footerDesktop: {
-        width: 380, marginTop: 24, marginRight: 16, position: 'relative',
-        borderWidth: 1, borderColor: theme.colors.border, borderRadius: 16, paddingBottom: 16,
-    },
     container: {
         flex: 1,
         backgroundColor: theme.colors.background,
@@ -435,8 +420,8 @@ const styles = StyleSheet.create({
     },
     backButton: { width: 40 },
     headerTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 22,
-        fontWeight: '400',
+        fontSize: 18,
+        fontWeight: '600',
         color: theme.colors.text.primary,
     },
     scrollView: { flex: 1 },
@@ -517,7 +502,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: 10,
-        backgroundColor: 'rgba(0,110,101, 0.08)',
+        backgroundColor: 'rgba(40, 201, 191, 0.08)',
         borderRadius: 12,
         padding: 14,
         marginTop: 16,

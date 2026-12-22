@@ -1,7 +1,6 @@
 import { Share, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import { openExternalUrl } from '../utils/externalLinks';
-import { PUBLIC_WEB_URL } from '../config/links';
 import { formatMoney } from '@vamo/shared/itinerary';
 
 /**
@@ -10,6 +9,7 @@ import { formatMoney } from '@vamo/shared/itinerary';
  */
 
 const APP_SCHEME = 'vamo';
+const WEB_BASE_URL = 'https://vamo.app'; // Replace with actual URL
 
 interface ShareContent {
     title: string;
@@ -23,7 +23,7 @@ class ShareService {
     }
 
     getItineraryWebUrl(itineraryId: string): string {
-        return `${PUBLIC_WEB_URL}/itinerary/${itineraryId}`;
+        return `${WEB_BASE_URL}/itinerary/${itineraryId}`;
     }
 
     async shareItinerary(

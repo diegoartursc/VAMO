@@ -10,7 +10,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { getCheckoutSessionStatus } from '../../src/services/api';
 import { theme } from '../../src/theme/theme';
-import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useCart } from '../../src/hooks/useCart';
 import { nativeReturnUrlFromWeb } from '../../src/utils/nativeAppReturn';
@@ -38,7 +37,6 @@ export default function ItineraryConfirmScreen() {
 
 function ItineraryConfirmContent() {
     const router = useRouter();
-    const { page } = useDesktop();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { removeFromCart } = useCart();
     const params = useLocalSearchParams();
@@ -137,7 +135,7 @@ function ItineraryConfirmContent() {
 
     if (state === 'canceled') {
         return (
-            <View style={[styles.container, page]}>
+            <View style={styles.container}>
                 <Ionicons name="close-circle-outline" size={48} color={theme.colors.text.tertiary} />
                 <Text style={styles.title}>Payment canceled</Text>
                 <Text style={styles.text}>
@@ -155,7 +153,7 @@ function ItineraryConfirmContent() {
 
     if (state === 'pending' || state === 'error') {
         return (
-            <View style={[styles.container, page]}>
+            <View style={styles.container}>
                 <Ionicons name="time-outline" size={48} color={theme.colors.text.tertiary} />
                 <Text style={styles.title}>
                     {state === 'error' ? 'Couldn\'t confirm' : 'Payment processing'}
@@ -182,7 +180,7 @@ function ItineraryConfirmContent() {
     }
 
     return (
-        <View style={[styles.container, page]}>
+        <View style={styles.container}>
             <ActivityIndicator size="large" color={theme.colors.primary} />
             <Text style={styles.title}>Confirming payment...</Text>
             <Text style={styles.text}>
@@ -202,8 +200,8 @@ const styles = StyleSheet.create({
     },
     title: {
         marginTop: 14,
-        fontFamily: 'VamoDisplay', fontSize: 22,
-        fontWeight: '400',
+        fontSize: 18,
+        fontWeight: '800',
         color: theme.colors.text.primary,
         textAlign: 'center',
     },

@@ -13,8 +13,6 @@ import {
     selectFeatured,
     calculateFeaturedRankScore,
     selectHeroImages,
-    selectHeroSlides,
-    withoutRepeats,
 } from './homeSections';
 
 /** Fixture válida pra isShowcaseItinerary (status/título/preço/criador). */
@@ -164,18 +162,4 @@ test('capa: ignora roteiro fora do ar, sem foto ou com URL inválida; respeita o
 test('capa: um roteiro só mostra uma foto; nenhum roteiro devolve lista vazia', () => {
     assert.equal(selectHeroImages([makeRoute({ id: 'solo', images: pics('solo', 3) })]).length, 1);
     assert.deepEqual(selectHeroImages([]), []);
-});
-
-test('capa: cada foto aponta para o próprio roteiro', () => {
-    const list = ['a', 'b'].map((id) => makeRoute({ id, images: pics(id, 2) }));
-    const slides = selectHeroSlides(list);
-    assert.equal(slides.length, 4);
-    assert.ok(slides.every(({ url, itinerary }) => owner(url) === itinerary.id));
-});
-
-test('withoutRepeats: um roteiro já mostrado não volta, e o próximo da fila ocupa a vaga', () => {
-    const r = (id: string) => ({ id });
-    const [a, b] = withoutRepeats([r('1')], [[r('1'), r('2'), r('3')], [r('2'), r('3')]], 1);
-    assert.deepEqual(a.map((x) => x.id), ['2']);
-    assert.deepEqual(b.map((x) => x.id), ['3']);
 });

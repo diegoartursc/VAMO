@@ -26,7 +26,6 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { CoverCarousel } from '../src/components/common/CoverCarousel';
 import MediaGallery from '../src/components/common/MediaGallery';
 import { getCoverImages, getCoverFocalPoint } from '../src/utils/itineraryMedia';
@@ -152,7 +151,6 @@ function buildManualEntries(form: ItineraryFormState) {
 
 export default function ItineraryPreviewScreen() {
     const router = useRouter();
-    const { isDesktop, content, page, contentWidth } = useDesktop('detail');
     const { user } = useAuth();
     const [form, setForm] = useState<ItineraryFormState | null>(null);
     const [loading, setLoading] = useState(true);
@@ -293,16 +291,15 @@ export default function ItineraryPreviewScreen() {
     const hasActiveCheck = form.activeModules?.includes('checklist') && (form.checklistItems?.filter(c => c.item?.trim()).length || 0) > 0;
 
     return (
-        <View style={[styles.container, page]}>
+        <View style={styles.container}>
             <StatusBar barStyle="light-content" />
 
-            <ScrollView style={styles.scrollView} contentContainerStyle={content} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
                 {/* ── HERO (idêntico ao detalhe público) ── */}
-                <View style={[styles.heroContainer, isDesktop && styles.heroDesktop]}>
+                <View style={styles.heroContainer}>
                     <CoverCarousel
                         images={heroSafe}
                         height={420}
-                        width={isDesktop ? contentWidth : undefined}
                         focalPoint={getCoverFocalPoint(form)}
                         panEnabled={false}
                     />
@@ -338,14 +335,14 @@ export default function ItineraryPreviewScreen() {
                     {/* Badge discreta de prévia */}
                     <View style={styles.previewBadgeWrap} pointerEvents="none">
                         <View style={styles.previewBadge}>
-                            <Ionicons name="eye-outline" size={13} color="#102e37" />
+                            <Ionicons name="eye-outline" size={13} color="#1A3263" />
                             <Text style={styles.previewBadgeText}>Preview</Text>
                         </View>
                     </View>
                 </View>
 
                 {/* ── CONTENT SHEET ── */}
-                <View style={[styles.contentSheet, isDesktop && styles.sheetDesktop]}>
+                <View style={styles.contentSheet}>
                     {/* Aviso de modo prévia (discreto, no topo do conteúdo) */}
                     <View style={styles.previewNotice}>
                         <Ionicons name="information-circle" size={16} color={theme.colors.primary} />
@@ -411,7 +408,7 @@ export default function ItineraryPreviewScreen() {
 
                     {/* Preço + CTA (desabilitados) */}
                     <LinearGradient
-                        colors={['#102e37', '#1b4d54']}
+                        colors={['#1A3263', '#162A55']}
                         style={styles.priceSection}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
@@ -419,7 +416,7 @@ export default function ItineraryPreviewScreen() {
                         <View>
                             <Text style={[styles.priceLabel, { color: 'rgba(255,255,255,0.65)' }]}>Complete itinerary</Text>
                             <View style={styles.priceRow}>
-                                <Text style={[styles.priceSymbol, { color: '#adf3de' }]}>{getCurrencySymbol(form.currency)}</Text>
+                                <Text style={[styles.priceSymbol, { color: '#28C9BF' }]}>{getCurrencySymbol(form.currency)}</Text>
                                 <Text style={[styles.priceValue, { color: '#FFFFFF' }]}>
                                     {effectivePrice > 0
                                         ? effectivePrice.toFixed(2)
@@ -887,7 +884,7 @@ export default function ItineraryPreviewScreen() {
             {/* Footer fixo: voltar para edição */}
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={[styles.actionBtnPrimary, isDesktop && { width: 320, alignSelf: 'center' }]}
+                    style={styles.actionBtnPrimary}
                     onPress={() => safeBack(router, '/created-itineraries')}
                     activeOpacity={0.85}
                 >
@@ -904,8 +901,6 @@ const styles = StyleSheet.create({
     scrollView: { flex: 1 },
 
     // ── Hero (espelha (tabs)/itinerary/[id].tsx)
-    heroDesktop: { marginTop: 24, borderRadius: 24, overflow: 'hidden' },
-    sheetDesktop: { marginTop: 0, backgroundColor: 'transparent' },
     heroContainer: { height: 420, position: 'relative' },
     navBlur: {
         position: 'absolute', top: 0, left: 0, right: 0,
@@ -937,7 +932,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
         ...theme.shadows.small,
     },
-    previewBadgeText: { fontSize: 12, fontWeight: '700', color: '#102e37' },
+    previewBadgeText: { fontSize: 12, fontWeight: '700', color: '#1A3263' },
 
     // ── Content sheet
     contentSheet: {
@@ -981,8 +976,8 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontFamily: 'VamoDisplay', fontSize: 32, fontWeight: '400', color: theme.colors.text.primary,
-        marginBottom: 8, lineHeight: 37,
+        fontSize: 28, fontWeight: '700', color: theme.colors.text.primary,
+        marginBottom: 8, lineHeight: 36,
     },
     locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 16 },
     location: { fontSize: 16, color: theme.colors.text.secondary },
@@ -1047,7 +1042,7 @@ const styles = StyleSheet.create({
     productNoticeBold: { fontWeight: '700', color: theme.colors.text.primary },
     offlineNotice: {
         flexDirection: 'row', alignItems: 'center', gap: 10,
-        backgroundColor: 'rgba(0,110,101, 0.08)', borderRadius: 12,
+        backgroundColor: 'rgba(40, 201, 191, 0.08)', borderRadius: 12,
         padding: 14, marginBottom: 16, marginTop: 12,
         borderLeftWidth: 3, borderLeftColor: theme.colors.primary,
     },

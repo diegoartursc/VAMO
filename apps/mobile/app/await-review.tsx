@@ -12,7 +12,6 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../src/theme/theme';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { haptics } from '../src/services/haptics';
 
 const STEPS = [
@@ -23,7 +22,6 @@ const STEPS = [
 
 export default function AwaitReviewScreen() {
     const router = useRouter();
-    const { page, content, isDesktop } = useDesktop('form');
     const scaleAnim = useRef(new Animated.Value(0)).current;
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -46,11 +44,11 @@ export default function AwaitReviewScreen() {
     }, []);
 
     return (
-        <View style={[s.root, page]}>
+        <View style={s.root}>
             <StatusBar barStyle="light-content" />
 
             <LinearGradient
-                colors={['#102e37', '#1b4d54', '#006e65']}
+                colors={['#1A3263', '#1E4D8C', '#28C9BF']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={s.gradient}
@@ -70,7 +68,7 @@ export default function AwaitReviewScreen() {
             </LinearGradient>
 
             {/* Status tracker */}
-            <Animated.View style={[s.tracker, { opacity: fadeAnim }, content, isDesktop && s.blockDesktop]}>
+            <Animated.View style={[s.tracker, { opacity: fadeAnim }]}>
                 <Text style={s.trackerTitle}>Track the status</Text>
                 {STEPS.map((step, i) => (
                     <View key={i} style={s.trackerItem}>
@@ -104,7 +102,7 @@ export default function AwaitReviewScreen() {
             </Animated.View>
 
             {/* Info box */}
-            <Animated.View style={[s.infoBox, { opacity: fadeAnim }, content, isDesktop && s.blockDesktop]}>
+            <Animated.View style={[s.infoBox, { opacity: fadeAnim }]}>
                 <Ionicons name="information-circle-outline" size={18} color={theme.colors.info} />
                 <Text style={s.infoText}>
                     Once approved, your itinerary automatically appears in the marketplace for purchase.
@@ -112,7 +110,7 @@ export default function AwaitReviewScreen() {
             </Animated.View>
 
             {/* CTAs */}
-            <Animated.View style={[s.ctas, { opacity: fadeAnim }, content, isDesktop && s.blockDesktop]}>
+            <Animated.View style={[s.ctas, { opacity: fadeAnim }]}>
                 <TouchableOpacity
                     style={s.primaryCta}
                     onPress={() => { haptics.light(); router.replace('/created-itineraries'); }}
@@ -134,7 +132,6 @@ export default function AwaitReviewScreen() {
 
 const s = StyleSheet.create({
     root: { flex: 1, backgroundColor: theme.colors.background },
-    blockDesktop: { marginHorizontal: 0, position: 'relative' },
     gradient: {
         paddingTop: Platform.OS === 'ios' ? 80 : 60,
         paddingBottom: 48,
@@ -146,14 +143,14 @@ const s = StyleSheet.create({
         backgroundColor: '#fff',
         alignItems: 'center', justifyContent: 'center',
         marginBottom: 24,
-        shadowColor: '#006e65',
+        shadowColor: '#28C9BF',
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0.5,
         shadowRadius: 20,
         elevation: 10,
     },
     heroText: { alignItems: 'center' },
-    title: { fontFamily: 'VamoDisplay', fontSize: 30, fontWeight: '400', color: '#fff', textAlign: 'center', marginBottom: 12 },
+    title: { fontSize: 26, fontWeight: '800', color: '#fff', textAlign: 'center', marginBottom: 12 },
     subtitle: {
         fontSize: 15, color: 'rgba(255,255,255,0.85)',
         textAlign: 'center', lineHeight: 22,

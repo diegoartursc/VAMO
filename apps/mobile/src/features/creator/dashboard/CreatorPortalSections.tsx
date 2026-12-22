@@ -27,7 +27,7 @@ export function CreatorPortalHero({
 }) {
     return (
         <LinearGradient
-            colors={['#102e37', '#1b4d54']}
+            colors={['#1A3263', '#162A55']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={s.hero}
@@ -105,7 +105,7 @@ export function CreatorProTipCard() {
 
 const s = StyleSheet.create({
     hero: { borderRadius: 20, padding: 20, ...theme.shadows.large },
-    heroEyebrow: { fontSize: 11, fontWeight: '700', color: '#adf3de', letterSpacing: 1 },
+    heroEyebrow: { fontSize: 11, fontWeight: '700', color: '#28C9BF', letterSpacing: 1 },
     heroTitle: { fontSize: 24, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5, marginTop: 2 },
     heroSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.78)', lineHeight: 19, marginTop: 6, maxWidth: 520 },
     heroCtas: { gap: 10, marginTop: 16 },

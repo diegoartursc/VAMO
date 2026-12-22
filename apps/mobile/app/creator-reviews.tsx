@@ -13,7 +13,6 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useMediaLightbox } from '../src/components/common/MediaLightbox';
 import { CreatorAvatar } from '../src/components/common/CreatorAvatar';
@@ -94,7 +93,6 @@ function ReviewCard({ review, onOpenPhoto }: { review: CreatorReview; onOpenPhot
 
 export default function CreatorReviewsScreen() {
     const router = useRouter();
-    const { page } = useDesktop();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { width } = useWindowDimensions();
     const isWide = width >= WIDE_BREAKPOINT;
@@ -146,7 +144,7 @@ export default function CreatorReviewsScreen() {
 
     if (!isAuthenticated) {
         return (
-            <View style={[s.container, page]}>
+            <View style={s.container}>
                 {header}
                 <View style={s.center}>
                     <CreatorEmptyState icon="lock-closed-outline" title="Sign-in required" text="Sign in to see your reviews." ctaLabel="Sign in" onCta={() => router.push({ pathname: '/login' as any, params: { next: '/creator-reviews' } })} />
@@ -156,7 +154,7 @@ export default function CreatorReviewsScreen() {
     }
     if (error) {
         return (
-            <View style={[s.container, page]}>
+            <View style={s.container}>
                 {header}
                 <View style={s.center}>
                     <CreatorEmptyState icon="cloud-offline-outline" title="Couldn't load" text={error} ctaLabel="Try again" ctaIcon="refresh-outline" onCta={() => fetchData()} />
@@ -176,7 +174,7 @@ export default function CreatorReviewsScreen() {
     ];
 
     return (
-        <View style={[s.container, page]}>
+        <View style={s.container}>
             <StatusBar barStyle="dark-content" />
             {header}
             <ScrollView

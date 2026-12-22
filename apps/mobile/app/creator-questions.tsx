@@ -15,8 +15,6 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
-import { useDesktop } from '../src/hooks/useDesktop';
 import { Icon } from '../src/components/common/Icons';
 import { ErrorState } from '../src/components/common/ErrorState';
 import { useAuth } from '../src/contexts/AuthContext';
@@ -34,7 +32,6 @@ const MAX_ANSWER_LEN = 1000;
 
 export default function CreatorQuestionsScreen() {
     const router = useRouter();
-    const { isDesktop, content, page } = useDesktop('reading');
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const [questions, setQuestions] = useState<ItineraryQuestion[]>([]);
     const [loading, setLoading] = useState(true);
@@ -82,24 +79,20 @@ export default function CreatorQuestionsScreen() {
     }
 
     return (
-        <View style={[styles.container, page, isDesktop && { paddingTop: 0 }]}>
+        <View style={styles.container}>
             <StatusBar barStyle="dark-content" />
-            {isDesktop ? (
-                <ScreenHeader title="Received questions" subtitle={`${questions.length} ${questions.length === 1 ? 'question' : 'questions'} • ${pending.length} pending`} />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
-                        <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <View style={styles.headerCenter}>
-                        <Text style={styles.headerTitle}>Received questions</Text>
-                        <Text style={styles.headerSubtitle}>
-                            {questions.length} {questions.length === 1 ? 'question' : 'questions'} • {pending.length} pending
-                        </Text>
-                    </View>
-                    <View style={{ width: 40 }} />
+            <View style={styles.header}>
+                <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
+                    <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
+                </TouchableOpacity>
+                <View style={styles.headerCenter}>
+                    <Text style={styles.headerTitle}>Received questions</Text>
+                    <Text style={styles.headerSubtitle}>
+                        {questions.length} {questions.length === 1 ? 'question' : 'questions'} • {pending.length} pending
+                    </Text>
                 </View>
-            )}
+                <View style={{ width: 40 }} />
+            </View>
 
             {loadError ? (
                 <ErrorState message={loadError} onRetry={() => load()} />
@@ -114,7 +107,7 @@ export default function CreatorQuestionsScreen() {
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={[styles.scrollContent, content]}
+                    contentContainerStyle={styles.scrollContent}
                     refreshControl={
                         <RefreshControl
                             refreshing={refreshing}
@@ -207,7 +200,7 @@ function QuestionCard({
                         {question.itinerary?.title || 'Itinerary'}
                     </Text>
                     <Text style={styles.cardItineraryMeta}>
-                        Asked by {question.user?.name || 'Traveler'} • {new Date(question.createdAt).toLocaleDateString('en-US')}
+                        Perguntado por {question.user?.name || 'Traveler'} • {new Date(question.createdAt).toLocaleDateString('en-US')}
                     </Text>
                 </View>
                 <Ionicons
@@ -240,7 +233,7 @@ function QuestionCard({
                                 editable={!sending}
                             />
                             <View style={styles.composerFooter}>
-                                <Text style={styles.charCount}>{MAX_ANSWER_LEN - draft.length} characters left</Text>
+                                <Text style={styles.charCount}>{MAX_ANSWER_LEN - draft.length} caracteres restantes</Text>
                                 <TouchableOpacity
                                     style={[styles.sendBtn, (sending || !draft.trim()) && styles.sendBtnDisabled]}
                                     onPress={handleSend}
@@ -292,14 +285,14 @@ const styles = StyleSheet.create({
     },
     backButton: { width: 40, height: 40, justifyContent: 'center', alignItems: 'flex-start' },
     headerCenter: { flex: 1, alignItems: 'center' },
-    headerTitle: { fontFamily: 'VamoDisplay', fontSize: 21, fontWeight: '400', color: theme.colors.text.primary },
+    headerTitle: { fontSize: 17, fontWeight: '700', color: theme.colors.text.primary },
     headerSubtitle: { fontSize: 12, color: theme.colors.text.secondary, marginTop: 2 },
     scrollContent: { padding: 20 },
     emptyState: {
         flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40,
     },
     emptyTitle: {
-        fontFamily: 'VamoDisplay', fontSize: 22, fontWeight: '400', color: theme.colors.text.primary, marginTop: 16,
+        fontSize: 18, fontWeight: '700', color: theme.colors.text.primary, marginTop: 16,
     },
     emptyText: {
         fontSize: 14, color: theme.colors.text.secondary,
@@ -338,7 +331,7 @@ const styles = StyleSheet.create({
     questionText: { fontSize: 14, color: theme.colors.text.primary, lineHeight: 21 },
     composer: { padding: 14, paddingTop: 0 },
     input: {
-        backgroundColor: theme.colors.surfaceLight || '#f3f5ef',
+        backgroundColor: theme.colors.surfaceLight || '#F8F9FA',
         borderRadius: theme.borderRadius.md,
         padding: 12,
         fontSize: 14,

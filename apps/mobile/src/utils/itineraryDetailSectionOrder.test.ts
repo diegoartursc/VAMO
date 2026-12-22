@@ -20,63 +20,72 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const arquivo = 'apps/mobile/app/(tabs)/itinerary/[id].tsx';
 const src = readFileSync(join(raiz, arquivo), 'utf8');
 
-const montagem = '<Gallery photos={photos}';
+/** Marcadores estruturais únicos de cada seção, na ordem esperada. */
+const SECOES_ESPERADAS = [
+    ['Título & Localização', '<Text style={styles.title}>{itinerary.title}</Text>'],
+    ['Stats (avaliação + duração)', '<View style={styles.statsCard}>'],
+    ['Badge roteiro interativo', '<InteractiveRouteBadge />'],
+    ['Sobre o Roteiro', 'title="About this Itinerary"'],
+    ['Resumo da experiência', '<ExperienceSummaryCard'],
+    ['Destaques da viagem', 'title="Trip highlights"'],
+    ['Fotos e Vídeos', '<MediaGallery itinerary={itinerary} />'],
+    ['Para quem é este roteiro', 'styles.idealForCard'],
+    ['Por que comprar este roteiro?', 'styles.whyBuyCard'],
+    ['Criador + verificação', '<CreatorIdentityLink'],
+    ['Preço + CTA', 'styles.priceSection'],
+    ['O que você recebe (PurchaseBenefitsCard)', '<PurchaseBenefitsCard />'],
+    ['O que você vai receber (módulos)', 'title="What you\'ll get"'],
+    ['Prévia do que vai desbloquear', 'styles.unlockSection'],
+    ['Central de viagem (InteractiveExperienceSection)', '<InteractiveExperienceSection />'],
+    ['Referência de custos + TrustStrip', '<TravelCostSummarySection'],
+    ['Trust Info do criador', 'styles.trustBox'],
+    ['Avaliações (PremiumReviewsSection)', '<PremiumReviewsSection'],
+    ['Como você vai receber', 'title="How you\'ll receive it"'],
+    ['Antes de comprar, saiba', 'styles.beforeBuyBox'],
+    ['FAQ', '<FAQSection'],
+] as const;
 
-/** Marcadores de cada seção dentro de um bloco, na ordem esperada. */
-const BLOCOS = {
-    introduction: [
-        ['Lugar', '<Head title={place}'],
-        ['Título', '{itinerary.title}</T>'],
-        ['Avaliação e roteiro interativo', 'Interactive itinerary'],
-        ['Descrição', '{lead}</P>'],
-        ['Criador', 'title={creatorName}'],
-        ['Reputação do criador', '{creatorReputation.label}'],
-        ['Destaques', '<H3>Highlights</H3>'],
-        ['Fotos e vídeos', 'photos and videos'],
-        ['Resumo da experiência', '<H3>Experience summary</H3>'],
-        ['Para quem é', 'title="Who this itinerary is for"'],
-        ['Por que comprar', 'title="Why buy this itinerary?"'],
-    ],
-    purchase: [
-        ['Preço total', 'formatMoney(price, itinerary.currency)'],
-        ['Comprar', 'label="Buy now"'],
-        ['Carrinho', "'Add to cart'"],
-        ['Verificação', 'title="How verification works"'],
-        ['Compartilhar', "'Share this itinerary'"],
-    ],
-    details: [
-        ['O que você vai receber', "<H3>What you'll get</H3>"],
-        ['Benefícios', '<PurchaseBenefits />'],
-        ['Prévia do que vai desbloquear', "<H3>Preview of what you'll unlock</H3>"],
-        ['Central de viagem', '<InteractiveExperienceSection />'],
-        ['Referência de custos', '<TravelCostSummarySection'],
-        ['Avaliações', '<PremiumReviewsSection'],
-        ['Como você vai receber', 'title="How you\'ll receive it"'],
-        ['Antes de comprar', 'title="Before you buy"'],
-        ['Perguntas', '<FAQSection'],
-    ],
-} as const;
+test('cada marcador estrutural existe exatamente uma vez no arquivo', () => {
+    for (const [nome, marcador] of SECOES_ESPERADAS) {
+        const ocorrencias = src.split(marcador).length - 1;
+        assert.equal(ocorrencias, 1, `"${nome}" (${marcador}) deveria aparecer 1x, aparece ${ocorrencias}x`);
+    }
+});
 
-const trecho = (nome: string) => {
-    const inicio = src.indexOf(`    const ${nome} = (`);
-    assert.ok(inicio > 0, `bloco "${nome}" não encontrado`);
-    return src.slice(inicio, src.indexOf('\n    );\n', inicio));
-};
+test('a hierarquia de seções segue a jornada de decisão de compra', () => {
+    let posicaoAnterior = -1;
+    let nomeAnterior = '(início do arquivo)';
+    for (const [nome, marcador] of SECOES_ESPERADAS) {
+        const posicao = src.indexOf(marcador);
+        assert.ok(
+            posicao > posicaoAnterior,
+            `"${nome}" deveria vir depois de "${nomeAnterior}", mas apareceu antes (posição ${posicao} <= ${posicaoAnterior})`,
+        );
+        posicaoAnterior = posicao;
+        nomeAnterior = nome;
+    }
+});
 
-for (const [bloco, secoes] of Object.entries(BLOCOS)) {
-    test(`${bloco}: nenhuma informação sumiu e a ordem se mantém`, () => {
-        const codigo = trecho(bloco);
-        let anterior = -1;
-        for (const [nome, marcador] of secoes) {
-            const posicao = codigo.indexOf(marcador);
-            assert.ok(posicao >= 0, `"${nome}" sumiu da página`);
-            assert.ok(posicao > anterior, `"${nome}" apareceu fora de ordem`);
-            anterior = posicao;
-        }
-    });
-}
+test('o preço/CTA aparece só depois da construção de valor (não no topo, não no fim)', () => {
+    const posPreco = src.indexOf('styles.priceSection');
+    const posSobre = src.indexOf('title="About this Itinerary"');
+    const posFAQ = src.indexOf('<FAQSection');
+    assert.ok(posPreco > posSobre, 'preço não pode vir antes de "Sobre o Roteiro"');
+    assert.ok(posPreco < posFAQ, 'preço não pode ser jogado para o fim absoluto da página');
+});
 
-test('no celular: apresentação, depois o preço, depois os detalhes', () => {
-    const jsx = src.slice(src.indexOf(montagem));
-    assert.ok(/\{introduction\}[\s\S]{0,80}\{purchase\}[\s\S]{0,40}\{details\}/.test(jsx));
+test('avaliações (reviews) aparecem depois da descrição do roteiro, não no início', () => {
+    const posReviews = src.indexOf('<PremiumReviewsSection');
+    const posSobre = src.indexOf('title="About this Itinerary"');
+    const posDestaques = src.indexOf('title="Trip highlights"');
+    assert.ok(posReviews > posSobre && posReviews > posDestaques,
+        'reviews não podem funcionar como primeira explicação do produto');
+});
+
+test('criador aparece depois do título/destino, mas antes da oferta', () => {
+    const posTitulo = src.indexOf('<Text style={styles.title}>{itinerary.title}</Text>');
+    const posCriador = src.indexOf('<CreatorIdentityLink');
+    const posPreco = src.indexOf('styles.priceSection');
+    assert.ok(posCriador > posTitulo, 'criador não pode aparecer antes do usuário saber o que é o roteiro');
+    assert.ok(posCriador < posPreco, 'criador deve funcionar como prova de autoria antes do preço');
 });

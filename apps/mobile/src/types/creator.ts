@@ -50,7 +50,7 @@ export const VERIFICATION_CONFIGS: Record<VerificationLevel, VerificationBadgeCo
         level: 'basic',
         icon: '🛡️',
         label: 'Verified Creator',
-        color: '#102e37',         // VAMO Navy
+        color: '#1A3263',         // VAMO Navy
         bgColor: '#EEF1F8',
         description: 'Identity confirmed and profile approved',
     },
@@ -74,7 +74,7 @@ export const VERIFICATION_CONFIGS: Record<VerificationLevel, VerificationBadgeCo
         level: 'ambassador',
         icon: '💎',
         label: 'VAMO Ambassador',
-        color: '#006e65',         // VAMO Teal
+        color: '#28C9BF',         // VAMO Teal
         bgColor: '#E6FAF8',       // Light Teal
         description: 'Selected by the VAMO team as a community reference',
     },

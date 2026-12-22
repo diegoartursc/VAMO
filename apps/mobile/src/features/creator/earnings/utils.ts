@@ -39,9 +39,9 @@ export interface TransactionStatusVisual {
 
 export const TRANSACTION_STATUS_VISUALS: Record<EarningTransactionStatus, TransactionStatusVisual> = {
     pending:   { label: 'Pending',   bg: '#F59E0B1F', fg: '#A16207' },
-    available: { label: 'Available', bg: '#006e651F', fg: '#0F766E' },
+    available: { label: 'Available', bg: '#28C9BF1F', fg: '#0F766E' },
     paid_out:  { label: 'Paid out',  bg: '#22C55E1F', fg: '#15803D' },
-    refunded:  { label: 'Refunded',  bg: '#6f82841F', fg: '#475569' },
+    refunded:  { label: 'Refunded',  bg: '#94A3B81F', fg: '#475569' },
     disputed:  { label: 'Disputed',  bg: '#EF44441F', fg: '#B91C1C' },
 };
 
@@ -107,7 +107,7 @@ export const PAYOUT_SETUP_VISUALS: Record<PayoutAccountStatus, PayoutSetupVisual
         description:
             'Your payout account is currently disabled. Please contact VAMO support to restore payouts.',
         badge: 'Disabled',
-        badgeBg: '#6f82841F',
+        badgeBg: '#94A3B81F',
         badgeFg: '#475569',
         ctaLabel: 'Contact support',
         ctaVariant: 'secondary',
