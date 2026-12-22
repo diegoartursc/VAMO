@@ -1,3 +1,4 @@
+import {Studio,StudioHeading} from '../../src/components/v6/Studio';
 /**
  * VAMO Mobile — Detalhe do Roteiro (visão do Criador)
  * Mostra status, nota de análise, métricas e ações disponíveis.
@@ -34,6 +35,7 @@ interface FullItinerary {
     description: string;
     duration: number;
     price: number;
+    currency?: string;
     rating: number;
     reviewCount: number;
     status: ItineraryStatus;
@@ -79,6 +81,10 @@ const mt = StyleSheet.create({
 
 // ─── Main screen ───────────────────────────────────────────────
 export default function CreatorItineraryScreen() {
+    return <Studio><Content /></Studio>;
+}
+
+function Content() {
     const router = useRouter();
     const { isDesktop, content, page } = useDesktop('reading');
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -237,30 +243,8 @@ export default function CreatorItineraryScreen() {
         <View style={[s.root, page]}>
             <StatusBar barStyle="light-content" />
 
-            {/* ── Gradient header with status ── */}
-            <LinearGradient
-                colors={cfg.gradient as unknown as [string, string]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={s.header}
-            >
-                <View style={[content, isDesktop && { paddingHorizontal: 20 }]}>
-                <TouchableOpacity style={s.backBtn} onPress={() => safeBack(router, '/created-itineraries')}>
-                    <Ionicons name="arrow-back" size={22} color="#fff" />
-                </TouchableOpacity>
-                <View style={s.headerContent}>
-                    <View style={s.statusRow}>
-                        <Ionicons name={cfg.icon as any} size={16} color="#fff" />
-                        <Text style={s.statusLabel}>{cfg.label}</Text>
-                    </View>
-                    <Text style={[s.headerTitle, isDesktop && desktopStyles.titleOnBand]} numberOfLines={2}>{itinerary.title}</Text>
-                    <Text style={s.headerMeta}>
-                        {itinerary.destination}, {itinerary.country} · {itinerary.duration} {itinerary.duration === 1 ? 'day' : 'days'} · {formatMoney(itinerary.price)}
-                    </Text>
-                </View>
-                </View>
-            </LinearGradient>
-
+            <StudioHeading title={itinerary.title} onBack={()=>safeBack(router,'/created-itineraries')}
+                subtitle={[cfg.label,itinerary.destination,itinerary.country,itinerary.duration+' days',formatMoney(itinerary.price,itinerary.currency)].join(' · ')}/>
             <Animated.ScrollView
                 style={{ flex: 1, opacity: fadeAnim }}
                 contentContainerStyle={[s.scroll, content]}
@@ -429,7 +413,7 @@ export default function CreatorItineraryScreen() {
 
 // ─── Styles ────────────────────────────────────────────────────
 const s = StyleSheet.create({
-    root: { flex: 1, backgroundColor: theme.colors.background },
+    root: { flex: 1, backgroundColor: '#fbfaf6' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 32 },
     errorText: { fontSize: 15, color: theme.colors.text.secondary, textAlign: 'center' },
     retryBtn: { paddingHorizontal: 20, paddingVertical: 10, backgroundColor: theme.colors.primary, borderRadius: 10 },

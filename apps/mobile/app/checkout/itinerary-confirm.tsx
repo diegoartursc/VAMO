@@ -1,16 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    ActivityIndicator,
-} from 'react-native';
+import { Platform } from 'react-native';
+import { Checkout, Summary } from '../../src/components/v6/Checkout';
+import { Loading, Box, Split, Btn, LinkRow, P, H3, T, Small, Blank, Field } from '../../src/components/v6';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { getCheckoutSessionStatus } from '../../src/services/api';
-import { theme } from '../../src/theme/theme';
-import { useDesktop } from '../../src/hooks/useDesktop';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useCart } from '../../src/hooks/useCart';
 import { nativeReturnUrlFromWeb } from '../../src/utils/nativeAppReturn';
@@ -38,7 +31,6 @@ export default function ItineraryConfirmScreen() {
 
 function ItineraryConfirmContent() {
     const router = useRouter();
-    const { page } = useDesktop();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
     const { removeFromCart } = useCart();
     const params = useLocalSearchParams();
@@ -49,8 +41,8 @@ function ItineraryConfirmContent() {
 
     const [state, setState] = useState<ConfirmState>(canceled ? 'canceled' : 'checking');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    // Evita confirmar duas vezes em re-renders (StrictMode/web).
-    const confirmingRef = useRef(false);
+    const [attemptNo, recheck] = useState(0);
+    const closed = params.closed === 'true' && attemptNo === 0;
     // removeFromCart é recriada a cada render do CartProvider — se entrasse
     // nas deps do efeito de polling, o cleanup cancelaria o loop após a
     // primeira tentativa. Ref mantém a versão atual sem reexecutar o efeito.
@@ -73,10 +65,8 @@ function ItineraryConfirmContent() {
     }, [authLoading, isAuthenticated, canceled, sessionId, itineraryId, source, router]);
 
     useEffect(() => {
-        if (canceled || authLoading || !isAuthenticated || !sessionId) return;
-        if (confirmingRef.current) return;
-        confirmingRef.current = true;
-
+        if (canceled || authLoading || !isAuthenticated || closed || !sessionId) return;
+        setState('checking');
         let mounted = true;
 
         const confirmPayment = async () => {
@@ -89,32 +79,31 @@ function ItineraryConfirmContent() {
                         if (source === 'cart' && result.itineraryId) {
                             await removeFromCartRef.current(result.itineraryId);
                         }
-                        router.replace({
-                            pathname: `/itinerary/${result.itineraryId || itineraryId}` as any,
-                            params: { showSuccess: 'true' },
-                        });
+                        if (mounted) router.replace(('/purchased-itinerary/' + (result.itineraryId || itineraryId)) as any);
                         return;
                     }
                 } catch (err: any) {
                     if (!mounted) return;
                     if (attempt === MAX_ATTEMPTS) {
-                        setErrorMessage(err?.message || 'We couldn\'t confirm the payment.');
+                        setErrorMessage(err?.message || "We couldn't confirm the payment.");
                         setState('error');
                         return;
                     }
                 }
-                await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+                await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
                 if (!mounted) return;
             }
             if (mounted) setState('pending');
         };
 
         confirmPayment();
-        return () => { mounted = false; };
+        return () => {
+            mounted = false;
+        };
         // Só primitivas estáveis: funções (removeFromCart/router) entram via
         // ref/closure para o cleanup não matar o polling no meio.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [canceled, authLoading, isAuthenticated, sessionId, accessToken, source, itineraryId]);
+    }, [canceled, authLoading, isAuthenticated, sessionId, accessToken, source, itineraryId, attemptNo, closed]);
 
     const retryCheckout = () => {
         if (itineraryId) {
@@ -135,109 +124,49 @@ function ItineraryConfirmContent() {
         }
     };
 
-    if (state === 'canceled') {
-        return (
-            <View style={[styles.container, page]}>
-                <Ionicons name="close-circle-outline" size={48} color={theme.colors.text.tertiary} />
-                <Text style={styles.title}>Payment canceled</Text>
-                <Text style={styles.text}>
-                    You weren't charged. You can try again whenever you like.
-                </Text>
-                <TouchableOpacity style={styles.primaryButton} onPress={retryCheckout}>
-                    <Text style={styles.primaryButtonText}>Try again</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.secondaryButton} onPress={backToItinerary}>
-                    <Text style={styles.secondaryButtonText}>Back to itinerary</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    }
-
-    if (state === 'pending' || state === 'error') {
-        return (
-            <View style={[styles.container, page]}>
-                <Ionicons name="time-outline" size={48} color={theme.colors.text.tertiary} />
-                <Text style={styles.title}>
-                    {state === 'error' ? 'Couldn\'t confirm' : 'Payment processing'}
-                </Text>
-                <Text style={styles.text}>
-                    {errorMessage
-                        || 'Your payment hasn\'t been confirmed by Stripe yet. If you completed the purchase, the itinerary will be unlocked in My Itineraries shortly.'}
-                </Text>
-                <TouchableOpacity
-                    style={styles.primaryButton}
-                    onPress={() => {
-                        confirmingRef.current = false;
-                        setErrorMessage(null);
-                        setState('checking');
-                    }}
-                >
-                    <Text style={styles.primaryButtonText}>Check again</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.secondaryButton} onPress={backToItinerary}>
-                    <Text style={styles.secondaryButtonText}>Back to itinerary</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    }
-
+    const missing = !sessionId;
+    const checking = !canceled && !closed && !missing && state === 'checking';
     return (
-        <View style={[styles.container, page]}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-            <Text style={styles.title}>Confirming payment...</Text>
-            <Text style={styles.text}>
-                We're verifying your purchase with Stripe. This only takes a few seconds.
-            </Text>
-        </View>
+        <Checkout step={2}>
+            {checking ? (
+                <Loading label="Confirming payment..." />
+            ) : (
+                <Box>
+                    <H3 first>
+                        {canceled
+                            ? 'Payment canceled'
+                            : missing || closed
+                              ? 'Payment not confirmed'
+                              : state === 'error'
+                                ? "Couldn't confirm"
+                                : 'Payment processing'}
+                    </H3>
+                    <P>
+                        {canceled
+                            ? 'You canceled checkout.'
+                            : missing
+                              ? 'The payment link is incomplete. Check My itineraries before trying again.'
+                              : closed
+                                ? 'Checkout closed without a confirmation. Check the payment status before paying again.'
+                                : errorMessage ||
+                                  'Stripe has not confirmed this purchase yet. Your itinerary will appear in My itineraries once confirmed.'}
+                    </P>
+                    {canceled || missing ? (
+                        <Btn label="Try again" onPress={retryCheckout} />
+                    ) : (
+                        <Btn
+                            label="Check again"
+                            onPress={() => {
+                                setState('checking');
+                                setErrorMessage(null);
+                                recheck((n) => n + 1);
+                            }}
+                        />
+                    )}
+                    <LinkRow title="My itineraries" onPress={() => router.replace('/my-trips')} />
+                    <LinkRow title="Back to itinerary" onPress={backToItinerary} />
+                </Box>
+            )}
+        </Checkout>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 28,
-        backgroundColor: theme.colors.background,
-    },
-    title: {
-        marginTop: 14,
-        fontFamily: 'VamoDisplay', fontSize: 22,
-        fontWeight: '400',
-        color: theme.colors.text.primary,
-        textAlign: 'center',
-    },
-    text: {
-        marginTop: 8,
-        fontSize: 14,
-        lineHeight: 20,
-        color: theme.colors.text.secondary,
-        textAlign: 'center',
-    },
-    primaryButton: {
-        marginTop: 22,
-        minHeight: 44,
-        paddingHorizontal: 22,
-        borderRadius: 999,
-        backgroundColor: theme.colors.primary,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    primaryButtonText: {
-        fontSize: 14,
-        fontWeight: '800',
-        color: '#fff',
-    },
-    secondaryButton: {
-        marginTop: 12,
-        minHeight: 44,
-        paddingHorizontal: 22,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    secondaryButtonText: {
-        fontSize: 14,
-        fontWeight: '700',
-        color: theme.colors.primary,
-    },
-});

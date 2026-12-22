@@ -172,7 +172,7 @@ export default function OriginalView({
                         <View style={styles.flightTotalPill}>
                             <Ionicons name="cash-outline" size={14} color={theme.colors.success} />
                             <Text style={styles.flightTotalText}>
-                                Ida + volta: {String(sections.flightTotalPrice)}
+                                Round trip: {String(sections.flightTotalPrice)}
                                 {sections.flightCurrency ? ` ${sections.flightCurrency}` : ''}
                             </Text>
                         </View>

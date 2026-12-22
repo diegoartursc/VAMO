@@ -62,7 +62,7 @@ test('5/6/7. o card segue íntegro: acesso imediato, Adicionar e Comprar agora',
 const contato = ler('apps/mobile/app/checkout/itinerary-contact.tsx');
 
 test('8. o rodapé mostra o total real', () => {
-    assert.ok(/footerLabel[\s\S]{0,40}Total/.test(contato));
+    assert.ok(/title="Total" right=\{total\}/.test(ler('apps/mobile/src/components/v6/Checkout.tsx')));
     assert.ok(/\{formattedPrice\}/.test(contato));
     assert.ok(/formatMoney\(checkoutPrice[,)]/.test(contato));
 });
@@ -106,7 +106,7 @@ test('16. compra gratuita continua liberando sem passar pela Stripe', () => {
 });
 
 test('17. erros da Stripe continuam tratados', () => {
-    assert.ok(/setPaymentError/.test(pagamento) && /errorBox/.test(pagamento));
+    assert.ok(/setPaymentError/.test(pagamento) && /accessibilityRole="alert"/.test(pagamento));
 });
 
 // ══════════════════════════════════════════════════════════════════

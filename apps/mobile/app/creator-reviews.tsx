@@ -1,3 +1,4 @@
+import {Studio,StudioHeading} from '../src/components/v6/Studio';
 /**
  * VAMO Mobile — "Reviews" recebidas pelo roteirista.
  * Mini-dashboard: resumo (média, total, melhor avaliado, roteiros avaliados),
@@ -93,6 +94,10 @@ function ReviewCard({ review, onOpenPhoto }: { review: CreatorReview; onOpenPhot
 }
 
 export default function CreatorReviewsScreen() {
+    return <Studio><Content /></Studio>;
+}
+
+function Content() {
     const router = useRouter();
     const { page } = useDesktop();
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -225,8 +230,8 @@ export default function CreatorReviewsScreen() {
 }
 
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.background },
-    loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, backgroundColor: theme.colors.background },
+    container: { flex: 1, backgroundColor: '#fbfaf6' },
+    loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, backgroundColor: '#fbfaf6' },
     loadingText: { fontSize: 14, color: theme.colors.text.secondary },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     scroll: { paddingHorizontal: 16, paddingTop: 6 },

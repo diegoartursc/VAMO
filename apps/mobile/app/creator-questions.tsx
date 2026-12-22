@@ -1,3 +1,5 @@
+import {Blank} from '../src/components/v6';
+import {Studio,StudioHeading} from '../src/components/v6/Studio';
 /**
  * Tela "Perguntas recebidas" — área do criador.
  *
@@ -15,7 +17,7 @@ import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme/theme';
-import { ScreenHeader } from '../src/components/common/ScreenHeader';
+
 import { useDesktop } from '../src/hooks/useDesktop';
 import { Icon } from '../src/components/common/Icons';
 import { ErrorState } from '../src/components/common/ErrorState';
@@ -33,6 +35,10 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 const MAX_ANSWER_LEN = 1000;
 
 export default function CreatorQuestionsScreen() {
+    return <Studio><Content /></Studio>;
+}
+
+function Content() {
     const router = useRouter();
     const { isDesktop, content, page } = useDesktop('reading');
     const { accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -84,33 +90,12 @@ export default function CreatorQuestionsScreen() {
     return (
         <View style={[styles.container, page, isDesktop && { paddingTop: 0 }]}>
             <StatusBar barStyle="dark-content" />
-            {isDesktop ? (
-                <ScreenHeader title="Received questions" subtitle={`${questions.length} ${questions.length === 1 ? 'question' : 'questions'} • ${pending.length} pending`} />
-            ) : (
-                <View style={styles.header}>
-                    <TouchableOpacity style={styles.backButton} onPress={() => safeBack(router, '/(tabs)/profile')}>
-                        <Icon name="chevron-left" size={24} color={theme.colors.text.primary} />
-                    </TouchableOpacity>
-                    <View style={styles.headerCenter}>
-                        <Text style={styles.headerTitle}>Received questions</Text>
-                        <Text style={styles.headerSubtitle}>
-                            {questions.length} {questions.length === 1 ? 'question' : 'questions'} • {pending.length} pending
-                        </Text>
-                    </View>
-                    <View style={{ width: 40 }} />
-                </View>
-            )}
+            <StudioHeading title="Received questions" subtitle={questions.length+' questions · '+pending.length+' pending'} onBack={()=>safeBack(router,'/created-itineraries')}/>
 
             {loadError ? (
                 <ErrorState message={loadError} onRetry={() => load()} />
             ) : questions.length === 0 ? (
-                <View style={styles.emptyState}>
-                    <Ionicons name="chatbubbles-outline" size={48} color={theme.colors.text.tertiary} />
-                    <Text style={styles.emptyTitle}>No questions yet</Text>
-                    <Text style={styles.emptyText}>
-                        When travelers have questions about your itineraries, they'll show up here.
-                    </Text>
-                </View>
+                <Blank icon="Compass" title="No questions yet" text="When travelers have questions about your itineraries, they’ll show up here."/>
             ) : (
                 <ScrollView
                     showsVerticalScrollIndicator={false}
@@ -279,7 +264,7 @@ function QuestionCard({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.background,
+        backgroundColor: '#fbfaf6',
         paddingTop: Platform.OS === 'ios' ? 56 : (StatusBar.currentHeight ?? 24) + 8,
     },
     header: {

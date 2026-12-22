@@ -1,3 +1,4 @@
+import {Studio,StudioHeading} from '../src/components/v6/Studio';
 /**
  * VAMO Mobile — Portal do Roteirista ("Meus Roteiros").
  * Dashboard com resumo de métricas, atalhos para áreas dedicadas, filtros por
@@ -98,6 +99,10 @@ const tabs = StyleSheet.create({
 
 // ─── Main screen ───────────────────────────────────────────────
 export default function CreatedItinerariesScreen() {
+    return <Studio><Content /></Studio>;
+}
+
+function Content() {
     const router = useRouter();
     const { page } = useDesktop();
     const { user, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -488,11 +493,11 @@ export default function CreatedItinerariesScreen() {
 
 // ─── Screen styles ─────────────────────────────────────────────
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: theme.colors.background },
-    loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, backgroundColor: theme.colors.background },
+    container: { flex: 1, backgroundColor: '#fbfaf6' },
+    loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, backgroundColor: '#fbfaf6' },
     loadingText: { fontSize: 14, color: theme.colors.text.secondary },
 
-    scrollContent: { paddingHorizontal: 16, paddingTop: 4 },
+    scrollContent: { paddingHorizontal: 0, paddingTop: 4 },
     maxWidth: { width: '100%', maxWidth: DASHBOARD_MAX_WIDTH, alignSelf: 'center' },
 
     centerState: { flex: 1, justifyContent: 'center', alignItems: 'center' },

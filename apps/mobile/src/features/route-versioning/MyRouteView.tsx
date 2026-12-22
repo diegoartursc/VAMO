@@ -345,7 +345,7 @@ export default function MyRouteView({
                                             </Text>
                                             {isAdded ? (
                                                 <View style={styles.dayBadgePill}>
-                                                    <Text style={styles.dayBadgePillText}>NOVO</Text>
+                                                    <Text style={styles.dayBadgePillText}>NEW</Text>
                                                 </View>
                                             ) : isEdited ? (
                                                 <View style={[styles.dayBadgePill, styles.dayBadgePillEdited]}>
@@ -401,7 +401,7 @@ export default function MyRouteView({
                                                     !canMoveUp && { color: theme.colors.text.tertiary },
                                                 ]}
                                             >
-                                                Subir
+                                                Move up
                                             </Text>
                                         </TouchableOpacity>
                                         <TouchableOpacity
@@ -429,7 +429,7 @@ export default function MyRouteView({
                                                     !canMoveDown && { color: theme.colors.text.tertiary },
                                                 ]}
                                             >
-                                                Descer
+                                                Move down
                                             </Text>
                                         </TouchableOpacity>
                                         <TouchableOpacity
@@ -447,7 +447,7 @@ export default function MyRouteView({
                                         >
                                             <Ionicons name="trash-outline" size={14} color={theme.colors.error} />
                                             <Text style={[styles.dayActionLabel, { color: theme.colors.error }]}>
-                                                Remover
+                                                Remove
                                             </Text>
                                         </TouchableOpacity>
                                     </View>
@@ -959,7 +959,7 @@ function CardActions({
             >
                 <Ionicons name="trash-outline" size={13} color={theme.colors.error} />
                 <Text style={[styles.cardActionLabel, { color: theme.colors.error }]}>
-                    Remover
+                    Remove
                 </Text>
             </TouchableOpacity>
         </View>
@@ -1154,7 +1154,7 @@ const styles = StyleSheet.create({
         borderTopColor: theme.colors.borderLight,
     },
 
-    // Row de título + badge "NOVO/EDITADO" no header do dia.
+    // Row de título + badge "NEW/EDITED" no header do dia.
     dayTitleRow: {
         flexDirection: 'row',
         alignItems: 'center',

@@ -1,3 +1,4 @@
+import {StudioHeading} from '../../../components/v6/Studio';
 /**
  * Cabeçalho do Portal do Roteirista, em duas partes:
  *  - CreatorTopBar: barra fixa (voltar + título + botão "+"). Sempre visível.
@@ -21,29 +22,10 @@ export function CreatorTopBar({
     onBack: () => void;
     onNew: () => void;
 }) {
-    const { isDesktop } = useDesktop();
-    return (
-        <View style={[s.bar, isDesktop && s.barDesktop]}>
-            <TouchableOpacity style={s.iconBtn} onPress={onBack} accessibilityLabel="Back">
-                <Ionicons name="arrow-back" size={22} color={theme.colors.text.primary} />
-            </TouchableOpacity>
-            <View style={[s.barCenter, isDesktop && s.barCenterDesktop]}>
-                <Text style={[s.barTitle, isDesktop && desktopStyles.title]}>Creator Portal</Text>
-                {count > 0 && (
-                    <Text style={s.barSubtitle}>{count} {count === 1 ? 'itinerary' : 'itineraries'}</Text>
-                )}
-            </View>
-            <TouchableOpacity style={s.plusBtn} onPress={onNew} accessibilityLabel="Create itinerary">
-                <Ionicons name="add" size={20} color="#fff" />
-            </TouchableOpacity>
-        </View>
-    );
+    return <StudioHeading title="Creator studio" onBack={onBack} onNew={onNew}
+        subtitle={count ? count + (count===1?' itinerary':' itineraries') : undefined}/>;
 }
 
-/**
- * Cabeçalho das sub-telas do portal (vendas, avaliações, configurações):
- * voltar + título + subtítulo. Sem botão "+".
- */
 export function CreatorSubHeader({
     title,
     subtitle,
@@ -53,21 +35,7 @@ export function CreatorSubHeader({
     subtitle?: string;
     onBack: () => void;
 }) {
-    const { isDesktop } = useDesktop();
-    return (
-        <View style={[s.subWrap, isDesktop && s.subWrapDesktop]}>
-            <View style={[s.bar, isDesktop && s.barDesktop]}>
-                <TouchableOpacity style={s.iconBtn} onPress={onBack} accessibilityLabel="Back">
-                    <Ionicons name="arrow-back" size={22} color={theme.colors.text.primary} />
-                </TouchableOpacity>
-                <View style={[s.barCenter, isDesktop && s.barCenterDesktop]}>
-                    <Text style={[s.barTitle, isDesktop && desktopStyles.title]}>{title}</Text>
-                </View>
-                <View style={s.iconBtn} />
-            </View>
-            {subtitle ? <Text style={[s.subSubtitle, isDesktop && s.subSubtitleDesktop]}>{subtitle}</Text> : null}
-        </View>
-    );
+    return <StudioHeading title={title} subtitle={subtitle} onBack={onBack}/>;
 }
 
 export function CreatorHero({

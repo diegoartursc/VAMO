@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, Modal, Pressable } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { useAuth } from '../../contexts/AuthContext';
 import { reportReview } from '../../services/api';
 import { notify } from '../../utils/notify';
-import { theme } from '../../theme/theme';
+import { Btn, C, Dialog, DialogTitle, SANS } from '../v6';
 import { Icon } from '../common/Icons';
 import { CreatorAvatar } from '../common/CreatorAvatar';
 import { resolveAvatarUrl } from '../../utils/avatar';
@@ -154,7 +154,7 @@ export default function PremiumReviewsSection({
             {topRatedSummary && (
                 <View style={styles.summarySection}>
                     <View style={styles.summaryIconWrap}>
-                        <Icon name="heart" size={14} color={theme.colors.primary} strokeWidth={2} />
+                        <Icon name="heart" size={14} color={C.green} strokeWidth={2} />
                     </View>
                     <Text style={styles.summaryText}>{topRatedSummary}</Text>
                 </View>
@@ -226,14 +226,14 @@ export default function PremiumReviewsSection({
                                 accessibilityLabel="Report this review"
                                 onPress={() => openReport(review.id)}
                             >
-                                <Icon name="more-horizontal" size={18} color={theme.colors.text.tertiary} />
+                                <Icon name="more-horizontal" size={18} color={C.muted} />
                             </TouchableOpacity>
                         </View>
 
                         {/* Verified badge */}
                         {review.verified && (
                             <View style={styles.verifiedRow}>
-                                <Icon name="verified" size={13} color={theme.colors.verified} />
+                                <Icon name="verified" size={13} color={C.green} />
                                 <Text style={styles.verifiedBadge}>Verified purchase</Text>
                             </View>
                         )}
@@ -265,7 +265,7 @@ export default function PremiumReviewsSection({
                         {review.response && (
                             <View style={styles.responseContainer}>
                                 <View style={styles.responseHeader}>
-                                    <Icon name="circle-user" size={14} color={theme.colors.primary} />
+                                    <Icon name="circle-user" size={14} color={C.green} />
                                     <Text style={styles.responseTitle}>Creator's response</Text>
                                     <Text style={styles.responseDate}>{review.response.date}</Text>
                                 </View>
@@ -277,30 +277,15 @@ export default function PremiumReviewsSection({
             </View>
 
             {reviews.length > 3 && (
-                <TouchableOpacity
-                    style={styles.showMoreButton}
-                    onPress={() => setShowAllReviews(!showAllReviews)}
-                    activeOpacity={0.8}
-                >
-                    <Text style={styles.showMoreText}>
-                        {showAllReviews ? 'Show less' : `See all ${reviews.length} reviews`}
-                    </Text>
-                    <Icon
-                        name={showAllReviews ? 'chevron-left' : 'chevron-right'}
-                        size={16}
-                        color={theme.colors.primary}
-                        strokeWidth={2.5}
-                    />
-                </TouchableOpacity>
+                <Btn soft label={showAllReviews ? 'Show less' : `See all ${reviews.length} reviews`}
+                    onPress={() => setShowAllReviews(current => !current)} />
             )}
 
             {/* Lightbox compartilhado — renderiza apenas quando uma foto é tocada. */}
             {lightbox.element}
 
-            <Modal visible={!!reportingId} transparent animationType="fade" onRequestClose={() => setReportingId(null)}>
-                <Pressable style={styles.reportBackdrop} onPress={() => setReportingId(null)}>
-                    <Pressable style={styles.reportSheet} onPress={() => undefined}>
-                        <Text style={styles.reportTitle}>Report this review</Text>
+            <Dialog visible={!!reportingId} onClose={() => setReportingId(null)}>
+                        <DialogTitle>Report this review</DialogTitle>
                         <Text style={styles.reportSubtitle}>Why are you reporting it? Our team reviews every report.</Text>
                         {REPORT_REASONS.map(r => (
                             <TouchableOpacity
@@ -315,22 +300,17 @@ export default function PremiumReviewsSection({
                         <TouchableOpacity style={styles.reportCancel} onPress={() => setReportingId(null)}>
                             <Text style={styles.reportCancelText}>Cancel</Text>
                         </TouchableOpacity>
-                    </Pressable>
-                </Pressable>
-            </Modal>
+            </Dialog>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    reportBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
-    reportSheet: { backgroundColor: '#fff', borderRadius: 18, padding: 20, maxWidth: 420, width: '100%', alignSelf: 'center' },
-    reportTitle: { fontSize: 17, fontWeight: '600', color: theme.colors.text.primary },
-    reportSubtitle: { fontSize: 13, color: theme.colors.text.secondary, marginTop: 4, marginBottom: 12, lineHeight: 18 },
-    reportOption: { paddingVertical: 13, borderTopWidth: 1, borderTopColor: theme.colors.borderLight },
-    reportOptionText: { fontSize: 15, color: theme.colors.text.primary, fontWeight: '600' },
+    reportSubtitle: { fontFamily: SANS, fontSize: 13, color: C.body, marginTop: 4, marginBottom: 12, lineHeight: 18 },
+    reportOption: { paddingVertical: 13, borderTopWidth: 1, borderTopColor: C.line },
+    reportOptionText: { fontFamily: SANS, fontSize: 15, color: C.ink, fontWeight: '600' },
     reportCancel: { paddingTop: 14, alignItems: 'center' },
-    reportCancelText: { fontSize: 15, color: theme.colors.text.secondary, fontWeight: '600' },
+    reportCancelText: { fontFamily: SANS, fontSize: 15, color: C.body, fontWeight: '600' },
     container: {
         paddingVertical: 8,
     },
@@ -339,30 +319,30 @@ const styles = StyleSheet.create({
     aggregateSection: {
         paddingBottom: 20,
         borderBottomWidth: 1,
-        borderBottomColor: theme.colors.borderLight,
+        borderBottomColor: C.line,
         marginBottom: 20,
     },
     aggregateTitle: {
         fontFamily: 'VamoDisplay',
         fontSize: 36,
         letterSpacing: -1.4,
-        color: theme.colors.text.primary,
+        color: C.ink,
         marginBottom: 12,
     },
     ratingDisplay: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        backgroundColor: theme.colors.surfaceLight,
+        backgroundColor: C.soft,
         padding: 16,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: theme.colors.borderLight,
+        borderColor: C.line,
     },
     ratingNumber: {
-        fontSize: 44,
+        fontFamily: SANS, fontSize: 44,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         letterSpacing: -1.5,
         lineHeight: 48,
     },
@@ -371,13 +351,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     ratingCount: {
-        fontSize: 15,
+        fontFamily: SANS, fontSize: 15,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
     },
     ratingTrust: {
-        fontSize: 13,
-        color: theme.colors.text.tertiary,
+        fontFamily: SANS, fontSize: 13,
+        color: C.muted,
         marginTop: 2,
     },
     starsRow: {
@@ -392,26 +372,26 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 14,
         paddingVertical: 12,
-        backgroundColor: theme.colors.primary + '0D',
+        backgroundColor: C.green + '0D',
         borderRadius: 12,
         marginBottom: 20,
         gap: 10,
         borderWidth: 1,
-        borderColor: theme.colors.primary + '1A',
+        borderColor: C.green + '1A',
     },
     summaryIconWrap: {
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: theme.colors.primary + '18',
+        backgroundColor: C.green + '18',
         alignItems: 'center',
         justifyContent: 'center',
     },
     summaryText: {
         flex: 1,
-        fontSize: 14,
+        fontFamily: SANS, fontSize: 14,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         lineHeight: 20,
     },
 
@@ -419,11 +399,11 @@ const styles = StyleSheet.create({
     categorySection: {
         gap: 14,
         marginBottom: 24,
-        backgroundColor: theme.colors.surfaceLight,
+        backgroundColor: C.soft,
         borderRadius: 14,
         padding: 16,
         borderWidth: 1,
-        borderColor: theme.colors.borderLight,
+        borderColor: C.line,
     },
     ratingBarRow: {
         flexDirection: 'row',
@@ -431,27 +411,27 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     ratingLabel: {
-        fontSize: 14,
-        color: theme.colors.text.secondary,
+        fontFamily: SANS, fontSize: 14,
+        color: C.body,
         width: 120,
         fontWeight: '500',
     },
     barContainer: {
         flex: 1,
         height: 6,
-        backgroundColor: theme.colors.border,
+        backgroundColor: C.line,
         borderRadius: 3,
         overflow: 'hidden',
     },
     barFill: {
         height: '100%',
-        backgroundColor: theme.colors.primary,
+        backgroundColor: C.green,
         borderRadius: 3,
     },
     ratingValue: {
-        fontSize: 14,
+        fontFamily: SANS, fontSize: 14,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         width: 36,
         textAlign: 'right',
     },
@@ -461,9 +441,9 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     photosTitle: {
-        fontSize: 16,
+        fontFamily: SANS, fontSize: 16,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         marginBottom: 12,
     },
     photoWrapper: {
@@ -482,7 +462,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     photoOverlayText: {
-        fontSize: 22,
+        fontFamily: SANS, fontSize: 22,
         fontWeight: '600',
         color: '#fff',
     },
@@ -492,11 +472,11 @@ const styles = StyleSheet.create({
         gap: 16,
     },
     reviewCard: {
-        backgroundColor: theme.colors.surface,
+        backgroundColor: C.paper,
         borderRadius: 16,
         padding: 16,
         borderWidth: 1,
-        borderColor: theme.colors.borderLight,
+        borderColor: C.line,
     },
     reviewHeader: {
         flexDirection: 'row',
@@ -515,15 +495,15 @@ const styles = StyleSheet.create({
     avatarText: {
         color: '#fff',
         fontWeight: '600',
-        fontSize: 16,
+        fontFamily: SANS, fontSize: 16,
     },
     userInfo: {
         flex: 1,
     },
     userName: {
-        fontSize: 14,
+        fontFamily: SANS, fontSize: 14,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         marginBottom: 4,
     },
     metaRow: {
@@ -532,13 +512,13 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     reviewRatingNumber: {
-        fontSize: 12.5,
+        fontFamily: SANS, fontSize: 12.5,
         fontWeight: '600',
         color: '#B45309',
     },
     reviewDate: {
-        fontSize: 12,
-        color: theme.colors.text.tertiary,
+        fontFamily: SANS, fontSize: 12,
+        color: C.muted,
     },
     menuButton: {
         padding: 4,
@@ -550,13 +530,13 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     verifiedBadge: {
-        fontSize: 12,
-        color: theme.colors.verified,
+        fontFamily: SANS, fontSize: 12,
+        color: C.green,
         fontWeight: '600',
     },
     reviewText: {
-        fontSize: 14,
-        color: theme.colors.text.primary,
+        fontFamily: SANS, fontSize: 14,
+        color: C.ink,
         lineHeight: 21,
         marginBottom: 12,
     },
@@ -571,10 +551,10 @@ const styles = StyleSheet.create({
 
     // ── Creator Response ──
     responseContainer: {
-        backgroundColor: theme.colors.surfaceLight,
+        backgroundColor: C.soft,
         padding: 12,
         borderLeftWidth: 3,
-        borderLeftColor: theme.colors.primary,
+        borderLeftColor: C.green,
         borderRadius: 10,
         marginTop: 4,
     },
@@ -585,36 +565,19 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     responseTitle: {
-        fontSize: 13,
+        fontFamily: SANS, fontSize: 13,
         fontWeight: '600',
-        color: theme.colors.text.primary,
+        color: C.ink,
         flex: 1,
     },
     responseDate: {
-        fontSize: 11,
-        color: theme.colors.text.tertiary,
+        fontFamily: SANS, fontSize: 11,
+        color: C.muted,
     },
     responseText: {
-        fontSize: 13,
-        color: theme.colors.text.secondary,
+        fontFamily: SANS, fontSize: 13,
+        color: C.body,
         lineHeight: 19,
     },
 
-    // ── Show More ──
-    showMoreButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        paddingVertical: 14,
-        marginTop: 8,
-        borderWidth: 1.5,
-        borderColor: theme.colors.primary,
-        borderRadius: 32,
-    },
-    showMoreText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: theme.colors.primary,
-    },
 });
