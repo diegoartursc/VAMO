@@ -1132,6 +1132,9 @@ const styles = StyleSheet.create({
     // ── Empty State ──────────────────────────────────
     emptyState: {
         flex: 1,
+        width: '100%',
+        maxWidth: 460,
+        alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 36,

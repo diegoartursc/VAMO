@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useFonts } from 'expo-font';
 import { useWindowDimensions, Image } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { DesktopNav, showNotificationsInfo } from '../../src/components/desktop/DesktopNav';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -35,6 +35,7 @@ import { HomeItinerarySection } from '../../src/components/home/HomeItinerarySec
 import { selectContinueSearch, selectFeatured, selectHeroSlides, selectNew, selectUnforgettable, type HeroSlide } from '../../src/utils/homeSections';
 import { desktopStyles } from '../../src/hooks/useDesktop';
 import { CoverCarousel, type CoverCarouselControl } from '../../src/components/common/CoverCarousel';
+import { isFirstVisit, markWelcomeSeen } from '../../src/features/welcome/firstVisit';
 
 
 const { width } = Dimensions.get('window');
@@ -173,7 +174,18 @@ const HeroHeader = ({
 
 
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
-export default function HomeScreen() {
+/** Primeira visita no navegador passa antes pela página de boas-vindas. */
+export default function HomeRoute() {
+    const firstVisit = isFirstVisit();
+    useEffect(() => {
+        // Chegou à Home sem precisar da página (link direto, sessão salva):
+        // não mostrar depois, no meio do uso.
+        if (!firstVisit) markWelcomeSeen();
+    }, [firstVisit]);
+    return firstVisit ? <Redirect href="/welcome" /> : <HomeScreen />;
+}
+
+function HomeScreen() {
     const router = useRouter();
     const {
         applyFilters,
@@ -730,7 +742,7 @@ const styles = StyleSheet.create({
         borderColor:'#ffffff80',backgroundColor:'#08232c55',paddingHorizontal:14,gap:6},
     heroShortcutIconWrap:{alignItems:'center',justifyContent:'center'},
     heroPlaceRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:24},
-    heroPlaceRowWide:{position:'absolute',right:20,bottom:44,maxWidth:420,marginTop:0},
+    heroPlaceRowWide:{position:'absolute',right:20,bottom:44,maxWidth:'38%',marginTop:0},
     heroPlace:{flexDirection:'row',alignItems:'center',gap:7,minHeight:44,flexGrow:1,flexShrink:1,marginRight:10},
     heroPlaceText:{color:'#fff',fontFamily:'VamoSans',fontSize:14,flexShrink:1,textShadowColor:'#000',textShadowOffset:{width:0,height:1},textShadowRadius:5},
     heroArrow:{width:44,height:44,borderRadius:22,borderWidth:1,borderColor:'#ffffff77',backgroundColor:'#08232c55',alignItems:'center',justifyContent:'center'},

@@ -8,6 +8,8 @@ import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
 import { DesktopShell } from '../src/components/desktop/DesktopShell';
+// Guarda o endereço de chegada antes de qualquer navegação (ver firstVisit.ts).
+import '../src/features/welcome/firstVisit';
 
 /**
  * CSS global injetado apenas no Web. Hoje cobre:
@@ -64,6 +66,7 @@ export default function RootLayout() {
                                 <DesktopShell>
                                 <Stack screenOptions={{ headerShown: false }}>
                                     <Stack.Screen name="(tabs)" />
+                                    <Stack.Screen name="welcome" />
                                     <Stack.Screen name="login" />
                                     <Stack.Screen name="register" />
                                     <Stack.Screen name="forgot-password" />

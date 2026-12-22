@@ -63,7 +63,7 @@ export default function DecisionAssistant({ visible, onClose }: DecisionAssistan
             setAnswers([]);
 
             // Always navigate to itineraries
-            router.push({ pathname: '/(tabs)/itineraries', params: { quiz: newAnswers.join(',') } });
+            router.push({ pathname: '/(tabs)/itineraries', params: { quiz: newAnswers.join(','), run: String(Date.now()) } });
         }
     };
 

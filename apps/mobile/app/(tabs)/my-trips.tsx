@@ -126,7 +126,6 @@ function LoginPrompt() {
                 {[
                     { icon: 'verified', label: 'Verified itineraries' },
                     { icon: 'shield-check', label: 'Secure purchase' },
-                    { icon: 'star', label: 'Real reviews' },
                 ].map((hint) => (
                     <View key={hint.label} style={styles.emptyHint}>
                         <Icon name={hint.icon as any} size={14} color={theme.colors.primary} />
@@ -380,7 +379,6 @@ function EmptyState() {
                 {[
                     { icon: 'verified', label: 'Verified itineraries' },
                     { icon: 'shield-check', label: 'Secure purchase' },
-                    { icon: 'star', label: 'Real reviews' },
                 ].map((hint) => (
                     <View key={hint.label} style={styles.emptyHint}>
                         <Icon name={hint.icon as any} size={14} color={theme.colors.primary} />

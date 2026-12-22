@@ -96,12 +96,15 @@ export default function ItinerariesScreen() {
         intent: intentParam,
         destination: destinationParam,
         quiz: quizParam,
+        run: quizRun,
     } = useLocalSearchParams<{
         sort?: string;
         category?: string;
         intent?: string;
         destination?: string;
         quiz?: string;
+        /** Muda a cada quiz terminado, mesmo com respostas iguais às anteriores. */
+        run?: string;
     }>();
     const {
         filters,
@@ -163,7 +166,7 @@ export default function ItinerariesScreen() {
     // Cada quiz começa do zero: filtros de uma busca anterior esconderiam roteiros.
     useEffect(() => {
         if (quizParam) handleClearAllFilters();
-    }, [quizParam]);
+    }, [quizParam, quizRun]);
 
     const activeCategoryLabel = useMemo(() => {
         if (selectedCategories.length === 0) return undefined;
