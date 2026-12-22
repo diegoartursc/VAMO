@@ -160,7 +160,15 @@ async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<
         // Access token vencido: tenta o refresh uma vez antes de encerrar a sessão.
         if (res.status === 401 && sentAuth && !opts.retriedAfterRefresh && refreshAuth) {
             let renewed: string | null = null;
-            try { renewed = await refreshAuth(); } catch { renewed = null; }
+            try {
+                renewed = await refreshAuth();
+            } catch {
+                // Network/5xx during refresh: keep the session and surface a connection error.
+                throw new ApiError(MSG_NETWORK, {
+                    endpoint,
+                    isNetworkError: true,
+                });
+            }
             if (renewed) {
                 return request<T>(endpoint, { ...opts, accessToken: renewed, retriedAfterRefresh: true });
             }

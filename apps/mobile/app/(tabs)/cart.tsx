@@ -187,6 +187,15 @@ export default function CartScreen() {
             .map(metaToItem);
         if (stillAvailable.length === 0) {
             haptics.warning();
+            const checkFailed = cartItems.some((id) => freshMeta[id]?.status === 'checking_error');
+            if (checkFailed) {
+                notify({
+                    title: 'Couldn\'t confirm availability',
+                    message: 'Check your connection and try again. Nothing was removed from your cart.',
+                    variant: 'warning',
+                });
+                return;
+            }
             notify({
                 title: 'Itinerary no longer available',
                 message: 'This itinerary is no longer available for purchase and was removed from your cart.',

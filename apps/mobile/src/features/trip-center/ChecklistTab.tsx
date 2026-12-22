@@ -123,8 +123,9 @@ function formatCategoryLabel(rawCategory: string): string {
         general: 'General',
     };
     if (map[cat]) return map[cat];
-    // Categoria desconhecida não aparece crua para o viajante.
-    return 'Other';
+    // Custom category typed by the traveler: show the name they saved.
+    const original = (rawCategory || '').toString().trim();
+    return original.charAt(0).toUpperCase() + original.slice(1);
 }
 
 function tmpId(): string {

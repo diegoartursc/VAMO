@@ -95,7 +95,9 @@ export interface RefreshedTokens { accessToken: string; refreshToken: string }
 let inflightRefresh: { token: string; promise: Promise<RefreshedTokens | null> } | null = null;
 
 export function refreshAccessToken(refreshToken: string): Promise<RefreshedTokens | null> {
-    if (inflightRefresh && inflightRefresh.token === refreshToken) return inflightRefresh.promise;
+    // Share any in-flight refresh. A caller that still holds the previous
+    // refresh token must not start a second rotation after the first one finished reading storage.
+    if (inflightRefresh) return inflightRefresh.promise;
     const promise = (async () => {
         try {
             const res = await fetch(`${API_BASE_URL}/auth/traveler/refresh`, {

@@ -111,7 +111,12 @@ function ItineraryConfirmContent() {
         };
 
         confirmPayment();
-        return () => { mounted = false; };
+        return () => {
+            mounted = false;
+            // Token refresh (or Check again) restarts this effect. Release the
+            // guard so the new run polls instead of leaving the spinner up.
+            confirmingRef.current = false;
+        };
         // Só primitivas estáveis: funções (removeFromCart/router) entram via
         // ref/closure para o cleanup não matar o polling no meio.
         // eslint-disable-next-line react-hooks/exhaustive-deps

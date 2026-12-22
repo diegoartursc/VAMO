@@ -187,20 +187,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // uma requisição que ENVIOU Authorization recebeu 401 — sessão morta.
     // Desloga para o app voltar a um estado consistente.
     useEffect(() => {
-        setAuthRefresher(async () => {
-            const session = await getStoredSession();
-            if (!session?.refreshToken) return null;
-            try {
+        // One refresh at a time. Parallel 401s must share the same call:
+        // the refresh token rotates, and a second use of the old one signs the traveler out.
+        let refreshInFlight: Promise<string | null> | null = null;
+        setAuthRefresher(() => {
+            if (refreshInFlight) return refreshInFlight;
+            refreshInFlight = (async () => {
+                const session = await getStoredSession();
+                if (!session?.refreshToken) return null;
+                // Temporary failure (network/5xx) throws so the API client does not log out.
                 const tokens = await refreshAccessToken(session.refreshToken);
                 if (!tokens) return null;
                 await setStoredSession({ ...session, ...tokens });
                 accessTokenRef.current = tokens.accessToken;
                 setAccessToken(tokens.accessToken);
                 return tokens.accessToken;
-            } catch {
-                // Falha temporária (rede/5xx): não derruba a sessão.
-                return null;
-            }
+            })().finally(() => {
+                refreshInFlight = null;
+            });
+            return refreshInFlight;
         });
         setOnUnauthorized(() => {
             console.warn('[auth] 401 em chamada autenticada — sessão expirada, deslogando');
