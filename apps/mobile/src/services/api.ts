@@ -110,7 +110,7 @@ export function setOnUnauthorized(cb: UnauthorizedCallback | null): void {
     onUnauthorized = cb;
 }
 
-type AuthRefresher = () => Promise<string | null>;
+type AuthRefresher = (failedAccessToken: string) => Promise<string | null>;
 let refreshAuth: AuthRefresher | null = null;
 
 /** Renova o access token uma vez quando uma chamada autenticada recebe 401. */
@@ -161,7 +161,7 @@ async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<
         if (res.status === 401 && sentAuth && !opts.retriedAfterRefresh && refreshAuth) {
             let renewed: string | null = null;
             try {
-                renewed = await refreshAuth();
+                renewed = await refreshAuth(opts.accessToken!);
             } catch (err) {
                 // Another traveler signed in while this request was refreshing.
                 // Do not retry with the new account, and do not log that account out.
