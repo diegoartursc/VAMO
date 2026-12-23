@@ -31,3 +31,8 @@ export type WebEventProps<N extends WebEventName> =
 export function sanitizeAnalyticsUrl(url: string): string {
     return url.split(/[?#]/)[0];
 }
+
+/** Segmentos do Expo Router → rota do painel: ['(tabs)', 'itinerary', '[id]'] vira '/itinerary/[id]'. */
+export function routeFromSegments(segments: readonly string[]): string {
+    return '/' + segments.filter((part) => !/^\(.*\)$/.test(part)).join('/');
+}
