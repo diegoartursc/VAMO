@@ -132,7 +132,9 @@ export interface RegisterResponse extends LoginResponse {}
 // ─── Resolve creatorId a partir do travelerId ───
 async function resolveCreatorId(travelerId: string): Promise<string | null> {
     try {
-        const res = await fetch(`${API_BASE_URL}/creators/by-traveler/${travelerId}`);
+        const res = await fetch(`${API_BASE_URL}/creators/by-traveler/${travelerId}`, {
+            headers: getAuthHeaders(),
+        });
         if (!res.ok) return null;
         const data = await res.json();
         return data.id ?? null;

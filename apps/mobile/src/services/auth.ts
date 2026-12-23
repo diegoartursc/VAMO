@@ -96,6 +96,13 @@ let inflightRefresh: { token: string; promise: Promise<RefreshedTokens | null> }
 
 export function refreshAccessToken(refreshToken: string): Promise<RefreshedTokens | null> {
     if (inflightRefresh && inflightRefresh.token === refreshToken) return inflightRefresh.promise;
+    // A different session is refreshing. Wait for it to finish, then refresh
+    // this caller's token. Returning the other call's result can sign the new session out
+    // or write the previous traveler's tokens onto it.
+    if (inflightRefresh) {
+        const pending = inflightRefresh.promise;
+        return pending.then(() => refreshAccessToken(refreshToken), () => refreshAccessToken(refreshToken));
+    }
     const promise = (async () => {
         try {
             const res = await fetch(`${API_BASE_URL}/auth/traveler/refresh`, {

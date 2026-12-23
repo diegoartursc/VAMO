@@ -123,8 +123,9 @@ function formatCategoryLabel(rawCategory: string): string {
         general: 'General',
     };
     if (map[cat]) return map[cat];
-    // Sem mapeamento — capitaliza primeira letra como fallback elegante.
-    return cat.charAt(0).toUpperCase() + cat.slice(1);
+    // Custom category typed by the traveler: show the name they saved.
+    const original = (rawCategory || '').toString().trim();
+    return original.charAt(0).toUpperCase() + original.slice(1);
 }
 
 function tmpId(): string {
@@ -432,7 +433,9 @@ export default function ChecklistTab({
                     />
                 ) : (
                     grouped.map(([cat, list]) => {
-                        const [origin, categoryLabel] = cat.split('|');
+                        const separator = cat.indexOf('|');
+                        const origin = separator === -1 ? cat : cat.slice(0, separator);
+                        const categoryLabel = separator === -1 ? '' : cat.slice(separator + 1);
                         return (
                         <View key={cat} style={styles.subgroup}>
                             <Text style={styles.subgroupLabel}>

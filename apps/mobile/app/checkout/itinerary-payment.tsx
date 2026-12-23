@@ -20,6 +20,7 @@ import { useCart } from '../../src/hooks/useCart';
 import { formatMoney } from '@vamo/shared/itinerary';
 import { features } from '../../src/config/features';
 import { openStripePageInApp, stripeReturnTarget } from '../../src/utils/nativeAppReturn';
+import { notify } from '../../src/utils/notify';
 
 
 const getParam = (value: string | string[] | undefined): string => {
@@ -152,17 +153,20 @@ export default function ItineraryPaymentScreen() {
             console.log('[checkout] criando sessão Stripe', { itineraryId });
             // Sem meio de pagamento local: quem apresenta e decide os meios
             // (cartão e wallets elegíveis) é o Checkout hospedado da Stripe.
-            const result = await createCheckoutSession(itineraryId, { source, returnTo: stripeReturnTarget }, accessToken);
+            const result = await createCheckoutSession(itineraryId, {
+                source,
+                returnTo: stripeReturnTarget,
+                email,
+                fullName,
+                phone: `${countryCode || ''}${phone || ''}`,
+            }, accessToken);
 
             // Grátis ou já comprado: backend liberou direto, sem cobrança.
             if (result.alreadyPurchased || result.freePurchase) {
                 if (source === 'cart') {
                     await removeFromCart(itineraryId);
                 }
-                router.replace({
-                    pathname: `/itinerary/${itineraryId}` as any,
-                    params: { showSuccess: 'true' },
-                });
+                router.replace(`/purchased-itinerary/${itineraryId}` as any);
                 return;
             }
 
@@ -187,6 +191,12 @@ export default function ItineraryPaymentScreen() {
                 const query = returned.split('?')[1] || '';
                 const params = Object.fromEntries(new URLSearchParams(query).entries());
                 router.replace({ pathname: '/checkout/itinerary-confirm' as any, params });
+            } else {
+                notify({
+                    title: 'Payment not confirmed',
+                    message: 'If you finished paying, open My itineraries. If not, you can try again.',
+                    variant: 'warning',
+                });
             }
         } catch (err: any) {
             const msg = err?.message || 'We couldn\'t complete the purchase right now. Please try again.';
@@ -391,7 +401,7 @@ export default function ItineraryPaymentScreen() {
                     {processing ? (
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <ActivityIndicator color="#fff" />
-                            <Text style={styles.confirmButtonText}>Processando...</Text>
+                            <Text style={styles.confirmButtonText}>Processing...</Text>
                         </View>
                     ) : (
                         <Text style={styles.confirmButtonText}>

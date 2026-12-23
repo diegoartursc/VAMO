@@ -58,7 +58,7 @@ interface CartContextType {
     addToCart: (id: string) => Promise<void>;
     removeFromCart: (id: string) => Promise<void>;
     clearCart: () => Promise<void>;
-    reloadAvailability: () => Promise<void>;
+    reloadAvailability: () => Promise<Record<string, CartItemMeta>>;
     totalCount: number;
     availableCount: number;
     checkingErrorCount: number;
@@ -83,6 +83,12 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     const [ownedIds, setOwnedIds] = useState<Set<string>>(new Set());
     const [isLoading, setIsLoading] = useState(true);
     const [isResolving, setIsResolving] = useState(false);
+    const cartItemsRef = useRef(cartItems);
+    cartItemsRef.current = cartItems;
+    const ownedIdsRef = useRef(ownedIds);
+    ownedIdsRef.current = ownedIds;
+    const itemsMetaRef = useRef(itemsMeta);
+    itemsMetaRef.current = itemsMeta;
 
     // Migration one-shot: chave global (pré-namespacing) podia vazar entre usuários.
     const legacyWiped = useRef(false);
@@ -93,14 +99,18 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     }, []);
 
     // Hidrata carrinho do storage quando o usuário muda.
+    const previousTravelerId = useRef<string | null>(null);
     useEffect(() => {
         let cancelled = false;
         const load = async () => {
             setIsLoading(true);
             const key = keyFor(travelerId);
+            const guestIds = !previousTravelerId.current && travelerId ? cartItemsRef.current : [];
+            previousTravelerId.current = travelerId;
             if (!key) {
                 if (!cancelled) {
                     setCartItems([]);
+                    cartItemsRef.current = [];
                     setItemsMeta({});
                     setOwnedIds(new Set());
                     setIsLoading(false);
@@ -110,15 +120,11 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
             try {
                 const stored = await AsyncStorage.getItem(key);
                 if (cancelled) return;
-                if (stored) {
-                    const normalized = normalizeCartItemIds(JSON.parse(stored));
-                    setCartItems(normalized);
-                    if (stored !== JSON.stringify(normalized)) {
-                        await AsyncStorage.setItem(key, JSON.stringify(normalized));
-                    }
-                } else {
-                    setCartItems([]);
-                }
+                const storedIds = stored ? normalizeCartItemIds(JSON.parse(stored)) : [];
+                const normalized = normalizeCartItemIds([...storedIds, ...guestIds]);
+                setCartItems(normalized);
+                cartItemsRef.current = normalized;
+                if (normalized.length) await AsyncStorage.setItem(key, JSON.stringify(normalized));
             } catch (error) {
                 console.error('Error loading cart:', error);
                 if (!cancelled) setCartItems([]);
@@ -169,15 +175,6 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         await persist(normalized);
     }, [persist]);
 
-    // Refs para o reload sempre ler o estado mais recente sem precisar
-    // recriar a função (e sem disparar loops via dependências mutantes).
-    const cartItemsRef = useRef(cartItems);
-    cartItemsRef.current = cartItems;
-    const ownedIdsRef = useRef(ownedIds);
-    ownedIdsRef.current = ownedIds;
-    const itemsMetaRef = useRef(itemsMeta);
-    itemsMetaRef.current = itemsMeta;
-
     // Resolve cada id contra a API. Três desfechos possíveis por item:
     //  1. 404 confirmado (fulfilled com null) OU já comprado → o id é
     //     REMOVIDO do carrinho (storage + estado) silenciosamente. Nunca
@@ -185,12 +182,13 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     //  2. Falha de rede/5xx → o id É MANTIDO, status vira 'checking_error'
     //     (preserva os últimos dados conhecidos do item, se houver).
     //  3. Disponível → status 'available'.
-    const reloadAvailability = useCallback(async () => {
+    const reloadAvailability = useCallback(async (): Promise<Record<string, CartItemMeta>> => {
         const ids = cartItemsRef.current;
         if (ids.length === 0) {
             setItemsMeta({});
+            itemsMetaRef.current = {};
             setIsResolving(false);
-            return;
+            return {};
         }
         setIsResolving(true);
         setItemsMeta((prev) => {
@@ -240,12 +238,15 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         });
 
         setItemsMeta(next);
+        itemsMetaRef.current = next;
         setIsResolving(false);
 
         if (toRemove.length) {
             const surviving = cartItemsRef.current.filter((id) => !toRemove.includes(id));
+            cartItemsRef.current = surviving;
             await saveCart(surviving);
         }
+        return next;
     }, [saveCart]);
 
     // Roda sempre que cartItems ou ownedIds mudam (inclui a remoção automática acima).

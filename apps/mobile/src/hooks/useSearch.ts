@@ -1,6 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useSearchContext, SearchFilters } from '../contexts/SearchContext';
-import { getItineraries } from '../services/api';
 import {
     applyAllItineraryFilters,
     buildDestinationSuggestions,
@@ -14,38 +13,10 @@ import { DEFAULT_DURATION_PRESET } from '../constants/durationPresets';
  */
 export function useSearch() {
     const context = useSearchContext();
-    const [allItineraries, setAllItineraries] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [reloadKey, setReloadKey] = useState(0);
-
-    /** Refaz o fetch da listagem (botão "Tentar novamente" nas telas). */
-    const reload = useCallback(() => {
-        setLoading(true);
-        setReloadKey((k) => k + 1);
-    }, []);
-
-    useEffect(() => {
-        let cancelled = false;
-        async function loadData() {
-            try {
-                setError(null);
-                const itins = await getItineraries();
-                if (!cancelled) {
-                    setAllItineraries(itins || []);
-                }
-            } catch (err: any) {
-                if (!cancelled) {
-                    setError(err?.message || 'We couldn\'t load the itineraries.');
-                    setAllItineraries([]);
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        }
-        loadData();
-        return () => { cancelled = true; };
-    }, [reloadKey]);
+    const allItineraries = context.catalog;
+    const loading = context.catalogLoading;
+    const error = context.catalogError;
+    const reload = context.reloadCatalog;
 
     /**
      * Filtros ativos no formato que as funções puras consomem. Mesma entrada

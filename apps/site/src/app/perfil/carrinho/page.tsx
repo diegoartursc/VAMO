@@ -96,18 +96,18 @@ export default function CarrinhoPage() {
                             background: "#fff", border: "1px solid rgba(0,0,0,0.06)",
                             borderRadius: 16, overflow: "hidden",
                         }}>
-                            <Link href={`/roteiros/${it.id}`} style={{
+                            <div style={{
                                 background: `#f3f4f6 url(${pickCover(it.images)}) center/cover no-repeat`,
                                 minHeight: 130, display: "block",
                             }} />
                             <div style={{ padding: 16, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
-                                    <Link href={`/roteiros/${it.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                                    <div>
                                         <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{it.title}</h3>
                                         <p style={{ fontSize: 13, color: "#6b7280", margin: "4px 0 0" }}>
                                             {it.destination}{it.country ? `, ${it.country}` : ""}{it.duration ? ` · ${it.duration} dias` : ""}
                                         </p>
-                                    </Link>
+                                    </div>
                                 </div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
                                     <div style={{ fontSize: 16, fontWeight: 700, color: "#1A3263" }}>
@@ -137,14 +137,8 @@ export default function CarrinhoPage() {
                         <span>Total</span>
                         <span style={{ color: "#1A3263" }}>{formatPrice(total)}</span>
                     </div>
-                    <button onClick={() => alert('Checkout em breve! Por enquanto entre em contato pelo WhatsApp.')} style={{
-                        width: "100%", marginTop: 12,
-                        background: "linear-gradient(90deg,#28C9BF,#1A3263)",
-                        color: "#fff", border: "none", padding: "14px 22px",
-                        borderRadius: 9999, fontWeight: 700, cursor: "pointer", fontSize: 15,
-                    }}>Finalizar compra</button>
-                    <p style={{ fontSize: 12, color: "#9ca3af", marginTop: 10, textAlign: "center" }}>
-                        Pagamento seguro · Acesso imediato após confirmação
+                    <p style={{ fontSize: 14, color: "#374151", marginTop: 12 }}>
+                        A compra é feita no aplicativo VAMO. Este carrinho do site não cobra.
                     </p>
                 </aside>
             </div>

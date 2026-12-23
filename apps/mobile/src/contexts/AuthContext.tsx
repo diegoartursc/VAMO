@@ -27,7 +27,37 @@ import {
     setSession as setStoredSession,
     removeSession as removeStoredSession,
 } from '../utils/secureSession';
-import { setOnUnauthorized } from '../services/api';
+import { setAuthRefresher, setOnUnauthorized } from '../services/api';
+
+/** Lê o travelerId do access token sem validar a assinatura. Só decide se o 401 ainda é da sessão atual. */
+function travelerIdFromAccessToken(token: string): string | null {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    try {
+        const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        let bits = 0;
+        let bitCount = 0;
+        const bytes: number[] = [];
+        for (const char of padded) {
+            if (char === '=') break;
+            const value = alphabet.indexOf(char);
+            if (value < 0) return null;
+            bits = (bits << 6) | value;
+            bitCount += 6;
+            if (bitCount >= 8) {
+                bitCount -= 8;
+                bytes.push((bits >> bitCount) & 0xff);
+            }
+        }
+        const json = decodeURIComponent(bytes.map((b) => `%${b.toString(16).padStart(2, '0')}`).join(''));
+        const parsed = JSON.parse(json) as { travelerId?: unknown };
+        return typeof parsed.travelerId === 'string' ? parsed.travelerId : null;
+    } catch {
+        return null;
+    }
+}
 
 // ─── Types ─────────────────────────────────────────────────────
 export interface AuthUser {
@@ -187,11 +217,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // uma requisição que ENVIOU Authorization recebeu 401 — sessão morta.
     // Desloga para o app voltar a um estado consistente.
     useEffect(() => {
+        // One refresh at a time. Parallel 401s must share the same call:
+        // the refresh token rotates, and a second use of the old one signs the traveler out.
+        let refreshInFlight: { travelerId: string; promise: Promise<string | null> } | null = null;
+        setAuthRefresher((failedAccessToken) => {
+            const failedTravelerId = travelerIdFromAccessToken(failedAccessToken);
+            if (refreshInFlight && failedTravelerId && refreshInFlight.travelerId === failedTravelerId) {
+                return refreshInFlight.promise;
+            }
+            const promise = (async () => {
+                const session = await getStoredSession();
+                if (!session?.refreshToken) return null;
+                // The 401 belongs to the token that was sent. If another traveler
+                // is signed in now, do not refresh or retry as that account.
+                const failedTravelerId = travelerIdFromAccessToken(failedAccessToken);
+                if (!failedTravelerId || failedTravelerId !== session.traveler?.id) {
+                    throw new Error('session-changed');
+                }
+                // Temporary failure (network/5xx) throws so the API client does not log out.
+                const tokens = await refreshAccessToken(session.refreshToken);
+                const latest = await getStoredSession();
+                // Logout or a new login happened while this refresh was in flight.
+                // Do not write the previous session back, and do not treat that as a dead session.
+                if (!latest) return null;
+                if (latest.refreshToken !== session.refreshToken) {
+                    // Same traveler, token already rotated by another refresh: retry with that token.
+                    // A different traveler signed in: do not retry the old request as the new account.
+                    if (latest.traveler?.id && latest.traveler.id === session.traveler?.id && latest.accessToken) {
+                        return latest.accessToken;
+                    }
+                    throw new Error('session-changed');
+                }
+                if (!tokens) return null;
+                await setStoredSession({ ...session, ...tokens });
+                accessTokenRef.current = tokens.accessToken;
+                setAccessToken(tokens.accessToken);
+                return tokens.accessToken;
+            })().finally(() => {
+                if (refreshInFlight?.promise === promise) refreshInFlight = null;
+            });
+            if (failedTravelerId) refreshInFlight = { travelerId: failedTravelerId, promise };
+            return promise;
+        });
         setOnUnauthorized(() => {
             console.warn('[auth] 401 em chamada autenticada — sessão expirada, deslogando');
             logout().catch((err) => console.error('[auth] erro ao deslogar após 401:', err));
         });
-        return () => setOnUnauthorized(null);
+        return () => {
+            setAuthRefresher(null);
+            setOnUnauthorized(null);
+        };
     }, [logout]);
 
     return (

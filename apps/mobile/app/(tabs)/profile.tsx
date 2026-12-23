@@ -158,16 +158,10 @@ export default function ProfileScreen() {
         }
     }, [accessToken, user?.travelerId]);
 
-    // Buscar quando accessToken/user mudar (login/logout/troca de conta)
-    useEffect(() => {
-        setStatsLoaded(false);
-        fetchCreatorStats();
-    }, [fetchCreatorStats]);
-
-    // Refazer a busca toda vez que a tela ganha foco
-    // (volta da criação de roteiro, troca de aba, etc.)
+    // useFocusEffect também roda na montagem. Uma busca por abertura evita o pedido duplicado.
     useFocusEffect(
         React.useCallback(() => {
+            setStatsLoaded(false);
             fetchCreatorStats();
         }, [fetchCreatorStats])
     );
@@ -219,7 +213,6 @@ export default function ProfileScreen() {
             .catch(() => setPassportStats(null));
     }, [accessToken, isAuthenticated]);
 
-    useEffect(() => { fetchTravelerStats(); }, [fetchTravelerStats]);
     useFocusEffect(React.useCallback(() => { fetchTravelerStats(); }, [fetchTravelerStats]));
 
     // Debug: logar usuário atual

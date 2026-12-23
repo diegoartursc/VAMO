@@ -200,9 +200,8 @@ export default function ItineraryDetailScreen() {
         ?? VERIFICATION_CONFIGS.basic;
     const destinationLabel = [itinerary.destination, itinerary.country].filter(Boolean).join(', ') || 'VAMO Destination';
     const reviews = Array.isArray(itinerary.reviews) ? itinerary.reviews : [];
-    const averageReviewRating = reviews.length > 0
-        ? Number((reviews.reduce((sum: number, review: any) => sum + (Number(review.rating) || 0), 0) / reviews.length).toFixed(1))
-        : rating;
+    // A nota e a contagem vêm do servidor. A prévia traz só as 10 avaliações mais recentes.
+    const averageReviewRating = rating;
     const reviewPhotos = reviews.flatMap((review: any) => Array.isArray(review.photos) ? review.photos : []);
 
     // Payload sem id de criador é anomalia de dados, não estado esperado:
@@ -716,8 +715,8 @@ export default function ItineraryDetailScreen() {
                         <View style={styles.reviewsSection}>
                             <PremiumReviewsSection
                                 reviews={reviews}
-                                averageRating={averageReviewRating}
-                                totalReviews={reviews.length}
+                                averageRating={rating}
+                                totalReviews={reviewCount}
                                 communityPhotos={reviewPhotos}
                                 topRatedSummary="Reviews from travelers who purchased this itinerary"
                             />

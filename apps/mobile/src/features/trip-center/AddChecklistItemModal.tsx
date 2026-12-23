@@ -145,7 +145,7 @@ export default function AddChecklistItemModal({
                                 }}
                             >
                                 <Text style={[styles.chipLabel, useCustom && styles.chipLabelActive]}>
-                                    + outra
+                                    + Other
                                 </Text>
                             </TouchableOpacity>
                         </View>

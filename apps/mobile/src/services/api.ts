@@ -110,6 +110,14 @@ export function setOnUnauthorized(cb: UnauthorizedCallback | null): void {
     onUnauthorized = cb;
 }
 
+type AuthRefresher = (failedAccessToken: string) => Promise<string | null>;
+let refreshAuth: AuthRefresher | null = null;
+
+/** Renova o access token uma vez quando uma chamada autenticada recebe 401. */
+export function setAuthRefresher(fn: AuthRefresher | null): void {
+    refreshAuth = fn;
+}
+
 // ─── Core request ────────────────────────────────────────────────
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -117,6 +125,8 @@ interface RequestOptions {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     body?: object;
     accessToken?: string | null;
+    /** Evita um segundo refresh se a chamada repetida também voltar 401. */
+    retriedAfterRefresh?: boolean;
 }
 
 async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<T> {
@@ -147,7 +157,27 @@ async function request<T>(endpoint: string, opts: RequestOptions = {}): Promise<
     }
 
     if (!res.ok) {
-        // 401 em chamada autenticada = sessão inválida/expirada → logout global.
+        // Access token vencido: tenta o refresh uma vez antes de encerrar a sessão.
+        if (res.status === 401 && sentAuth && !opts.retriedAfterRefresh && refreshAuth) {
+            let renewed: string | null = null;
+            try {
+                renewed = await refreshAuth(opts.accessToken!);
+            } catch (err) {
+                // Another traveler signed in while this request was refreshing.
+                // Do not retry with the new account, and do not log that account out.
+                if (err instanceof Error && err.message === 'session-changed') {
+                    throw new ApiError(MSG_UNAUTHORIZED, { endpoint, status: 401 });
+                }
+                // Network/5xx during refresh: keep the session and surface a connection error.
+                throw new ApiError(MSG_NETWORK, {
+                    endpoint,
+                    isNetworkError: true,
+                });
+            }
+            if (renewed) {
+                return request<T>(endpoint, { ...opts, accessToken: renewed, retriedAfterRefresh: true });
+            }
+        }
         if (res.status === 401 && sentAuth && onUnauthorized) {
             try { onUnauthorized(); } catch { /* callback não pode quebrar a request */ }
         }
@@ -636,12 +666,19 @@ export interface CheckoutSessionResult {
 /** Cria a sessão de pagamento no Stripe e devolve a URL do checkout hospedado. */
 export async function createCheckoutSession(
     itineraryId: string,
-    opts: { source?: string; returnTo?: 'app' } = {},
+    opts: { source?: string; returnTo?: 'app'; email?: string; fullName?: string; phone?: string } = {},
     accessToken?: string | null,
 ): Promise<CheckoutSessionResult> {
     return request('/payments/checkout-session', {
         method: 'POST',
-        body: { itineraryId, source: opts.source, returnTo: opts.returnTo },
+        body: {
+            itineraryId,
+            source: opts.source,
+            returnTo: opts.returnTo,
+            email: opts.email,
+            fullName: opts.fullName,
+            phone: opts.phone,
+        },
         accessToken,
     });
 }

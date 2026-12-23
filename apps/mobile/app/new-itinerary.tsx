@@ -1519,14 +1519,6 @@ function StepCommerce({ form, update }: StepProps) {
                 </Text>
             </View>
 
-            {/* Acesso offline — característica automática do produto */}
-            <View style={s.commerceOfflineCard}>
-                <Ionicons name="wifi-outline" size={16} color={theme.colors.primary} style={{ marginTop: 1 }} />
-                <Text style={s.commerceOfflineText}>
-                    <Text style={{ fontWeight: '700', color: theme.colors.primary }}>Offline Access: </Text>
-                    After purchase, travelers can open the full itinerary even without an internet connection.
-                </Text>
-            </View>
         </View>
     );
 }
