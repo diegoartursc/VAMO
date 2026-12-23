@@ -1,4 +1,5 @@
-import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { Stack, usePathname, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 import { FavoriteAnimationProvider } from '../src/components/providers/FavoriteAnimationProvider';
@@ -7,10 +8,21 @@ import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
-import { startWebAnalytics } from '../src/services/webAnalytics';
+import { startWebAnalytics, trackPageView } from '../src/services/webAnalytics';
+import { routeFromSegments } from '../src/services/webAnalyticsEvents';
 
 // Visitas e cliques no painel Analytics da Vercel (só no navegador).
 startWebAnalytics();
+
+/** Conta uma visita a cada troca de página. Não desenha nada. */
+function PageViewTracker() {
+    const pathname = usePathname();
+    const route = routeFromSegments(useSegments());
+    useEffect(() => {
+        trackPageView(route, pathname);
+    }, [route, pathname]);
+    return null;
+}
 
 /**
  * CSS global injetado apenas no Web. Hoje cobre:
@@ -40,6 +52,7 @@ export default function RootLayout() {
                         <FavoriteAnimationProvider>
                             <VamoConfirmHost>
                                 {WebGlobalStyles}
+                                <PageViewTracker />
                                 <StatusBar style="dark" />
                                 <Stack screenOptions={{ headerShown: false }}>
                                     <Stack.Screen name="(tabs)" />

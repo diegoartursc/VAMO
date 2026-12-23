@@ -5,15 +5,23 @@
  *
  * Docs: https://vercel.com/docs/analytics/package
  */
-import { inject, track } from '@vercel/analytics';
+import { inject, pageview, track } from '@vercel/analytics';
 import { sanitizeAnalyticsUrl, type WebEventName, type WebEventProps } from './webAnalyticsEvents';
 
 /** Chamar uma única vez, no layout raiz. */
 export function startWebAnalytics(): void {
     inject({
         mode: __DEV__ ? 'development' : 'production',
+        // Contamos as páginas em `trackPageView`: a contagem automática não vê a
+        // troca de tela dentro das abas (o Expo Router usa replaceState nela).
+        disableAutoTrack: true,
         beforeSend: (event) => ({ ...event, url: sanitizeAnalyticsUrl(event.url) }),
     });
+}
+
+/** `route` agrupa páginas iguais no painel, ex.: `/itinerary/[id]`. */
+export function trackPageView(route: string, path: string): void {
+    pageview({ route, path });
 }
 
 /** Medição nunca pode atrapalhar a ação da pessoa: qualquer erro é ignorado. */
