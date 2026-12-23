@@ -32,3 +32,23 @@ export function trackWebEvent<N extends WebEventName>(name: N, ...[props]: WebEv
         // sem medição, a tela segue normalmente
     }
 }
+
+/**
+ * Conta o evento uma só vez por `onceKey` neste navegador. Serve para telas que
+ * podem ser recarregadas ou reabertas, como a volta do pagamento. A chave fica
+ * só no aparelho: nunca é enviada nos eventos.
+ */
+export function trackWebEventOnce<N extends WebEventName>(
+    onceKey: string,
+    name: N,
+    ...props: WebEventProps<N>
+): void {
+    const storageKey = `vamo:event-sent:${name}:${onceKey}`;
+    try {
+        if (window.localStorage.getItem(storageKey)) return;
+        window.localStorage.setItem(storageKey, '1');
+    } catch {
+        // navegador sem armazenamento: melhor contar do que perder a compra
+    }
+    trackWebEvent(name, ...props);
+}
