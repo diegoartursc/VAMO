@@ -24,6 +24,7 @@ import { confirm } from '../../src/utils/confirm';
 import { notify } from '../../src/utils/notify';
 import { formatMoney } from '@vamo/shared/itinerary';
 import { getCoverImages } from '../../src/utils/itineraryMedia';
+import { useAuth } from '../../src/contexts/AuthContext';
 import { trackWebEvent } from '../../src/services/webAnalytics';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -96,6 +97,7 @@ export default function CartScreen() {
         isLoading,
         isResolving,
     } = useCart();
+    const { accessToken } = useAuth();
 
     // Entrance animation
     const headerAnim = useRef(new Animated.Value(0)).current;
@@ -206,7 +208,7 @@ export default function CartScreen() {
         }
         haptics.bookingConfirmed();
         const proceed = (it: CartItemData) => {
-            trackWebEvent('Clicou em comprar', { roteiro: it.id, origem: 'carrinho', logado: true });
+            trackWebEvent('Clicou em comprar', { roteiro: it.id, origem: 'carrinho', logado: !!accessToken });
             router.push({
                 pathname: '/checkout/itinerary-contact' as any,
                 params: { itineraryId: it.id, price: it.price.toString(), source: 'cart' },
