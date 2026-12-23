@@ -21,6 +21,7 @@ import { formatMoney } from '@vamo/shared/itinerary';
 import { features } from '../../src/config/features';
 import { openStripePageInApp, stripeReturnTarget } from '../../src/utils/nativeAppReturn';
 import { notify } from '../../src/utils/notify';
+import { trackWebEvent } from '../../src/services/webAnalytics';
 
 
 const getParam = (value: string | string[] | undefined): string => {
@@ -163,6 +164,9 @@ export default function ItineraryPaymentScreen() {
 
             // Grátis ou já comprado: backend liberou direto, sem cobrança.
             if (result.alreadyPurchased || result.freePurchase) {
+                if (result.freePurchase && !result.alreadyPurchased) {
+                    trackWebEvent('Compra concluída', { roteiro: itineraryId, gratis: true });
+                }
                 if (source === 'cart') {
                     await removeFromCart(itineraryId);
                 }
@@ -178,6 +182,7 @@ export default function ItineraryPaymentScreen() {
             // o Stripe volta para /checkout/itinerary-confirm, que confirma o
             // pagamento no backend e libera o roteiro.
             console.log('[checkout] redirecionando para Stripe', result.sessionId);
+            trackWebEvent('Foi para o pagamento', { roteiro: itineraryId });
             if (Platform.OS === 'web') {
                 window.location.assign(result.url);
                 // Mantém o spinner ativo enquanto o navegador troca de página.

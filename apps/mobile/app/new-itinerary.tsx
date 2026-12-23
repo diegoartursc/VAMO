@@ -98,6 +98,7 @@ import {
     dayIsComplete,
 } from '@vamo/shared/itinerary';
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { trackWebEvent } from '../src/services/webAnalytics';
 
 // Rascunho do roteiro é dado privado do criador (destino, datas, preços, fotos).
 // Chave por travelerId — sem isso, Maria deslogava e Diego pegava o rascunho dela.
@@ -404,6 +405,7 @@ export default function NewItineraryScreen() {
                         : 'We couldn\'t submit the itinerary for review right now. Please try again.';
                 throw new Error(err?.error || fallback);
             }
+            trackWebEvent('Enviou roteiro para análise');
             haptics.success();
             if (draftKey) await AsyncStorage.removeItem(draftKey);
             router.replace('/await-review');

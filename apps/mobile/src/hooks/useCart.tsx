@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../contexts/AuthContext';
 import { getItineraryById, getMyTrips } from '../services/api';
 import { evaluateItineraryAvailability } from '../utils/availability';
+import { trackWebEvent } from '../services/webAnalytics';
 
 // Carrinho é por-usuário. A chave inclui o travelerId para evitar vazamento
 // entre contas no mesmo dispositivo (mesma armadilha já corrigida em useFavorites).
@@ -283,6 +284,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
         if (ownedIds.has(normalizedId)) return;
         if (!cartItems.includes(normalizedId)) {
             await saveCart([...cartItems, normalizedId]);
+            trackWebEvent('Adicionou ao carrinho', { roteiro: normalizedId });
         }
     }, [cartItems, ownedIds, saveCart]);
 

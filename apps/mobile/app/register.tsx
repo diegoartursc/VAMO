@@ -15,6 +15,7 @@ import { theme } from '../src/theme/theme';
 import { useAuth } from '../src/contexts/AuthContext';
 import { haptics } from '../src/services/haptics';
 import VamoLogo from '../src/components/common/VamoLogo';
+import { trackWebEvent } from '../src/services/webAnalytics';
 
 export default function RegisterScreen() {
     const router = useRouter();
@@ -60,6 +61,7 @@ export default function RegisterScreen() {
                 password,
                 acceptTerms: true,
             });
+            trackWebEvent('Criou conta');
             haptics.success();
             router.replace('/(tabs)/profile');
         } catch (err: any) {

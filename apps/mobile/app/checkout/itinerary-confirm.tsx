@@ -14,6 +14,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { useCart } from '../../src/hooks/useCart';
 import { nativeReturnUrlFromWeb } from '../../src/utils/nativeAppReturn';
 import { ReturnToAppScreen } from '../../src/components/common/ReturnToAppScreen';
+import { trackWebEvent } from '../../src/services/webAnalytics';
 
 const getParam = (value: string | string[] | undefined): string => {
     if (Array.isArray(value)) return value[0] || '';
@@ -90,6 +91,10 @@ function ItineraryConfirmContent() {
                     if (!mounted) return;
 
                     if (result.status === 'paid') {
+                        trackWebEvent('Compra concluída', {
+                            roteiro: result.itineraryId || itineraryId,
+                            gratis: false,
+                        });
                         if (source === 'cart' && result.itineraryId) {
                             await removeFromCartRef.current(result.itineraryId);
                         }

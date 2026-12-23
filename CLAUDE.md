@@ -140,6 +140,10 @@ Antes de criar lógica/UI nova, cheque se já existe. Padrão consolidado em 202
 - **`MediaLightbox.tsx`** + hook `useMediaLightbox()` — visualizador global de imagem/vídeo. Qualquer `<Image>` clicável deve abrir por aqui.
 - **`BudgetStyleGuideSheet.tsx`** — bottom-sheet de ajuda do estilo de orçamento.
 
+### Visitas e cliques (Vercel Web Analytics, só no navegador)
+- Lista única de eventos: `apps/mobile/src/services/webAnalyticsEvents.ts`. Para medir um clique novo, acrescente lá e chame `trackWebEvent()` (`src/services/webAnalytics`). No Android/iOS não faz nada.
+- **Nunca** enviar nome, e-mail, telefone, id de usuário/pedido ou texto digitado. `sanitizeAnalyticsUrl` corta tudo depois do `?`, porque o checkout leva os dados do comprador na URL. O antigo `services/analytics.ts` continua só escrevendo no console em desenvolvimento.
+
 ### Autenticação Traveler e e-mail (`apps/backend/src/routes/traveler-auth.ts`, `src/lib/mailer.ts`)
 - E-mail sempre normalizado (`trim().toLowerCase()`, busca case-insensitive). Política de senha única: `passwordSchema` (min 6) vale para cadastro E redefinição.
 - **Esqueci minha senha:** `POST /forgot-password` (resposta sempre neutra, cooldown 1 e-mail/min por conta) e `POST /reset-password`. Token = 32 bytes base64url no link; no banco só o SHA-256 (`password_reset_tokens`), TTL 1h, uso único (linha apagada em transação), só o último token vale. Telas `app/forgot-password.tsx` e `app/reset-password.tsx` (moldura `src/components/auth/AuthScreenShell.tsx`).
