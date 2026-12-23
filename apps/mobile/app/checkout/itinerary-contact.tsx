@@ -20,6 +20,7 @@ import { theme } from '../../src/theme/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { getCoverImages } from '../../src/utils/itineraryMedia';
 import { formatMoney } from '@vamo/shared/itinerary';
+import { trackWebEvent } from '../../src/services/webAnalytics';
 
 // Formats US phone (xxx) xxx-xxxx and BR (xx) xxxxx-xxxx; other countries: groups in blocks.
 function formatPhone(digits: string, countryCode: string): string {
@@ -206,6 +207,7 @@ export default function ItineraryContactScreen() {
         const validated = validateForm();
         if (!validated || !itineraryId || !itinerary) return;
 
+        trackWebEvent('Preencheu dados da compra', { roteiro: itineraryId });
         setSubmitting(true);
         // Pequena espera pra dar feedback visual; o navegador remove a tela.
         router.push({

@@ -56,6 +56,7 @@ import { TrustStrip, TrustSignal } from '../../../src/components/itinerary/Trust
 import { features } from '../../../src/config/features';
 import { formatMoney, getRouteRatingDisplay, getPrimaryBudgetStyle, getCostReferences, getCurrencySymbol } from '@vamo/shared/itinerary';
 import BudgetStyleGuideSheet from '../../../src/components/common/BudgetStyleGuideSheet';
+import { trackWebEvent } from '../../../src/services/webAnalytics';
 
 const { width, height } = Dimensions.get('window');
 
@@ -245,6 +246,13 @@ export default function ItineraryDetailScreen() {
     };
 
     const handleBuyNow = () => {
+        // Antes do login gate: quem desiste ao ver o login também conta como interesse.
+        trackWebEvent('Clicou em comprar', {
+            roteiro: itineraryId,
+            origem: 'roteiro',
+            logado: !!accessToken,
+            ...(itinerary?.destination ? { destino: itinerary.destination } : {}),
+        });
         // Login gate: usuário deslogado não pode comprar. Redireciona para
         // login com `next` apontando de volta pra esta tela de detalhe.
         if (!accessToken) {

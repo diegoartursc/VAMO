@@ -26,6 +26,7 @@ import { notify } from '../src/utils/notify';
 import { uploadFile } from '../src/utils/uploadFile';
 import { validateUploadFile } from '../src/utils/uploadContexts';
 import { getCoverImages } from '../src/utils/itineraryMedia';
+import { trackWebEvent } from '../src/services/webAnalytics';
 
 const STAR_LABELS = ['', 'Terrible', 'Poor', 'Good', 'Very good', 'Excellent'];
 
@@ -236,6 +237,7 @@ export default function WriteReviewScreen() {
                 }, accessToken);
                 savedReview = resp.review;
             }
+            if (!existingReview?.id) trackWebEvent('Enviou avaliação');
             setExistingReview(savedReview);
             setPhotos(savedReview.photos || uploadedPhotos);
             haptics.success?.();

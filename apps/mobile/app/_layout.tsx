@@ -7,6 +7,10 @@ import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
+import { startWebAnalytics } from '../src/services/webAnalytics';
+
+// Visitas e cliques no painel Analytics da Vercel (só no navegador).
+startWebAnalytics();
 
 /**
  * CSS global injetado apenas no Web. Hoje cobre:

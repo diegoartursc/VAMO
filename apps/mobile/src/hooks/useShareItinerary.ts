@@ -37,6 +37,7 @@ import {
     type ShareActorRole,
     type ShareItineraryResponse,
 } from '../services/api';
+import { trackWebEvent } from '../services/webAnalytics';
 
 export interface UseShareItineraryParams {
     itineraryId: string;
@@ -230,6 +231,12 @@ export function useShareItinerary(params: UseShareItineraryParams): ShareItinera
             nextStatus = 'failed';
         }
 
+        if (nextStatus === 'completed') {
+            trackWebEvent('Compartilhou roteiro', {
+                meio: nextChannel === 'copy_link' ? 'link copiado' : 'menu do aparelho',
+            });
+        }
+
         // 3) Reporta o desfecho (best-effort — falha silenciosa não derruba UX).
         try {
             const final = await registerItineraryShare(
@@ -401,6 +408,12 @@ export async function shareItineraryImperative(
         }
     } catch {
         nextStatus = 'failed';
+    }
+
+    if (nextStatus === 'completed') {
+        trackWebEvent('Compartilhou roteiro', {
+            meio: nextChannel === 'copy_link' ? 'link copiado' : 'menu do aparelho',
+        });
     }
 
     try {

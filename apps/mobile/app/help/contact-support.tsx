@@ -20,6 +20,7 @@ import { Icon } from '../../src/components/common/Icons';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { notify } from '../../src/utils/notify';
+import { trackWebEvent } from '../../src/services/webAnalytics';
 
 const CATEGORIES = [
     'Account', 'Purchase', 'Purchased itinerary', 'Creator', 'Payment', 'Technical issue', 'Other',
@@ -38,6 +39,7 @@ export default function ContactSupportScreen() {
     const handleSend = async () => {
         if (!canSend) return;
         haptics.light();
+        trackWebEvent('Pediu suporte', { categoria: category });
 
         const body = [
             `Category: ${category}`,
