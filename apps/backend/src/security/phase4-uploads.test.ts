@@ -13,6 +13,7 @@ import { createFakePrisma, memoryTable, startApp, call } from '../test/helpers';
 process.env.UPLOAD_MAX_REQUEST_BYTES = String(64 * 1024);
 process.env.UPLOAD_MAX_FILE_BYTES = String(32 * 1024);
 process.env.UPLOAD_MAX_CONCURRENT_PER_USER = '1';
+process.env.UPLOAD_MAX_CONCURRENT = '4';
 
 const db = createFakePrisma();
 (globalThis as any).prisma = db;
@@ -20,14 +21,20 @@ const travelers = memoryTable<any>([]);
 let base = '';
 let close: () => Promise<void>;
 let token = '';
+let tokenB = '';
 
 before(async () => {
-    travelers.rows.push({ id: 'trav_A', email: 'a@test.local', name: 'A', passwordHash: await bcrypt.hash('correct-horse-battery', 4) });
+    const hash = await bcrypt.hash('correct-horse-battery', 4);
+    travelers.rows.push(
+        { id: 'trav_A', email: 'a@test.local', name: 'A', passwordHash: hash },
+        { id: 'trav_B', email: 'b@test.local', name: 'B', passwordHash: hash },
+    );
     Object.assign(db.traveler, { findFirst: travelers.findFirst, findUnique: travelers.findUnique });
     Object.assign(db.travelerSession, memoryTable<any>([]));
     const app = (await import('../app')).default;
     ({ base, close } = await startApp(app));
     token = (await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'a@test.local', password: 'correct-horse-battery' } })).json.accessToken;
+    tokenB = (await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'b@test.local', password: 'correct-horse-battery' } })).json.accessToken;
 });
 after(async () => { await close(); });
 
@@ -56,9 +63,22 @@ function multipart(files: Array<{ name: string; data: Buffer; field?: string }>)
     return { body: Buffer.concat(parts), type: `multipart/form-data; boundary=${boundary}` };
 }
 
-test('SEC-09: Multer instalado é 2.x (sem a falha de encerramento do processo)', async () => {
-    const pkg = require('multer/package.json');
-    assert.ok(Number(pkg.version.split('.')[0]) >= 2, `multer ${pkg.version}`);
+function semverGte(version: string, minimum: string): boolean {
+    const parse = (v: string) => v.split('.').map((n) => Number(n.replace(/[^0-9].*$/, '')) || 0);
+    const a = parse(version);
+    const b = parse(minimum);
+    for (let i = 0; i < 3; i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true;
+        if ((a[i] || 0) < (b[i] || 0)) return false;
+    }
+    return true;
+}
+
+test('SEC-09: Multer >= 2.5.0 e Express >= 4.22.3 (correções de segurança)', async () => {
+    const multerPkg = require('multer/package.json');
+    const expressPkg = require('express/package.json');
+    assert.ok(semverGte(multerPkg.version, '2.5.0'), `multer ${multerPkg.version}`);
+    assert.ok(semverGte(expressPkg.version, '4.22.3'), `express ${expressPkg.version}`);
 });
 
 test('SEC-08: pedido maior que o teto é recusado antes de ler o corpo (Content-Length)', async () => {
@@ -110,6 +130,36 @@ test('SEC-08: upload legítimo pequeno continua funcionando e o servidor segue v
     const status = await rawPost('/api/uploads', { authorization: `Bearer ${token}`, 'content-type': one.type, 'content-length': one.body.length }, one.body);
     assert.equal(status, 200);
     assert.equal((await call(base, 'GET', '/health')).status, 200);
+});
+
+test('R-10: orçamento de bytes em voo recusa o excesso e libera a vaga depois', async () => {
+    process.env.UPLOAD_MAX_INFLIGHT_BYTES = '6000';
+    const one = multipart([{ name: 'a.jpg', data: jpeg(4000), field: 'file' }]);
+    assert.ok(one.body.length > 3000 && one.body.length < 6000, `corpo ${one.body.length} precisa caber sozinho no orçamento`);
+    const slow = rawPost('/api/uploads', {
+        authorization: `Bearer ${token}`, 'content-type': one.type, 'content-length': one.body.length,
+    }, one.body.subarray(0, 80), 700, one.body.subarray(80));
+    await new Promise((r) => setTimeout(r, 150));
+    const overflow = await rawPost('/api/uploads', {
+        authorization: `Bearer ${tokenB}`, 'content-type': one.type, 'content-length': one.body.length,
+    }, one.body);
+    assert.equal(overflow, 429, `estouro do orçamento → ${overflow}`);
+    assert.equal(await slow, 200);
+    const after = await rawPost('/api/uploads', {
+        authorization: `Bearer ${tokenB}`, 'content-type': one.type, 'content-length': one.body.length,
+    }, one.body);
+    delete process.env.UPLOAD_MAX_INFLIGHT_BYTES;
+    assert.equal(after, 200, 'a vaga de bytes não foi liberada');
+});
+
+test('R-10: pedido sozinho acima do orçamento de bytes em voo é recusado', async () => {
+    process.env.UPLOAD_MAX_INFLIGHT_BYTES = '1500';
+    const one = multipart([{ name: 'big-budget.jpg', data: jpeg(2048), field: 'file' }]);
+    const status = await rawPost('/api/uploads', {
+        authorization: `Bearer ${token}`, 'content-type': one.type, 'content-length': one.body.length,
+    }, one.body);
+    delete process.env.UPLOAD_MAX_INFLIGHT_BYTES;
+    assert.equal(status, 413);
 });
 
 test('R-U1: cota por conta (pedidos por hora) recusa o excesso', async () => {

@@ -19,6 +19,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import path from 'path';
 import fs from 'fs';
+import { Readable } from 'stream';
 
 export const UPLOADS_BUCKET = 'vamo-uploads';
 
@@ -101,18 +102,47 @@ export interface UploadResult {
  * Sobe um buffer para o Supabase Storage e retorna a URL pública.
  * `storagePath` é o caminho dentro do bucket, ex.: `itineraries/file-1.jpg`
  * — espelha a estrutura local `public/uploads/<storagePath>`.
+ *
+ * Prefira `uploadFileToCloud` nas rotas de upload: o buffer inteiro fica
+ * na RAM até o Storage responder.
  */
 export async function uploadBufferToCloud(
     buffer: Buffer,
     storagePath: string,
     contentType: string,
 ): Promise<UploadResult> {
+    return uploadBodyToCloud(buffer, storagePath, contentType);
+}
+
+/**
+ * Sobe um arquivo do disco em stream (R-10): o processo não segura o
+ * arquivo inteiro em memória enquanto o Storage recebe os bytes.
+ */
+export async function uploadFileToCloud(
+    filePath: string,
+    storagePath: string,
+    contentType: string,
+): Promise<UploadResult> {
+    const stream = fs.createReadStream(filePath);
+    try {
+        return await uploadBodyToCloud(stream, storagePath, contentType);
+    } finally {
+        stream.destroy();
+    }
+}
+
+async function uploadBodyToCloud(
+    body: Buffer | Readable,
+    storagePath: string,
+    contentType: string,
+): Promise<UploadResult> {
     await ensureBucket();
     const supabase = getSupabaseClient();
-    const { error } = await supabase.storage.from(UPLOADS_BUCKET).upload(storagePath, buffer, {
+    const { error } = await supabase.storage.from(UPLOADS_BUCKET).upload(storagePath, body, {
         contentType,
         upsert: false,
         cacheControl: '31536000', // nomes são únicos (timestamp+random) → cache agressivo ok
+        duplex: 'half',
     });
     if (error) {
         throw new Error(`Upload to Supabase Storage failed (${storagePath}): ${error.message}`);
