@@ -76,6 +76,38 @@ export function refreshSession(): Promise<RefreshedTokens | null> {
     return refreshInFlight;
 }
 
+function accessTokenNeedsRefresh(token: string | null): boolean {
+    if (!token) return true;
+    try {
+        const payload = token.split('.')[1];
+        if (!payload) return true;
+        const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+        return typeof json.exp !== 'number' || json.exp * 1000 <= Date.now() + 15_000;
+    } catch {
+        return true;
+    }
+}
+
+async function ensureFreshAccessToken(): Promise<string | null> {
+    const token = getToken();
+    if (token && !accessTokenNeedsRefresh(token)) return token;
+    const renewed = await refreshSession();
+    return renewed?.accessToken ?? null;
+}
+
+function travelerSessionFromMe(data: any): TravelerSession | null {
+    const t = data?.traveler;
+    if (!t?.id || !t?.email) return null;
+    return {
+        travelerId: t.id,
+        creatorId: data.creator?.id ?? null,
+        name: t.name,
+        email: t.email,
+        avatar: t.avatar ?? null,
+        role: data.creator?.id ? 'CREATOR' : 'TRAVELER',
+    };
+}
+
 /**
  * Retorna true apenas se houver token + sessão real persistida.
  * NUNCA retorna true sem usuário real autenticado.
@@ -353,42 +385,50 @@ export async function register(payload: {
 export async function getSession(): Promise<TravelerSession | AuthSession | null> {
     if (typeof window === 'undefined') return null;
 
-    // 1. Primeira fonte de verdade: sessão local (rápida)
     const traveler = getTravelerSession();
-    if (traveler) return traveler;
+    if (traveler) {
+        const access = await ensureFreshAccessToken();
+        if (!access) {
+            clearAllSession();
+            return null;
+        }
+        return traveler;
+    }
 
     const agency = getAgencySessionRaw();
     if (agency) return agency;
 
-    // 2. Sem token → não autenticado (sem mock!)
     const token = getToken();
     if (!token) return null;
 
-    // 3. Token presente mas sem sessão local: tenta validar contra backend
     try {
+        const access = await ensureFreshAccessToken();
+        if (!access) {
+            clearAllSession();
+            return null;
+        }
+
+        const travelerMe = await fetch(`${API_BASE_URL}/auth/traveler/me`, {
+            headers: { Authorization: `Bearer ${access}` },
+        });
+        if (travelerMe.ok) {
+            const session = travelerSessionFromMe(await travelerMe.json());
+            if (session) {
+                setTravelerSession(session);
+                localStorage.removeItem(AGENCY_SESSION_KEY);
+                return session;
+            }
+        }
+
+        // Fallback legado de agência. /api/auth/me não é a rota do viajante.
         const res = await fetch(`${API_BASE_URL}/auth/me`, {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: { Authorization: `Bearer ${access}` },
         });
         if (!res.ok) {
-            const renewed = await refreshSession();
-            if (renewed) {
-                const retry = await fetch(`${API_BASE_URL}/auth/me`, {
-                    headers: { Authorization: `Bearer ${renewed.accessToken}` },
-                });
-                if (retry.ok) {
-                    const data = await retry.json();
-                    if (data.employee && data.agency) {
-                        const s: AuthSession = { employee: data.employee, agency: data.agency };
-                        setAgencySession(s);
-                        return s;
-                    }
-                }
-            }
             clearAllSession();
             return null;
         }
         const data = await res.json();
-        // se /auth/me retornar agency, persiste como agency session
         if (data.employee && data.agency) {
             const s: AuthSession = { employee: data.employee, agency: data.agency };
             setAgencySession(s);

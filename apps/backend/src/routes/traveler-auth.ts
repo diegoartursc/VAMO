@@ -311,9 +311,8 @@ router.post('/delete-account', deleteAccountLimiter, travelerAuthMiddleware, asy
         console.error(`[delete-account] falha ao remover arquivo legado (traveler ${travelerId}): ${e?.message || e}`);
         return res.status(500).json({ error: 'We couldn\'t delete your account right now. Please try again.' });
     }
-    // Avatar e capa saem do storage em melhor esforço: ausência ou falha
-    // não aborta a anonimização (o registro no banco ainda é limpo).
-    await removeTravelerProfileImages(traveler.avatar, traveler.coverUrl, travelerId);
+    const profileAvatar = traveler.avatar;
+    const profileCover = traveler.coverUrl;
     const now = new Date();
     await prisma.$transaction(async (tx) => {
         await tx.traveler.update({
@@ -345,6 +344,9 @@ router.post('/delete-account', deleteAccountLimiter, travelerAuthMiddleware, asy
         await tx.purchaseHistory.updateMany({ where: { travelerId }, data: { contactName: null, contactEmail: null } as any });
         await revokeAllSessions(travelerId, 'account_deleted', tx);
     });
+    // Só depois da anonimização: se a transação falhar, a conta ativa
+    // continua com avatar e capa. Ausência ou erro no storage não desfaz o 200.
+    await removeTravelerProfileImages(profileAvatar, profileCover, travelerId);
     console.log(`[delete-account] conta anonimizada (traveler ${travelerId})`);
     res.json({ ok: true });
 });
@@ -476,6 +478,10 @@ router.post('/reset-password', resetPasswordLimiter, async (req: Request, res: R
             await revokeAllSessions(record.travelerId, 'password_reset', tx);
             return t;
         });
+        // Segunda revogação depois do commit: um INSERT de login que viu a
+        // credencial antiga (READ COMMITTED, reset ainda aberto) não pode
+        // sobreviver ao reset (R-06).
+        await revokeAllSessions(record.travelerId, 'password_reset');
 
         console.log(`[reset-password] senha redefinida (traveler ${record.travelerId})`);
         // Um aviso por token consumido: só a transação que apagou o token chega aqui.
