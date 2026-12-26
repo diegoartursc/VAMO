@@ -117,6 +117,17 @@ test('Recompra de venda que já teve repasse é bloqueada e o pagamento novo é 
     payments.setStripeClientForTests(null);
 });
 
+test('R-11: summarizeEarnings não soma moedas diferentes; totalsByCurrency segrega', async () => {
+    const { summarizeEarnings, summarizeEarningsByCurrency } = await import('../lib/money');
+    const usd = sale({ paidCurrency: 'usd', createdAt: new Date(Date.now() - 10 * DAY) });
+    const aud = sale({ id: 's_aud', paymentIntentId: 'pi_aud', paidCurrency: 'aud', price: 50, commission: 10, paidAmountCents: 5000, creatorEarningCents: 4000, createdAt: new Date(Date.now() - 10 * DAY) });
+    const mixed = summarizeEarnings([usd, aud]);
+    assert.equal(mixed.totalEarned, 80);
+    const byCurrency = summarizeEarningsByCurrency([usd, aud]);
+    assert.equal(byCurrency.USD.totalEarned, 80);
+    assert.equal(byCurrency.AUD.totalEarned, 40);
+});
+
 test('Corrida: estorno gravado durante a transferência é revertido logo depois', async () => {
     const { runPayoutSweep } = await import('../jobs/payouts');
     sales.rows.push(sale());

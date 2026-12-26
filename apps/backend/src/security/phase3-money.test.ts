@@ -335,6 +335,51 @@ test('reembolso parcial e depois o restante: dois e-mails com o valor de cada um
     assert.equal(sales.rows[0].paymentStatus, 'refunded');
 });
 
+test('R-09: refund.failed depois de estorno total restaura o acesso e alerta o admin uma vez', async () => {
+    const { handleStripeEvent, needsAttentionNotifier } = await import('../lib/paymentEvents');
+    const { hasActiveAccess } = await import('../lib/money');
+    const alerts: any[] = [];
+    needsAttentionNotifier.send = async (m: any) => { alerts.push(m); return true; };
+    sales.rows.push(sale({ id: 's1' }));
+    const stripe = fakeStripe();
+    await handleStripeEvent(stripe, ev('evt_full', 'charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', amount: 2690, amount_refunded: 2690 }));
+    assert.equal(sales.rows[0].paymentStatus, 'refunded');
+    await handleStripeEvent(stripe, ev('evt_rf', 'refund.failed', { id: 're_1', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'failed', failure_reason: 'expired_or_canceled_card' }));
+    await handleStripeEvent(stripe, ev('evt_rf2', 'refund.failed', { id: 're_1', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'failed' }));
+    assert.equal(sales.rows[0].refundedCents, 0);
+    assert.equal(sales.rows[0].paymentStatus, 'paid');
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+    assert.equal(sales.rows[0].payoutStatus, 'needs_attention');
+    assert.equal(alerts.length, 1);
+});
+
+test('R-09: refund.updated pending/requires_action não tira acesso nem marca processado sem ação', async () => {
+    const { handleStripeEvent, needsAttentionNotifier } = await import('../lib/paymentEvents');
+    const { hasActiveAccess } = await import('../lib/money');
+    const alerts: any[] = [];
+    needsAttentionNotifier.send = async (m: any) => { alerts.push(m); return true; };
+    sales.rows.push(sale({ id: 's1' }));
+    await handleStripeEvent(fakeStripe(), ev('evt_pend', 'refund.updated', { id: 're_p', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'pending' }));
+    assert.equal(sales.rows[0].paymentStatus, 'paid');
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+    await handleStripeEvent(fakeStripe(), ev('evt_act', 'refund.updated', { id: 're_a', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'requires_action' }));
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+    assert.equal(sales.rows[0].payoutStatus, 'needs_attention');
+    assert.equal(alerts.length, 1);
+});
+
+test('R-09: criação com status failed não é tratada como refund iniciado', async () => {
+    const { refundPaymentIntentIfNeeded } = await import('../routes/payments');
+    const stripe = fakeStripe();
+    stripe.refunds.create = async (params: any, reqOpts: any) => {
+        stripe.calls.refunds.push({ params, reqOpts });
+        return { id: 're_fail', status: 'failed', amount: params.amount, lastResponse: { headers: {} } };
+    };
+    const r = await refundPaymentIntentIfNeeded(stripe, 'pi_1', 'teste');
+    assert.equal(r.refunded, false);
+    assert.equal((r as any).failed, true);
+});
+
 test('estorno automático de pagamento duplicado (sem venda própria) não manda este e-mail', async () => {
     const { handleStripeEvent } = await import('../lib/paymentEvents');
     await captureRefundMails();

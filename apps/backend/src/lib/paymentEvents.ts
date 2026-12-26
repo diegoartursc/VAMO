@@ -13,7 +13,7 @@
 import type Stripe from 'stripe';
 import prisma from './prisma';
 import { PAYMENT_STATUS, paidCentsOf, reversalTargetCents } from './money';
-import { sendPurchaseRefundedEmail } from './mailer';
+import { sendPurchaseRefundedEmail, sendPaymentNeedsAttentionEmail } from './mailer';
 
 type SaleRow = Awaited<ReturnType<typeof prisma.itinerarySale.findFirst>> & Record<string, any>;
 
@@ -99,6 +99,7 @@ async function reverseTransfer(stripe: Stripe, saleId: string, reason: string) {
         } catch (err: any) {
             const message = String(err?.message || err).slice(0, 500);
             console.error(`[payments][ACTION NEEDED] reversão do repasse da venda ${saleId} falhou: ${message}`);
+            const previousStatus = sale.payoutStatus;
             const rolledBack = await prisma.itinerarySale.updateMany({
                 where: { id: saleId, payoutReversedCents: target },
                 data: { payoutReversedCents: already, payoutStatus: 'needs_attention', payoutLastError: `reversal failed: ${message}` },
@@ -108,6 +109,15 @@ async function reverseTransfer(stripe: Stripe, saleId: string, reason: string) {
                     where: { id: saleId },
                     data: { payoutStatus: 'needs_attention', payoutLastError: `reversal failed (${already}→${target}) after a concurrent reservation; reconcile manually: ${message}` },
                 });
+            }
+            // Um e-mail só na transição para needs_attention (retry do webhook não reenvia).
+            if (previousStatus !== 'needs_attention') {
+                notifyAdminNeedsAttention({
+                    saleId,
+                    paymentIntentId: sale.paymentIntentId,
+                    reason: 'Payout reversal failed',
+                    details: message,
+                }).catch((e) => console.error('[payments] needs-attention email failed:', e?.message || e));
             }
             throw err;
         }
@@ -119,13 +129,43 @@ async function reverseTransfer(stripe: Stripe, saleId: string, reason: string) {
 const keepTransferState = (s: SaleRow, fallback: string | null) =>
     s.payoutTransferId || s.payoutStatus === 'transferring' ? s.payoutStatus : fallback;
 
+const FAILED_REFUND_PREFIX = 'refund_failed:';
+
+async function liveAmountRefunded(stripe: Stripe, paymentIntentId: string | null, chargeId?: string | null): Promise<number | null> {
+    try {
+        if (chargeId && typeof (stripe as any).charges?.retrieve === 'function') {
+            const charge = await stripe.charges.retrieve(chargeId);
+            if (charge && typeof (charge as any).amount_refunded === 'number') return Number((charge as any).amount_refunded) || 0;
+        }
+        if (paymentIntentId) {
+            const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
+            const charge = (pi as any).latest_charge;
+            if (charge && typeof charge === 'object' && typeof charge.amount_refunded === 'number') {
+                return Number(charge.amount_refunded) || 0;
+            }
+        }
+    } catch (err: any) {
+        console.error('[payments] could not refresh refunded amount from Stripe:', err?.message || err);
+        throw err;
+    }
+    return null;
+}
+
 async function onChargeRefunded(stripe: Stripe, charge: any) {
     const found = await findSaleByPaymentIntent(piOf(charge));
     if (!found) return;
-    const amountRefunded = Number(charge.amount_refunded) || 0;
+    let amountRefunded = Number(charge.amount_refunded) || 0;
+    // Depois de um refund.failed, um charge.refunded atrasado não pode ressuscitar valor já desfeito.
+    if (String(found.payoutLastError || '').startsWith(FAILED_REFUND_PREFIX)) {
+        const live = await liveAmountRefunded(stripe, piOf(charge), charge.id);
+        if (live == null) return;
+        amountRefunded = live;
+    }
     const r = await updateSaleAtomically(found.id, (cur) => {
-        // Valor devolvido só cresce: evento atrasado ou concorrente nunca diminui (R-01).
-        const refunded = Math.max(cur.refundedCents ?? 0, amountRefunded);
+        // Valor devolvido só cresce: evento atrasado ou concorrente nunca diminui (R-01),
+        // salvo quando o valor ao vivo da Stripe já caiu depois de um refund falho.
+        const failedRefund = String(cur.payoutLastError || '').startsWith(FAILED_REFUND_PREFIX);
+        const refunded = failedRefund ? amountRefunded : Math.max(cur.refundedCents ?? 0, amountRefunded);
         const paid = cur.paidAmountCents ?? (Number(charge.amount) || paidCentsOf(cur as any));
         const full = refunded >= paid;
         const keep = cur.paymentStatus === PAYMENT_STATUS.disputeLost
@@ -133,7 +173,7 @@ async function onChargeRefunded(stripe: Stripe, charge: any) {
         const paymentStatus = keep ? cur.paymentStatus
             : full ? PAYMENT_STATUS.refunded
             : refunded > 0 ? PAYMENT_STATUS.partiallyRefunded : cur.paymentStatus;
-        const payoutStatus = full ? keepTransferState(cur, 'blocked') : cur.payoutStatus;
+        const payoutStatus = full ? keepTransferState(cur, 'blocked') : (failedRefund && !full && cur.payoutStatus === 'blocked' ? null : cur.payoutStatus);
         if (refunded === (cur.refundedCents ?? 0) && paymentStatus === cur.paymentStatus && payoutStatus === cur.payoutStatus) return null;
         return { refundedCents: refunded, paymentStatus, payoutStatus };
     });
@@ -206,6 +246,106 @@ async function onDispute(stripe: Stripe, dispute: any, closed: boolean) {
     if (r?.after.payoutTransferId && lost) await reverseTransfer(stripe, found.id, 'dispute_lost');
 }
 
+const REFUND_ATTENTION_STATUSES = new Set(['failed', 'canceled', 'requires_action']);
+
+/** Aviso ao admin. Teste pode trocar `send`. */
+export const needsAttentionNotifier = { send: sendPaymentNeedsAttentionEmail };
+
+export async function notifyAdminNeedsAttention(opts: {
+    saleId?: string | null;
+    paymentIntentId?: string | null;
+    refundId?: string | null;
+    itineraryTitle?: string | null;
+    reason: string;
+    details?: string | null;
+}) {
+    let itineraryTitle = opts.itineraryTitle ?? null;
+    if (!itineraryTitle && opts.saleId) {
+        const sale = await prisma.itinerarySale.findUnique({
+            where: { id: opts.saleId },
+            select: { itinerary: { select: { title: true } } },
+        });
+        itineraryTitle = sale?.itinerary?.title ?? null;
+    }
+    await needsAttentionNotifier.send({ ...opts, itineraryTitle });
+}
+
+async function onRefundLifecycle(stripe: Stripe, refund: any, eventType: string) {
+    const paymentIntentId = piOf(refund);
+    const found = await findSaleByPaymentIntent(paymentIntentId);
+    const previousError = found?.payoutLastError ?? null;
+    const status = String(refund?.status || '');
+    const refundId = refund?.id ? String(refund.id) : null;
+    const chargeId = typeof refund?.charge === 'string' ? refund.charge : refund?.charge?.id ?? null;
+    const needsAttention = REFUND_ATTENTION_STATUSES.has(status) || eventType === 'refund.failed';
+
+    if (!found) {
+        if (needsAttention) {
+            await notifyAdminNeedsAttention({
+                paymentIntentId,
+                refundId,
+                reason: `Refund ${status || eventType} with no matching sale`,
+                details: refund?.failure_reason || refund?.reason || null,
+            });
+        }
+        return;
+    }
+
+    let amountRefunded: number | null = null;
+    try {
+        amountRefunded = await liveAmountRefunded(stripe, paymentIntentId, chargeId);
+    } catch (err) {
+        if (!needsAttention) throw err;
+    }
+    if (amountRefunded == null && needsAttention) {
+        // Sem consulta ao vivo: só reduz se este refund tinha sido contado como devolvido.
+        const counted = found.refundedCents ?? 0;
+        amountRefunded = Math.max(0, counted - (Number(refund.amount) || 0));
+    }
+
+    if (amountRefunded != null) {
+        await updateSaleAtomically(found.id, (cur) => {
+            const refunded = needsAttention ? amountRefunded! : Math.max(cur.refundedCents ?? 0, amountRefunded!);
+            const paid = cur.paidAmountCents ?? paidCentsOf(cur as any);
+            const full = refunded >= paid && paid > 0;
+            const keep = cur.paymentStatus === PAYMENT_STATUS.disputeLost
+                || (!full && cur.paymentStatus === PAYMENT_STATUS.disputed);
+            const paymentStatus = keep ? cur.paymentStatus
+                : full ? PAYMENT_STATUS.refunded
+                : refunded > 0 ? PAYMENT_STATUS.partiallyRefunded
+                : PAYMENT_STATUS.paid;
+            let payoutStatus = cur.payoutStatus;
+            if (full) payoutStatus = keepTransferState(cur, 'blocked');
+            else if (needsAttention && cur.payoutStatus === 'blocked' && !cur.payoutTransferId) payoutStatus = null;
+            const payoutLastError = needsAttention
+                ? `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`
+                : cur.payoutLastError;
+            if (needsAttention) payoutStatus = 'needs_attention';
+            if (
+                refunded === (cur.refundedCents ?? 0)
+                && paymentStatus === cur.paymentStatus
+                && payoutStatus === cur.payoutStatus
+                && payoutLastError === cur.payoutLastError
+            ) return null;
+            return { refundedCents: refunded, paymentStatus, payoutStatus, payoutLastError };
+        });
+    }
+
+    if (!needsAttention) return;
+
+    const alertKey = `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`;
+    // Um e-mail por chave de falha: evento repetido encontra a mesma chave e não reenvia.
+    if (previousError !== alertKey) {
+        await notifyAdminNeedsAttention({
+            saleId: found.id,
+            paymentIntentId,
+            refundId,
+            reason: `Refund ${status || 'failed'}`,
+            details: refund?.failure_reason || null,
+        });
+    }
+}
+
 async function onTransferReversed(transfer: any) {
     if (!transfer?.id) return;
     const sale = await prisma.itinerarySale.findFirst({ where: { payoutTransferId: transfer.id } });
@@ -256,6 +396,9 @@ export async function applyPostSaleEvent(stripe: Stripe, event: Stripe.Event): P
             return onDispute(stripe, obj, true);
         case 'transfer.reversed':
             return onTransferReversed(obj);
+        case 'refund.updated':
+        case 'refund.failed':
+            return onRefundLifecycle(stripe, obj, event.type);
         default:
             return;
     }

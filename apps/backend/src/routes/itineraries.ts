@@ -691,7 +691,7 @@ router.get('/:id/purchased', optionalAuthMiddleware, async (req: AuthRequest, re
         // Estorno total e disputa perdida tiram o acesso (SEC-11).
         const sale = await prisma.itinerarySale.findFirst({
             where: { itineraryId, travelerId, ...ACTIVE_SALE_WHERE },
-            select: { id: true, price: true, createdAt: true, purchaseData: true },
+            select: { id: true, price: true, createdAt: true, purchaseData: true, paidAmountCents: true, paidCurrency: true },
         });
         if (!sale) {
             res.status(403).json({ error: 'This itinerary was not purchased by this user' });
@@ -750,13 +750,16 @@ router.get('/:id/purchased', optionalAuthMiddleware, async (req: AuthRequest, re
                     mediaUrls: liveMediaItinerary.mediaUrls || [],
                 }
                 : {};
+            const paidCurrency = String(sale.paidCurrency || (sale.purchaseData as any)?.payment?.currency || snapshot.currency || BASE_CURRENCY).toUpperCase();
+            const pricePaid = sale.paidAmountCents != null ? sale.paidAmountCents / 100 : sale.price;
             res.json(toBuyerItinerary({
                 ...snapshot,
                 ...mediaOverride,
                 creator: mergedCreator,
                 purchaseId: sale.id,
                 purchasedAt: serializeDate(sale.createdAt),
-                pricePaid: sale.price,
+                pricePaid,
+                currency: paidCurrency,
             }));
             return;
         }
@@ -770,7 +773,10 @@ router.get('/:id/purchased', optionalAuthMiddleware, async (req: AuthRequest, re
         // Reaproveita o mesmo shape do GET /:id (a tela pós-compra consome
         // o mesmo payload). Pular o gate de status público: quem comprou
         // tem acesso mesmo se o roteiro depois foi pausado/arquivado.
-        res.json(toBuyerItinerary(buildPurchasedItineraryPayload(it, sale)));
+        const payload = buildPurchasedItineraryPayload(it, sale);
+        const paidCurrency = String(sale.paidCurrency || (sale.purchaseData as any)?.payment?.currency || payload.currency || BASE_CURRENCY).toUpperCase();
+        const pricePaid = sale.paidAmountCents != null ? sale.paidAmountCents / 100 : sale.price;
+        res.json(toBuyerItinerary({ ...payload, pricePaid, currency: paidCurrency }));
     } catch (error) {
         console.error('Error fetching purchased itinerary:', error);
         res.status(500).json({ error: 'Failed to fetch purchased itinerary' });

@@ -2,7 +2,7 @@
  * Regras de dinheiro de uma venda (SEC-11/12/13). Tudo em unidades mínimas
  * (centavos) e a partir do pagamento CONFIRMADO, nunca do preço atual.
  */
-import { computeCommission, PAYOUT_HOLD_DAYS } from '@vamo/shared/itinerary';
+import { BASE_CURRENCY, computeCommission, PAYOUT_HOLD_DAYS } from '@vamo/shared/itinerary';
 
 export const PAYMENT_STATUS = {
     paid: 'paid',
@@ -85,7 +85,18 @@ export type EarningStatus = 'pending' | 'available' | 'paid_out' | 'refunded' | 
 type SaleForEarnings = SaleMoney & {
     createdAt: Date;
     payoutTransferredAt?: Date | null;
+    paidCurrency?: string | null;
 };
+
+/** Moeda congelada na venda; vendas antigas sem `paidCurrency` caem na moeda-base. */
+export function saleCurrencyOf(s: { paidCurrency?: string | null }, fallback?: string | null): string {
+    return String(s.paidCurrency || fallback || BASE_CURRENCY).toLowerCase();
+}
+
+/** Valor pago congelado, em unidades da moeda. */
+export function salePaidAmountOf(s: { paidAmountCents?: number | null; price: number }): number {
+    return (s.paidAmountCents ?? Math.round(s.price * 100)) / 100;
+}
 
 /**
  * Situação do ganho (80%) de uma venda:
@@ -107,8 +118,15 @@ export function earningOf(sale: SaleForEarnings, now: Date = new Date()): { stat
     return { status: 'available', amount, releaseAt };
 }
 
-/** Totais do roteirista (valores em unidades da moeda, já com os 80%). */
-export function summarizeEarnings(sales: SaleForEarnings[], now: Date = new Date()) {
+type EarningsTotals = {
+    pending: number;
+    available: number;
+    paidOut: number;
+    totalEarned: number;
+    nextReleaseAt: string | null;
+};
+
+function summarizeEarningsForCurrency(sales: SaleForEarnings[], now: Date): EarningsTotals {
     let pending = 0, available = 0, paidOut = 0, onHold = 0;
     let nextReleaseAt: Date | null = null;
     for (const sale of sales) {
@@ -128,4 +146,28 @@ export function summarizeEarnings(sales: SaleForEarnings[], now: Date = new Date
         totalEarned: round(pending + onHold + available + paidOut),
         nextReleaseAt: nextReleaseAt ? nextReleaseAt.toISOString() : null,
     };
+}
+
+/**
+ * Totais do roteirista (valores em unidades da moeda, já com os 80%).
+ * Só soma a moeda-base: misturar USD com outra moeda sem conversão é inválido.
+ * Totais das demais moedas saem em `summarizeEarningsByCurrency`.
+ */
+export function summarizeEarnings(sales: SaleForEarnings[], now: Date = new Date()) {
+    const base = BASE_CURRENCY.toLowerCase();
+    return summarizeEarningsForCurrency(sales.filter((s) => saleCurrencyOf(s) === base), now);
+}
+
+/** Totais segregados por moeda paga (chave em maiúsculas, ex.: USD, AUD). */
+export function summarizeEarningsByCurrency(sales: SaleForEarnings[], now: Date = new Date()) {
+    const groups = new Map<string, SaleForEarnings[]>();
+    for (const sale of sales) {
+        const currency = saleCurrencyOf(sale).toUpperCase();
+        const list = groups.get(currency);
+        if (list) list.push(sale);
+        else groups.set(currency, [sale]);
+    }
+    const totalsByCurrency: Record<string, EarningsTotals> = {};
+    for (const [currency, list] of groups) totalsByCurrency[currency] = summarizeEarningsForCurrency(list, now);
+    return totalsByCurrency;
 }

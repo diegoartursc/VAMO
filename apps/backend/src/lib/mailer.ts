@@ -486,6 +486,43 @@ export function sendReviewRequestEmail(opts: {
     ));
 }
 
+/** Alerta ao admin: estorno ou reversão de repasse caiu em falha definitiva. */
+export function sendPaymentNeedsAttentionEmail(opts: {
+    saleId?: string | null;
+    paymentIntentId?: string | null;
+    refundId?: string | null;
+    itineraryTitle?: string | null;
+    reason: string;
+    details?: string | null;
+}): Promise<boolean> {
+    const { adminEmail, adminUrl } = env();
+    const financeUrl = adminUrl ? `${adminUrl}/admin/financeiro` : null;
+    const html = layout({
+        title: 'Payment needs attention',
+        body: P('A refund or payout reversal needs a manual check. The buyer was not treated as refunded unless Stripe confirmed the money was returned.')
+            + ROWS([
+                ['Reason', opts.reason],
+                ['Sale ID', opts.saleId],
+                ['PaymentIntent', opts.paymentIntentId],
+                ['Refund ID', opts.refundId],
+                ['Itinerary', opts.itineraryTitle],
+            ])
+            + (opts.details ? QUOTE('Details', opts.details) : '')
+            + (financeUrl ? '' : P('Review it in: admin panel (site) → Finance.')),
+        cta: financeUrl ? { label: 'Open finance in the admin panel', url: financeUrl } : undefined,
+    });
+    return send(adminEmail, `[Admin] Payment needs attention${opts.saleId ? `: ${opts.saleId}` : ''}`, html, textOf(
+        'A refund or payout reversal needs a manual check.',
+        `Reason: ${opts.reason}`,
+        opts.saleId ? `Sale: ${opts.saleId}` : null,
+        opts.paymentIntentId ? `PaymentIntent: ${opts.paymentIntentId}` : null,
+        opts.refundId ? `Refund: ${opts.refundId}` : null,
+        opts.itineraryTitle ? `Itinerary: ${opts.itineraryTitle}` : null,
+        opts.details || null,
+        financeUrl ? `Open: ${financeUrl}` : 'Review it in the admin panel → Finance.',
+    ));
+}
+
 /** Aviso ao admin de que uma avaliação foi denunciada. */
 export function sendReviewReportedEmail(opts: {
     reviewId: string;

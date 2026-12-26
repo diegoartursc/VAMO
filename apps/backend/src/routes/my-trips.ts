@@ -24,6 +24,8 @@ router.get('/', travelerAuthMiddleware, async (req: TravelerAuthRequest, res: Re
             select: {
                 id: true,
                 price: true,
+                paidAmountCents: true,
+                paidCurrency: true,
                 createdAt: true,
                 purchaseData: true,
                 itinerary: {
@@ -68,8 +70,8 @@ router.get('/', travelerAuthMiddleware, async (req: TravelerAuthRequest, res: Re
                 // CONTEÚDO do roteiro, não a identidade visual da pessoa.
                 creatorName: s.itinerary.creator.traveler.name || snapshot?.creator?.name || 'VAMO Creator',
                 creatorAvatar: s.itinerary.creator.traveler.avatar || '',
-                price: s.price,
-                currency: snapshot?.currency || s.itinerary.currency || BASE_CURRENCY,
+                price: s.paidAmountCents != null ? s.paidAmountCents / 100 : s.price,
+                currency: String(s.paidCurrency || (s.purchaseData as any)?.payment?.currency || snapshot?.currency || s.itinerary.currency || BASE_CURRENCY).toUpperCase(),
                 duration: snapshot?.duration || s.itinerary.duration,
             };
         });
