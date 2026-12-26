@@ -2,6 +2,17 @@ import crypto from 'crypto';
 
 const sha256 = (v: string) => crypto.createHash('sha256').update(v).digest('hex');
 
+/** Host local do Postgres (localhost / 127.0.0.1). Qualquer outro host é remoto. */
+export function isLocalDatabaseUrl(url: string): boolean {
+    try {
+        const normalized = url.replace(/^postgres(ql)?:/i, 'http:');
+        const host = new URL(normalized).hostname;
+        return host === 'localhost' || host === '127.0.0.1';
+    } catch {
+        return /@(localhost|127\.0\.0\.1)(:|\/)/.test(url) || /\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(url);
+    }
+}
+
 // SHA-256 de segredos que já apareceram em arquivos versionados (não guardamos o valor).
 const KNOWN_PUBLIC_SECRETS = new Set([
     '64c48f528b8c058f2a37047caf9c5e750cad3a6c478fed01850deb7e4620b63e',
@@ -27,6 +38,11 @@ export function collectConfigProblems(env: NodeJS.ProcessEnv = process.env): { f
 
     if (env.ALLOW_DEMO_PURCHASES === 'true' && env.NODE_ENV !== 'test') {
         fatal.push('ALLOW_DEMO_PURCHASES=true só é permitido em testes automatizados (NODE_ENV=test).');
+    }
+    // R-12: NODE_ENV=test não prova isolamento. Demo + banco remoto é fatal,
+    // mesmo em teste — senão a flag permissiva grava no banco real.
+    if (env.ALLOW_DEMO_PURCHASES === 'true' && env.DATABASE_URL && !isLocalDatabaseUrl(env.DATABASE_URL)) {
+        fatal.push('ALLOW_DEMO_PURCHASES=true com DATABASE_URL remoto é proibido (use localhost ou 127.0.0.1).');
     }
 
     if (isProd) {

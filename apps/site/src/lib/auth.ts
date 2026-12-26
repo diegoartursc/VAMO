@@ -40,6 +40,42 @@ export function getAuthHeaders(): Record<string, string> {
     return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+export interface RefreshedTokens {
+    accessToken: string;
+    refreshToken: string;
+}
+
+// Refresh rotativo: cada refresh só vale uma vez. Duas chamadas simultâneas
+// precisam compartilhar a MESMA Promise (single-flight).
+let refreshInFlight: Promise<RefreshedTokens | null> | null = null;
+
+async function doRefreshSession(): Promise<RefreshedTokens | null> {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return null;
+    try {
+        const res = await fetch(`${API_BASE_URL}/auth/traveler/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+        });
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        if (!data?.accessToken || !data?.refreshToken) return null;
+        setTokens(data.accessToken, data.refreshToken);
+        return { accessToken: data.accessToken, refreshToken: data.refreshToken };
+    } catch {
+        return null;
+    }
+}
+
+/** Renova access + refresh no servidor. Chamadas paralelas reutilizam o mesmo voo. */
+export function refreshSession(): Promise<RefreshedTokens | null> {
+    if (typeof window === 'undefined') return Promise.resolve(null);
+    if (refreshInFlight) return refreshInFlight;
+    refreshInFlight = doRefreshSession().finally(() => { refreshInFlight = null; });
+    return refreshInFlight;
+}
+
 /**
  * Retorna true apenas se houver token + sessão real persistida.
  * NUNCA retorna true sem usuário real autenticado.
@@ -334,6 +370,20 @@ export async function getSession(): Promise<TravelerSession | AuthSession | null
             headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
+            const renewed = await refreshSession();
+            if (renewed) {
+                const retry = await fetch(`${API_BASE_URL}/auth/me`, {
+                    headers: { Authorization: `Bearer ${renewed.accessToken}` },
+                });
+                if (retry.ok) {
+                    const data = await retry.json();
+                    if (data.employee && data.agency) {
+                        const s: AuthSession = { employee: data.employee, agency: data.agency };
+                        setAgencySession(s);
+                        return s;
+                    }
+                }
+            }
             clearAllSession();
             return null;
         }

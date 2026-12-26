@@ -24,12 +24,61 @@ export class SessionStoreUnavailableError extends Error {
 /** Janela em que o refresh ANTERIOR ainda vale (duas abas, resposta perdida na rede). */
 export const REFRESH_GRACE_MS = 10_000;
 
-export async function startSession(traveler: { id: string; email: string }) {
+/** Login validou a senha, mas o reset (ou outra troca) mudou a credencial antes da sessão nascer. */
+export class StaleCredentialError extends Error {
+    constructor() { super('Credentials changed before session create'); this.name = 'StaleCredentialError'; }
+}
+
+function sameInstant(a: Date | string | null | undefined, b: Date | string | null | undefined): boolean {
+    if (a == null && b == null) return true;
+    if (a == null || b == null) return false;
+    return new Date(a).getTime() === new Date(b).getTime();
+}
+
+async function credentialsStillMatch(traveler: {
+    id: string;
+    passwordHash?: string | null;
+    passwordChangedAt?: Date | string | null;
+}): Promise<boolean> {
+    const current = await prisma.traveler.findUnique({
+        where: { id: traveler.id },
+        select: { passwordHash: true, passwordChangedAt: true },
+    });
+    if (!current?.passwordHash) return false;
+    if (traveler.passwordHash != null && current.passwordHash !== traveler.passwordHash) return false;
+    if (!sameInstant(current.passwordChangedAt, traveler.passwordChangedAt ?? null)) return false;
+    return true;
+}
+
+export async function startSession(traveler: {
+    id: string;
+    email: string;
+    passwordHash?: string | null;
+    passwordChangedAt?: Date | string | null;
+}) {
+    // Cópia própria: o objeto do caller pode ser a mesma linha que o reset altera.
+    const expected = {
+        id: traveler.id,
+        passwordHash: traveler.passwordHash ?? null,
+        passwordChangedAt: traveler.passwordChangedAt ?? null,
+    };
+
+    // R-06: reconferir hash + passwordChangedAt imediatamente antes do INSERT.
+    if (!(await credentialsStillMatch(expected))) throw new StaleCredentialError();
+
     const jti = newTokenId();
     const session = await prisma.travelerSession.create({
         data: { travelerId: traveler.id, refreshJti: jti },
         select: { id: true },
     });
+
+    // O reset pode ter revogado sessões entre a conferência e o INSERT.
+    // Se a credencial mudou, a sessão recém-criada não pode ficar ativa.
+    if (!(await credentialsStillMatch(expected))) {
+        await revokeSession(session.id, 'stale_credentials');
+        throw new StaleCredentialError();
+    }
+
     return {
         accessToken: generateAccessToken({ travelerId: traveler.id, email: traveler.email, sid: session.id }),
         refreshToken: generateRefreshToken({ travelerId: traveler.id, sid: session.id, jti }),

@@ -849,6 +849,9 @@ model Review {
   reports   ReviewReport[]
   // AUD-P3: índice da chave mais consultada (ver docs/performance).
   @@index([itineraryId])
+  // Um viajante avalia cada roteiro no máximo uma vez. No PostgreSQL, NULL em
+  // itineraryId não colide (avaliações só de pacote continuam permitidas).
+  @@unique([travelerId, itineraryId])
 
   @@map("reviews")
 }
@@ -1114,6 +1117,7 @@ model FaqAnswer {
   question       FaqQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
   agencyEmployee AgencyEmployee? @relation(fields: [agencyEmployeeId], references: [id], onDelete: SetNull)
 
+  @@unique([questionId])
   @@map("faq_answers")
 }
 

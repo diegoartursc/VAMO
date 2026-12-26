@@ -32,6 +32,7 @@ before(async () => {
     travelers.rows.push(
         { id: 'trav_A', email: 'a@test.local', name: 'Alice', passwordHash: hash, avatar: null, coverUrl: null, bio: null, passwordChangedAt: null, creator: null, personalData: null },
         { id: 'trav_B', email: 'b@test.local', name: 'Bob', passwordHash: hash, avatar: null, coverUrl: null, bio: null, passwordChangedAt: null, creator: null, personalData: null },
+        { id: 'trav_C', email: 'c@test.local', name: 'Carol', passwordHash: hash, avatar: null, coverUrl: null, bio: null, passwordChangedAt: null, creator: null, personalData: null },
     );
     admins.rows.push({ id: 'adm_1', email: 'admin@test.local', name: 'Admin', passwordHash: hash, role: 'SUPER_ADMIN', active: true, sessionVersion: 0 });
     travelerFiles.rows.push(
@@ -152,6 +153,55 @@ test('SEC-07: logout revoga o access e o refresh no servidor', async () => {
     assert.equal(out.status, 200, out.text);
     assert.equal((await call(base, 'GET', '/api/auth/traveler/me', { token: accessToken })).status, 401);
     assert.equal((await call(base, 'POST', '/api/auth/traveler/refresh', { body: { refreshToken } })).status, 401);
+});
+
+test('R-06: login que validou a senha antiga não emite sessão depois do reset', async () => {
+    const crypto = await import('crypto');
+    const raw = 'reset-token-r06-race-0123456789abcdef';
+    resetTokens.rows.push({
+        id: 'rt_r06', travelerId: 'trav_C',
+        tokenHash: crypto.createHash('sha256').update(raw).digest('hex'),
+        expiresAt: new Date(Date.now() + 3600_000),
+    });
+
+    const originalCreate = sessions.create.bind(sessions);
+    let delayNextCreate = false;
+    let createReached: () => void = () => {};
+    const reached = new Promise<void>((resolve) => { createReached = resolve; });
+    let releaseCreate: () => void = () => {};
+    const release = new Promise<void>((resolve) => { releaseCreate = resolve; });
+    db.travelerSession.create = async (args: any) => {
+        if (delayNextCreate) {
+            delayNextCreate = false;
+            createReached();
+            await release;
+        }
+        return originalCreate(args);
+    };
+
+    try {
+        delayNextCreate = true;
+        const pendingLogin = call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'c@test.local', password: PASSWORD } });
+        await reached;
+        const reset = await call(base, 'POST', '/api/auth/traveler/reset-password', { body: { token: raw, password: 'new-password-r06' } });
+        assert.equal(reset.status, 200, reset.text);
+        releaseCreate();
+        const lateLogin = await pendingLogin;
+        assert.equal(lateLogin.status, 401, `login atrasado deveria falhar, veio ${lateLogin.status} ${lateLogin.text}`);
+        if (lateLogin.json?.accessToken) {
+            const raced = await call(base, 'GET', '/api/auth/traveler/me', { token: lateLogin.json.accessToken });
+            assert.equal(raced.status, 401, 'sessão criada depois do reset não pode abrir /me');
+        }
+        const oldPassword = await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'c@test.local', password: PASSWORD } });
+        assert.equal(oldPassword.status, 401);
+        const fresh = await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'c@test.local', password: 'new-password-r06' } });
+        assert.equal(fresh.status, 200, fresh.text);
+    } finally {
+        releaseCreate();
+        db.travelerSession.create = originalCreate;
+        travelers.rows.find((t) => t.id === 'trav_C').passwordHash = await bcrypt.hash(PASSWORD, 4);
+        travelers.rows.find((t) => t.id === 'trav_C').passwordChangedAt = null;
+    }
 });
 
 test('SEC-07: redefinir senha derruba access e refresh emitidos antes', async () => {

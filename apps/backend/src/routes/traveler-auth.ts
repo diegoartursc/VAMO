@@ -6,13 +6,13 @@ import path from 'path';
 import fs from 'fs';
 import prisma from '../lib/prisma';
 import { hashPassword, comparePassword } from '../lib/auth';
-import { startSession, rotateRefreshToken, revokeSession, revokeAllSessions, authenticateTravelerRequest } from '../lib/sessions';
+import { startSession, rotateRefreshToken, revokeSession, revokeAllSessions, authenticateTravelerRequest, StaleCredentialError } from '../lib/sessions';
 import { travelerAuthMiddleware, TravelerAuthRequest as SessionRequest } from '../middleware/traveler-auth';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
 import { sendWelcomeEmail, sendPasswordResetEmail, sendPasswordChangedEmail, buildPasswordResetUrl } from '../lib/mailer';
 import { LEGAL_VERSION } from '@vamo/shared/legal';
-import { isCloudStorageEnabled, uploadBufferToCloud, contentTypeForFilename, LOCAL_UPLOADS_ROOT, removeLegacyLocalFile } from '../lib/storage';
+import { isCloudStorageEnabled, uploadBufferToCloud, contentTypeForFilename, LOCAL_UPLOADS_ROOT, removeLegacyLocalFile, deleteUpload } from '../lib/storage';
 import { hasValidFileSignature } from '../lib/file-signature';
 import { uploadGuard } from '../lib/uploadGuard';
 
@@ -128,7 +128,16 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
 
         const { traveler, creator } = result;
 
-        const { accessToken, refreshToken } = await startSession(traveler);
+        let accessToken: string;
+        let refreshToken: string;
+        try {
+            ({ accessToken, refreshToken } = await startSession(traveler));
+        } catch (sessionErr) {
+            if (sessionErr instanceof StaleCredentialError) {
+                return res.status(401).json({ error: 'Invalid email or password' });
+            }
+            throw sessionErr;
+        }
 
         console.log('[traveler-auth.register]', { travelerId: traveler.id, creatorId: creator?.id, email: traveler.email });
         void sendWelcomeEmail(traveler.email, traveler.name);
@@ -174,13 +183,31 @@ router.post('/login', loginLimiterPerAccount, loginLimiter, async (req: Request,
             return res.status(401).json({ error: 'Invalid email or password' });
         }
 
+        // Snapshot da credencial ANTES do bcrypt: o reset pode alterar a linha
+        // enquanto a senha ainda está sendo conferida (R-06).
+        const credentialSnapshot = {
+            id: traveler.id,
+            email: traveler.email,
+            passwordHash: traveler.passwordHash,
+            passwordChangedAt: traveler.passwordChangedAt ?? null,
+        };
+
         // Verify password
-        const isPasswordValid = await comparePassword(validatedData.password, traveler.passwordHash);
+        const isPasswordValid = await comparePassword(validatedData.password, credentialSnapshot.passwordHash);
         if (!isPasswordValid) {
             return res.status(401).json({ error: 'Invalid email or password' });
         }
 
-        const { accessToken, refreshToken } = await startSession(traveler);
+        let accessToken: string;
+        let refreshToken: string;
+        try {
+            ({ accessToken, refreshToken } = await startSession(credentialSnapshot));
+        } catch (sessionErr) {
+            if (sessionErr instanceof StaleCredentialError) {
+                return res.status(401).json({ error: 'Invalid email or password' });
+            }
+            throw sessionErr;
+        }
 
         res.json({
             message: 'Login successful',
@@ -262,7 +289,7 @@ router.post('/delete-account', deleteAccountLimiter, travelerAuthMiddleware, asy
     const travelerId = req.traveler!.travelerId;
     const traveler = await prisma.traveler.findUnique({
         where: { id: travelerId },
-        select: { id: true, passwordHash: true, creator: { select: { id: true } } },
+        select: { id: true, passwordHash: true, avatar: true, coverUrl: true, creator: { select: { id: true } } },
     });
     if (!traveler) return res.status(404).json({ error: 'Account not found' });
     if (!traveler.passwordHash || !(await comparePassword(password, traveler.passwordHash))) {
@@ -284,6 +311,9 @@ router.post('/delete-account', deleteAccountLimiter, travelerAuthMiddleware, asy
         console.error(`[delete-account] falha ao remover arquivo legado (traveler ${travelerId}): ${e?.message || e}`);
         return res.status(500).json({ error: 'We couldn\'t delete your account right now. Please try again.' });
     }
+    // Avatar e capa saem do storage em melhor esforço: ausência ou falha
+    // não aborta a anonimização (o registro no banco ainda é limpo).
+    await removeTravelerProfileImages(traveler.avatar, traveler.coverUrl, travelerId);
     const now = new Date();
     await prisma.$transaction(async (tx) => {
         await tx.traveler.update({
@@ -704,6 +734,41 @@ router.patch('/me', async (req: Request, res: Response) => {
 //
 // O endpoint NUNCA aceita atualizar usuário diferente do dono do token —
 // derivamos o travelerId do JWT, não do body.
+
+/** Caminho no bucket/disco a partir da URL pública de avatar ou capa. */
+function profileStoragePathFromUrl(url: string | null | undefined): string | null {
+    if (!url || typeof url !== 'string') return null;
+    try {
+        const pathname = decodeURIComponent(new URL(url, 'http://local').pathname);
+        const markers = ['/uploads/profile/', '/vamo-uploads/profile/', '/object/public/vamo-uploads/profile/'];
+        for (const marker of markers) {
+            const idx = pathname.indexOf(marker);
+            if (idx < 0) continue;
+            const name = path.basename(pathname);
+            if (!name || name.startsWith('.') || name.includes('..')) return null;
+            return `profile/${name}`;
+        }
+    } catch {
+        return null;
+    }
+    return null;
+}
+
+async function removeTravelerProfileImages(
+    avatar: string | null | undefined,
+    coverUrl: string | null | undefined,
+    travelerId: string,
+): Promise<void> {
+    for (const url of [avatar, coverUrl]) {
+        const storagePath = profileStoragePathFromUrl(url);
+        if (!storagePath) continue;
+        try {
+            await deleteUpload(storagePath);
+        } catch (e: any) {
+            console.error(`[delete-account] falha ao remover imagem de perfil (traveler ${travelerId}): ${e?.message || e}`);
+        }
+    }
+}
 
 const PROFILE_IMAGE_MIME = /^image\/(jpeg|png|webp|heic|heif|heic-sequence|heif-sequence)$/;
 const PROFILE_IMAGE_EXT = /\.(jpe?g|png|webp|heic|heif)$/i;
