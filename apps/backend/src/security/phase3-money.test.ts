@@ -401,6 +401,61 @@ test('R-09: criação com status failed não é tratada como refund iniciado', a
     assert.equal((r as any).failed, true);
 });
 
+test('R-09: estorno total com disputa aberta corta o acesso e mantém a disputa registrada', async () => {
+    const { handleStripeEvent } = await import('../lib/paymentEvents');
+    const { hasActiveAccess } = await import('../lib/money');
+    sales.rows.push(sale({ id: 's1' }));
+    const stripe = fakeStripe();
+    await handleStripeEvent(stripe, ev('evt_d_open', 'charge.dispute.created', { id: 'dp_1', payment_intent: 'pi_1', amount: 2690, status: 'needs_response' }));
+    assert.equal(sales.rows[0].paymentStatus, 'disputed');
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+    await handleStripeEvent(stripe, ev('evt_d_full', 'charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', amount: 2690, amount_refunded: 2690 }));
+    assert.equal(sales.rows[0].refundedCents, 2690);
+    assert.equal(sales.rows[0].paymentStatus, 'refunded');
+    assert.equal(sales.rows[0].disputeStatus, 'needs_response');
+    assert.equal(hasActiveAccess(sales.rows[0]), false);
+});
+
+test('R-09: refund.updated atrasado não apaga falha posterior nem deixa charge.refunded velho cortar o acesso', async () => {
+    const { handleStripeEvent } = await import('../lib/paymentEvents');
+    const { hasActiveAccess } = await import('../lib/money');
+    sales.rows.push(sale({ id: 's1' }));
+    const stripe = fakeStripe();
+    stripe.refunds.retrieve = async () => ({ id: 're_1', status: 'failed' });
+    await handleStripeEvent(stripe, ev('evt_full_stale', 'charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', amount: 2690, amount_refunded: 2690 }));
+    await handleStripeEvent(stripe, ev('evt_fail_stale', 'refund.failed', { id: 're_1', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'failed' }));
+    assert.equal(sales.rows[0].refundedCents, 0);
+    assert.match(sales.rows[0].payoutLastError || '', /^refund_failed:/);
+    await handleStripeEvent(stripe, ev('evt_late_pending', 'refund.updated', { id: 're_1', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'pending' }));
+    assert.match(sales.rows[0].payoutLastError || '', /^refund_failed:/);
+    assert.equal(sales.rows[0].payoutStatus, 'needs_attention');
+    await handleStripeEvent(stripe, ev('evt_late_charge', 'charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', amount: 2690, amount_refunded: 2690 }));
+    assert.equal(sales.rows[0].refundedCents, 0);
+    assert.equal(sales.rows[0].paymentStatus, 'paid');
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+});
+
+test('R-09: refund liquidado preserva reversal failed e tenta a reversão de novo', async () => {
+    const { handleStripeEvent } = await import('../lib/paymentEvents');
+    sales.rows.push(sale({ id: 's1', payoutTransferId: 'tr_9', payoutStatus: 'transferred', payoutAmount: 21.52 }));
+    const stripe = fakeStripe();
+    stripe.transfers.createReversal = async () => { throw new Error('insufficient_funds'); };
+    await assert.rejects(handleStripeEvent(stripe, ev('evt_rev_full', 'charge.refunded', { id: 'ch_1', payment_intent: 'pi_1', amount: 2690, amount_refunded: 2690 })));
+    assert.match(sales.rows[0].payoutLastError || '', /reversal failed/);
+    await handleStripeEvent(stripe, ev('evt_rev_fail', 'refund.failed', { id: 're_rev', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'failed' }));
+    assert.match(sales.rows[0].payoutLastError || '', /^refund_failed:/);
+    assert.match(sales.rows[0].payoutLastError || '', /reversal failed/);
+    stripe.refunds.retrieve = async () => ({ id: 're_rev', status: 'succeeded' });
+    stripe.paymentIntents.retrieve = async () => ({
+        id: 'pi_1', amount: 2690, amount_received: 2690, currency: 'usd',
+        latest_charge: { id: 'ch_1', currency: 'usd', amount: 2690, refunded: true, amount_refunded: 2690, disputed: false },
+    });
+    await assert.rejects(handleStripeEvent(stripe, ev('evt_rev_ok', 'refund.updated', { id: 're_rev', payment_intent: 'pi_1', charge: 'ch_1', amount: 2690, status: 'succeeded' })));
+    assert.equal(sales.rows[0].payoutStatus, 'needs_attention');
+    assert.match(sales.rows[0].payoutLastError || '', /reversal failed/);
+    assert.doesNotMatch(sales.rows[0].payoutLastError || '', /^refund_failed:/);
+});
+
 test('estorno automático de pagamento duplicado (sem venda própria) não manda este e-mail', async () => {
     const { handleStripeEvent } = await import('../lib/paymentEvents');
     await captureRefundMails();

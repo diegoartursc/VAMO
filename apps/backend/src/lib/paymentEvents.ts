@@ -142,6 +142,20 @@ function refundFailureMarker(error: unknown): string | null {
     return text.split(' | ')[0];
 }
 
+/** Texto que não é o marcador de refund (ex.: `reversal failed: …`). */
+function otherPayoutError(current: unknown): string | null {
+    const text = String(current || '');
+    if (!text) return null;
+    if (!refundFailureMarker(text)) return text;
+    if (!text.includes(' | ')) return null;
+    return text.split(' | ').slice(1).join(' | ') || null;
+}
+
+function withRefundMarker(current: unknown, marker: string): string {
+    const rest = otherPayoutError(current);
+    return rest ? `${marker} | ${rest}` : marker;
+}
+
 function preservedRefundMarker(current: unknown, next: string | null): string | null {
     const marker = refundFailureMarker(current);
     if (!marker) return next;
@@ -156,8 +170,9 @@ function disputeStillOpen(s: SaleRow): boolean {
 
 function paymentStatusAfterRefund(cur: SaleRow, refunded: number, paid: number): string {
     if (cur.paymentStatus === PAYMENT_STATUS.disputeLost) return cur.paymentStatus;
-    if (disputeStillOpen(cur) || cur.paymentStatus === PAYMENT_STATUS.disputed) return PAYMENT_STATUS.disputed;
+    // Estorno total tira o acesso mesmo com disputa ainda aberta (a disputa segue em disputeStatus).
     if (refunded >= paid && paid > 0) return PAYMENT_STATUS.refunded;
+    if (disputeStillOpen(cur) || cur.paymentStatus === PAYMENT_STATUS.disputed) return PAYMENT_STATUS.disputed;
     if (refunded > 0) return PAYMENT_STATUS.partiallyRefunded;
     return PAYMENT_STATUS.paid;
 }
@@ -189,6 +204,13 @@ async function requireLiveAmountRefunded(stripe: Stripe, paymentIntentId: string
     const live = await liveAmountRefunded(stripe, paymentIntentId, chargeId);
     if (live == null) throw new Error('[payments] could not confirm live amount_refunded from Stripe');
     return live;
+}
+
+/** Status ao vivo do refund. null = não deu para confirmar (sem retrieve). */
+async function liveRefundStatus(stripe: Stripe, refundId: string | null): Promise<string | null> {
+    if (!refundId || typeof (stripe as any).refunds?.retrieve !== 'function') return null;
+    const live = await stripe.refunds.retrieve(refundId);
+    return live?.status ? String(live.status) : null;
 }
 
 async function onChargeRefunded(stripe: Stripe, charge: any) {
@@ -308,10 +330,13 @@ async function onRefundLifecycle(stripe: Stripe, refund: any, eventType: string)
     const paymentIntentId = piOf(refund);
     const found = await findSaleByPaymentIntent(paymentIntentId);
     const previousError = found?.payoutLastError ?? null;
-    const status = String(refund?.status || '');
     const refundId = refund?.id ? String(refund.id) : null;
     const chargeId = typeof refund?.charge === 'string' ? refund.charge : refund?.charge?.id ?? null;
-    const failedOrCanceled = status === 'failed' || status === 'canceled' || eventType === 'refund.failed';
+    // Snapshot atrasado não pode apagar uma falha posterior: o status ao vivo manda.
+    const confirmedStatus = await liveRefundStatus(stripe, refundId);
+    const status = confirmedStatus || String(refund?.status || '');
+    const liveConfirmed = confirmedStatus != null;
+    const failedOrCanceled = status === 'failed' || status === 'canceled' || (eventType === 'refund.failed' && !liveConfirmed);
     const requiresAction = status === 'requires_action';
     const needsAttention = failedOrCanceled || requiresAction;
     const settled = status === 'succeeded' || status === 'pending';
@@ -332,7 +357,7 @@ async function onRefundLifecycle(stripe: Stripe, refund: any, eventType: string)
         const alertKey = `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:requires_action`;
         await updateSaleAtomically(found.id, (cur) => {
             if (refundFailureMarker(cur.payoutLastError) === alertKey && cur.payoutStatus === 'needs_attention') return null;
-            return { payoutStatus: 'needs_attention', payoutLastError: alertKey };
+            return { payoutStatus: 'needs_attention', payoutLastError: withRefundMarker(cur.payoutLastError, alertKey) };
         });
         if (refundFailureMarker(previousError) !== alertKey) {
             await notifyAdminNeedsAttention({
@@ -358,12 +383,13 @@ async function onRefundLifecycle(stripe: Stripe, refund: any, eventType: string)
         let payoutLastError = cur.payoutLastError;
         if (failedOrCanceled) {
             payoutStatus = 'needs_attention';
-            payoutLastError = `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`;
-        } else if (settled && refundFailureMarker(cur.payoutLastError)) {
-            payoutLastError = String(cur.payoutLastError || '').includes(' | ')
-                ? String(cur.payoutLastError).split(' | ').slice(1).join(' | ')
-                : null;
-            if (cur.payoutStatus === 'needs_attention' && !String(cur.payoutLastError || '').includes('reversal failed')) {
+            payoutLastError = withRefundMarker(cur.payoutLastError, `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`);
+        } else if (settled && refundFailureMarker(cur.payoutLastError) && liveConfirmed) {
+            const rest = otherPayoutError(cur.payoutLastError);
+            payoutLastError = rest;
+            if (rest && rest.includes('reversal failed')) {
+                payoutStatus = 'needs_attention';
+            } else if (cur.payoutStatus === 'needs_attention') {
                 payoutStatus = full ? keepTransferState(cur, 'blocked') : (cur.payoutTransferId ? 'transferred' : null);
             }
         } else if (full) {
@@ -378,18 +404,22 @@ async function onRefundLifecycle(stripe: Stripe, refund: any, eventType: string)
         return { refundedCents: refunded, paymentStatus, payoutStatus, payoutLastError };
     });
 
-    if (!failedOrCanceled) return;
-
-    const alertKey = `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`;
-    if (refundFailureMarker(previousError) !== alertKey) {
-        await notifyAdminNeedsAttention({
-            saleId: found.id,
-            paymentIntentId,
-            refundId,
-            reason: `Refund ${status || 'failed'}`,
-            details: refund?.failure_reason || null,
-        });
+    if (failedOrCanceled) {
+        const alertKey = `${FAILED_REFUND_PREFIX}${refundId || 'unknown'}:${status || eventType}`;
+        if (refundFailureMarker(previousError) !== alertKey) {
+            await notifyAdminNeedsAttention({
+                saleId: found.id,
+                paymentIntentId,
+                refundId,
+                reason: `Refund ${status || 'failed'}`,
+                details: refund?.failure_reason || null,
+            });
+        }
+        return;
     }
+
+    // Refund liquidado: tenta de novo a reversão que tenha falhado antes.
+    if (settled && found.payoutTransferId) await reverseTransfer(stripe, found.id, 'refund');
 }
 
 async function onTransferReversed(transfer: any) {
