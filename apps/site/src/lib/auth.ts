@@ -45,54 +45,89 @@ export interface RefreshedTokens {
     refreshToken: string;
 }
 
+type RefreshOutcome =
+    | { status: 'ok'; tokens: RefreshedTokens }
+    | { status: 'invalid' }
+    | { status: 'transient' };
+
 // Refresh rotativo: cada refresh só vale uma vez. Duas chamadas simultâneas
 // precisam compartilhar a MESMA Promise (single-flight).
-let refreshInFlight: Promise<RefreshedTokens | null> | null = null;
+let refreshInFlight: Promise<RefreshOutcome> | null = null;
+let sessionEpoch = 0;
+let loggingOut = false;
 
-async function doRefreshSession(): Promise<RefreshedTokens | null> {
+async function doRefreshSession(): Promise<RefreshOutcome> {
+    const epoch = sessionEpoch;
     const refreshToken = getRefreshToken();
-    if (!refreshToken) return null;
+    if (!refreshToken) return { status: 'invalid' };
     try {
         const res = await fetch(`${API_BASE_URL}/auth/traveler/refresh`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ refreshToken }),
         });
-        if (!res.ok) return null;
+        // Logout no meio do voo: não regravar tokens depois de limpar o navegador.
+        if (sessionEpoch !== epoch) return { status: 'transient' };
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+            return { status: 'invalid' };
+        }
+        if (!res.ok) return { status: 'transient' };
         const data = await res.json().catch(() => null);
-        if (!data?.accessToken || !data?.refreshToken) return null;
+        if (sessionEpoch !== epoch) return { status: 'transient' };
+        if (!data?.accessToken || !data?.refreshToken) return { status: 'transient' };
         setTokens(data.accessToken, data.refreshToken);
-        return { accessToken: data.accessToken, refreshToken: data.refreshToken };
+        return { status: 'ok', tokens: { accessToken: data.accessToken, refreshToken: data.refreshToken } };
     } catch {
-        return null;
+        return { status: 'transient' };
     }
 }
 
-/** Renova access + refresh no servidor. Chamadas paralelas reutilizam o mesmo voo. */
-export function refreshSession(): Promise<RefreshedTokens | null> {
-    if (typeof window === 'undefined') return Promise.resolve(null);
+function refreshSessionOutcome(): Promise<RefreshOutcome> {
+    if (typeof window === 'undefined') return Promise.resolve({ status: 'invalid' });
     if (refreshInFlight) return refreshInFlight;
     refreshInFlight = doRefreshSession().finally(() => { refreshInFlight = null; });
     return refreshInFlight;
 }
 
-function accessTokenNeedsRefresh(token: string | null): boolean {
-    if (!token) return true;
+/** Renova access + refresh no servidor. Chamadas paralelas reutilizam o mesmo voo. */
+export function refreshSession(): Promise<RefreshedTokens | null> {
+    if (loggingOut) return Promise.resolve(null);
+    return refreshSessionOutcome().then((outcome) => (outcome.status === 'ok' ? outcome.tokens : null));
+}
+
+function readAccessExpMs(token: string | null): number | null {
+    if (!token) return null;
     try {
         const payload = token.split('.')[1];
-        if (!payload) return true;
+        if (!payload) return null;
         const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-        return typeof json.exp !== 'number' || json.exp * 1000 <= Date.now() + 15_000;
+        return typeof json.exp === 'number' ? json.exp * 1000 : null;
     } catch {
-        return true;
+        return null;
     }
 }
 
-async function ensureFreshAccessToken(): Promise<string | null> {
+function accessTokenNeedsRefresh(token: string | null): boolean {
+    const expMs = readAccessExpMs(token);
+    return expMs == null || expMs <= Date.now() + 15_000;
+}
+
+function accessTokenStillUsable(token: string | null): boolean {
+    const expMs = readAccessExpMs(token);
+    return expMs != null && expMs > Date.now();
+}
+
+async function ensureFreshAccessToken(): Promise<{ token: string | null; invalid: boolean }> {
     const token = getToken();
-    if (token && !accessTokenNeedsRefresh(token)) return token;
-    const renewed = await refreshSession();
-    return renewed?.accessToken ?? null;
+    if (token && !accessTokenNeedsRefresh(token)) return { token, invalid: false };
+    const outcome = await refreshSessionOutcome();
+    if (outcome.status === 'ok') return { token: outcome.tokens.accessToken, invalid: false };
+    if (outcome.status === 'transient') {
+        // Rede, 429 ou 5xx: não apagar um refresh ainda válido.
+        if (accessTokenStillUsable(token)) return { token, invalid: false };
+        return { token: null, invalid: false };
+    }
+    return { token: null, invalid: true };
 }
 
 function travelerSessionFromMe(data: any): TravelerSession | null {
@@ -384,13 +419,18 @@ export async function register(payload: {
  */
 export async function getSession(): Promise<TravelerSession | AuthSession | null> {
     if (typeof window === 'undefined') return null;
+    if (loggingOut) return null;
 
     const traveler = getTravelerSession();
     if (traveler) {
-        const access = await ensureFreshAccessToken();
-        if (!access) {
-            clearAllSession();
-            return null;
+        const fresh = await ensureFreshAccessToken();
+        if (!fresh.token) {
+            if (fresh.invalid) {
+                clearAllSession();
+                return null;
+            }
+            // Falha transitória com access já vencido: mantém o refresh no disco.
+            return getRefreshToken() ? traveler : null;
         }
         return traveler;
     }
@@ -402,11 +442,15 @@ export async function getSession(): Promise<TravelerSession | AuthSession | null
     if (!token) return null;
 
     try {
-        const access = await ensureFreshAccessToken();
-        if (!access) {
-            clearAllSession();
+        const fresh = await ensureFreshAccessToken();
+        if (!fresh.token) {
+            if (fresh.invalid) {
+                clearAllSession();
+                return null;
+            }
             return null;
         }
+        const access = fresh.token;
 
         const travelerMe = await fetch(`${API_BASE_URL}/auth/traveler/me`, {
             headers: { Authorization: `Bearer ${access}` },
@@ -535,10 +579,24 @@ export async function revokeServerSession(): Promise<boolean> {
 }
 
 export async function logout() {
-    const revoked = await revokeServerSession();
-    if (!revoked) console.warn('[auth] não foi possível encerrar a sessão no servidor; ela expira sozinha em até 24h.');
-    clearAllSession();
-    if (typeof window !== 'undefined') {
-        window.location.replace('/login');
+    loggingOut = true;
+    try {
+        // Espera o refresh em voo gravar o par novo; senão o logout usa um
+        // access já vencido (401) e a resposta atrasada reabre a sessão.
+        if (refreshInFlight) {
+            try { await refreshInFlight; } catch { /* o logout segue mesmo assim */ }
+        }
+        if (accessTokenNeedsRefresh(getToken()) && getRefreshToken()) {
+            try { await refreshSessionOutcome(); } catch { /* revoga com o que houver */ }
+        }
+        const revoked = await revokeServerSession();
+        if (!revoked) console.warn('[auth] não foi possível encerrar a sessão no servidor; ela expira sozinha em até 24h.');
+    } finally {
+        sessionEpoch += 1;
+        clearAllSession();
+        loggingOut = false;
+        if (typeof window !== 'undefined') {
+            window.location.replace('/login');
+        }
     }
 }

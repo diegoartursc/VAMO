@@ -24,7 +24,7 @@
 ## O que foi feito
 
 ### R-06 — corrida login × reset-password
-O login copia `passwordHash` e `passwordChangedAt` **antes** do bcrypt. `startSession` reconferir esses valores no banco imediatamente antes do `INSERT` da sessão e de novo depois. Se a credencial mudou, a sessão recém-criada é revogada (`stale_credentials`) e o login responde 401. Coberto pelo cenário da reauditoria (INSERT atrasado enquanto o reset conclui). Depois do commit do reset, as sessões são revogadas de novo, para cobrir um INSERT que ainda via a credencial antiga sob READ COMMITTED.
+O login copia `passwordHash` e `passwordChangedAt` **antes** do bcrypt. `startSession` reconferir esses valores no banco imediatamente antes do `INSERT` da sessão e de novo depois. Se a credencial mudou, a sessão recém-criada é revogada (`stale_credentials`) e o login responde 401. Coberto pelo cenário da reauditoria (INSERT atrasado enquanto o reset conclui). Depois do commit do reset, as sessões são revogadas de novo, para cobrir um INSERT que ainda via a credencial antiga sob READ COMMITTED. Se essa segunda revogação falhar, o reset ainda responde 200 e envia o e-mail: a senha já foi gravada e o token já foi consumido.
 
 ### R-12 + rk_
 `ALLOW_DEMO_PURCHASES=true` com `DATABASE_URL` remoto passou a ser **fatal**, inclusive com `NODE_ENV=test`. Continua fatal fora de teste. `rk_test_` segue aceita fora de produção; `rk_live_` fora de produção continua fatal; produção com `rk_live_` + webhook sobe.
@@ -52,7 +52,7 @@ No PostgreSQL, `NULL` em `reviews.itineraryId` não colide: avaliações só de 
 `POST /api/auth/traveler/delete-account` remove avatar e capa no storage (`profile/…`, URL local `/uploads/profile/` ou pública `vamo-uploads`) **depois** da transação de anonimização. Se a transação falhar, a conta ativa mantém as imagens. Arquivo ausente ou erro de remoção só registra log; a anonimização segue.
 
 ### Refresh no site
-`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. `logout()` continua revogando no servidor antes de limpar o navegador.
+`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. Falha transitória de refresh (rede, 429, 5xx) não apaga o refresh token. `logout()` espera o refresh em voo, renova o access se estiver vencido, revoga no servidor e só então limpa o navegador; uma resposta atrasada de refresh não regrava tokens depois do logout.
 
 ## Query SQL read-only (duplicatas antes do deploy)
 
@@ -87,7 +87,7 @@ npx tsx --import ./src/test/setup.ts --test \
   src/security/phase4-account.test.ts
 ```
 
-Resultado: **35 pass, 0 fail**.
+Resultado: **36 pass, 0 fail**.
 
 Suite completa do backend (1 vez, no final):
 
@@ -96,7 +96,7 @@ cd apps/backend
 npx tsx --import ./src/test/setup.ts --test $(find src -name '*.test.ts')
 ```
 
-Resultado: **183 pass, 0 fail**.
+Resultado: **184 pass, 0 fail**.
 
 Typecheck:
 
@@ -117,3 +117,7 @@ cd apps/site && npx tsc --noEmit      # ok
 - Delete-account: imagens de perfil só saem depois da anonimização.
 - Site: refresh quando o access local expirou; fallback usa `/auth/traveler/me`.
 - Recusados neste PR: 409 em corrida de review/FAQ (arquivos fora do prompt 01).
+
+## Follow-up Bugbot no commit `7e968c0`
+- Reset: falha na revogação pós-commit não vira 500; a troca já gravada permanece e o e-mail segue.
+- Site: refresh transitório não desloga; logout espera o refresh em voo e ignora gravação atrasada de tokens.

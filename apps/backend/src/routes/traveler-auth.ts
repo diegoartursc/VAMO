@@ -480,8 +480,13 @@ router.post('/reset-password', resetPasswordLimiter, async (req: Request, res: R
         });
         // Segunda revogação depois do commit: um INSERT de login que viu a
         // credencial antiga (READ COMMITTED, reset ainda aberto) não pode
-        // sobreviver ao reset (R-06).
-        await revokeAllSessions(record.travelerId, 'password_reset');
+        // sobreviver ao reset (R-06). A senha já mudou: falha aqui não pode
+        // virar 500 nem impedir o e-mail, senão o link já consumido parece inválido.
+        try {
+            await revokeAllSessions(record.travelerId, 'password_reset');
+        } catch (revokeError: any) {
+            console.error('[reset-password] falha ao revogar sessões após o commit:', revokeError?.message || revokeError);
+        }
 
         console.log(`[reset-password] senha redefinida (traveler ${record.travelerId})`);
         // Um aviso por token consumido: só a transação que apagou o token chega aqui.

@@ -204,6 +204,37 @@ test('R-06: login que validou a senha antiga não emite sessão depois do reset'
     }
 });
 
+test('reset-password: falha na revogação pós-commit não desfaz a troca já gravada', async () => {
+    const crypto = await import('crypto');
+    const raw = 'reset-token-post-commit-revoke-0123456789';
+    resetTokens.rows.push({
+        id: 'rt_post_commit', travelerId: 'trav_A',
+        tokenHash: crypto.createHash('sha256').update(raw).digest('hex'),
+        expiresAt: new Date(Date.now() + 3600_000),
+    });
+    const original = db.travelerSession.updateMany.bind(db.travelerSession);
+    let calls = 0;
+    db.travelerSession.updateMany = async (args: any) => {
+        calls += 1;
+        if (calls >= 2) throw new Error('revoke after commit failed');
+        return original(args);
+    };
+    try {
+        const reset = await call(base, 'POST', '/api/auth/traveler/reset-password', { body: { token: raw, password: 'new-password-post-commit' } });
+        assert.equal(reset.status, 200, reset.text);
+        const oldPassword = await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'a@test.local', password: PASSWORD } });
+        assert.equal(oldPassword.status, 401);
+        const fresh = await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'a@test.local', password: 'new-password-post-commit' } });
+        assert.equal(fresh.status, 200, fresh.text);
+        const retry = await call(base, 'POST', '/api/auth/traveler/reset-password', { body: { token: raw, password: 'another-password' } });
+        assert.equal(retry.status, 400, retry.text);
+    } finally {
+        db.travelerSession.updateMany = original;
+        travelers.rows.find((t) => t.id === 'trav_A').passwordHash = await bcrypt.hash(PASSWORD, 4);
+        travelers.rows.find((t) => t.id === 'trav_A').passwordChangedAt = null;
+    }
+});
+
 test('SEC-07: redefinir senha derruba access e refresh emitidos antes', async () => {
     const { accessToken, refreshToken } = await login('b@test.local');
     const crypto = await import('crypto');
