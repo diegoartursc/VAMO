@@ -9,7 +9,8 @@
 
 ## Commit
 
-O hash entra no `git log -1` desta branch depois do commit deste relatório. Arquivos adicionados nominalmente (sem `git add .`).
+- Código: `1870d306f74dae7f504bf4ffd9db5f6ad3ecdd66` — `Fecha R-09, R-11 e o alerta admin needs_attention`
+- Este relatório foi gravado no mesmo conjunto de arquivos; o hash acima é o commit do código + relatório inicial. Arquivos adicionados nominalmente (sem `git add .`).
 
 ## Arquivos alterados
 
