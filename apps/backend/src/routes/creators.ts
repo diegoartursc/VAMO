@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { Router } from '../lib/router';
-import { earningOf, summarizeEarnings, summarizeEarningsByCurrency } from '../lib/money';
+import { earningOf, saleCurrencyOf, summarizeEarnings, summarizeEarningsByCurrency } from '../lib/money';
 import type Stripe from 'stripe';
 import prisma from '../lib/prisma';
 import { travelerAuthMiddleware, TravelerAuthRequest } from '../middleware/traveler-auth';
@@ -161,7 +161,7 @@ router.get('/me/earnings', travelerAuthMiddleware, async (req: TravelerAuthReque
                         id: true,
                         title: true,
                         sales: {
-                            select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true, paidCurrency: true },
+                            select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true, paidCurrency: true, purchaseData: true },
                             orderBy: { createdAt: 'desc' },
                         },
                     },
@@ -186,7 +186,7 @@ router.get('/me/earnings', travelerAuthMiddleware, async (req: TravelerAuthReque
                 platformFee: sale.commission,
                 // Ganho de 80% congelado na venda, proporcional ao que não foi devolvido (SEC-11/13).
                 estimatedPayout: e.amount,
-                currency: (sale.paidCurrency || BASE_CURRENCY).toUpperCase(),
+                currency: saleCurrencyOf(sale).toUpperCase(),
                 status: e.status,
                 releaseDate: e.releaseAt.toISOString(),
             };

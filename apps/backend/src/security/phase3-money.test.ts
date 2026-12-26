@@ -368,6 +368,27 @@ test('R-09: refund.updated pending/requires_action não tira acesso nem marca pr
     assert.equal(alerts.length, 1);
 });
 
+test('R-09: sem amount_refunded ao vivo, refund.failed não devolve acesso nem reduz estorno já feito', async () => {
+    const { handleStripeEvent } = await import('../lib/paymentEvents');
+    const { hasActiveAccess } = await import('../lib/money');
+    sales.rows.push(sale({ id: 's1', paymentStatus: 'partially_refunded', refundedCents: 1000 }));
+    const stripe = fakeStripe();
+    stripe.paymentIntents.retrieve = async () => { throw new Error('stripe timeout'); };
+    await assert.rejects(handleStripeEvent(stripe, ev('evt_rf_live', 'refund.failed', { id: 're_fail', payment_intent: 'pi_1', charge: 'ch_1', amount: 1690, status: 'failed' })));
+    assert.equal(sales.rows[0].refundedCents, 1000);
+    assert.equal(sales.rows[0].paymentStatus, 'partially_refunded');
+    assert.equal(hasActiveAccess(sales.rows[0]), true);
+});
+
+test('R-09: requires_action não reduz refundedCents de um estorno parcial já confirmado', async () => {
+    const { handleStripeEvent } = await import('../lib/paymentEvents');
+    sales.rows.push(sale({ id: 's1', paymentStatus: 'partially_refunded', refundedCents: 1000 }));
+    await handleStripeEvent(fakeStripe(), ev('evt_ra', 'refund.updated', { id: 're_a', payment_intent: 'pi_1', charge: 'ch_1', amount: 1690, status: 'requires_action' }));
+    assert.equal(sales.rows[0].refundedCents, 1000);
+    assert.equal(sales.rows[0].paymentStatus, 'partially_refunded');
+    assert.equal(sales.rows[0].payoutStatus, 'needs_attention');
+});
+
 test('R-09: criação com status failed não é tratada como refund iniciado', async () => {
     const { refundPaymentIntentIfNeeded } = await import('../routes/payments');
     const stripe = fakeStripe();

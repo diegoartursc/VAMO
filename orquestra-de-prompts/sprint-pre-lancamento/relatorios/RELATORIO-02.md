@@ -83,7 +83,7 @@ cd apps/backend && npx tsx --import ./src/test/setup.ts --test $(find src -name 
 ```
 
 - `tsc --noEmit`: ok
-- Suite completa do backend: **187 pass, 0 fail**
+- Suite completa do backend: **187 pass, 0 fail** na entrega inicial; **189 pass, 0 fail** depois do ajuste de revisão (abaixo).
 
 ## Pendências
 
@@ -92,3 +92,11 @@ cd apps/backend && npx tsx --import ./src/test/setup.ts --test $(find src -name 
 - `GET /api/itineraries/dashboard` continua chamando `summarizeEarnings`; com a mudança em `money.ts`, esse resumo passa a contar só a moeda-base. Totais por moeda estão em `/api/creators/me/earnings`.
 - Sem migration: o estado de falha de refund reusa `payoutStatus` / `payoutLastError`.
 - Sem merge na `main` e sem publicação, conforme o prompt.
+
+## Ajuste após revisão do PR #61
+
+- `refund.failed` / `canceled` só altera `refundedCents` com `amount_refunded` ao vivo da Stripe. Sem consulta, o webhook falha e a Stripe reenvia. Não há mais fallback que subtrai `refund.amount`.
+- `requires_action` alerta e marca `needs_attention`, sem reduzir estorno já confirmado nem devolver acesso.
+- Marcador `refund_failed:` é preservado quando a reversão de repasse grava `payoutLastError`.
+- `GET /api/admin/sales` mantém `net` como valor do roteirista (o painel soma "A repassar") e expõe `netCollected` para o líquido conciliado.
+- Dashboard e ganhos passam a ler `paidCurrency` / moeda gravada em `purchaseData.payment`.

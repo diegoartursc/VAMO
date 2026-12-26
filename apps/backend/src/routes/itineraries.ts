@@ -232,7 +232,7 @@ router.get('/dashboard/stats', optionalAuthMiddleware, async (req: AuthRequest, 
         const itineraries = await prisma.itinerary.findMany({
             where,
             include: {
-                sales: { where: ACTIVE_SALE_WHERE, select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true } },
+                sales: { where: ACTIVE_SALE_WHERE, select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, paidCurrency: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true } },
                 reviews: { where: { hidden: false }, select: { id: true, rating: true } },
             },
         });

@@ -89,8 +89,12 @@ type SaleForEarnings = SaleMoney & {
 };
 
 /** Moeda congelada na venda; vendas antigas sem `paidCurrency` caem na moeda-base. */
-export function saleCurrencyOf(s: { paidCurrency?: string | null }, fallback?: string | null): string {
-    return String(s.paidCurrency || fallback || BASE_CURRENCY).toLowerCase();
+export function saleCurrencyOf(
+    s: { paidCurrency?: string | null; purchaseData?: unknown },
+    fallback?: string | null,
+): string {
+    const fromPayment = (s.purchaseData as { payment?: { currency?: string | null } } | null)?.payment?.currency;
+    return String(s.paidCurrency || fromPayment || fallback || BASE_CURRENCY).toLowerCase();
 }
 
 /** Valor pago congelado, em unidades da moeda. */
