@@ -52,7 +52,7 @@ No PostgreSQL, `NULL` em `reviews.itineraryId` não colide: avaliações só de 
 `POST /api/auth/traveler/delete-account` remove avatar e capa no storage (`profile/…`, URL local `/uploads/profile/` ou pública `vamo-uploads`) **depois** da transação de anonimização. Se a transação falhar, a conta ativa mantém as imagens. Arquivo ausente ou erro de remoção só registra log; a anonimização segue.
 
 ### Refresh no site
-`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. Falha transitória de refresh (rede, 429, 5xx) não apaga o refresh token. `logout()` espera o refresh em voo, renova o access se estiver vencido, revoga no servidor e só então limpa o navegador; uma resposta atrasada de refresh não regrava tokens depois do logout.
+`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. Falha transitória de refresh (rede, 429, 5xx) não apaga o refresh token. `logout()` espera o refresh em voo, renova o access se estiver vencido, revoga no servidor e só então limpa o navegador; uma resposta atrasada de refresh não regrava tokens depois do logout. O fetch de refresh aborta em 4s, para o logout não ficar preso se a rede travar.
 
 ## Query SQL read-only (duplicatas antes do deploy)
 
@@ -121,3 +121,4 @@ cd apps/site && npx tsc --noEmit      # ok
 ## Follow-up Bugbot no commit `7e968c0`
 - Reset: falha na revogação pós-commit não vira 500; a troca já gravada permanece e o e-mail segue.
 - Site: refresh transitório não desloga; logout espera o refresh em voo e ignora gravação atrasada de tokens.
+- Site: refresh com timeout de 4s, para o logout não travar se a rede não responder.

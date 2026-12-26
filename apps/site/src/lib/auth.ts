@@ -56,15 +56,20 @@ let refreshInFlight: Promise<RefreshOutcome> | null = null;
 let sessionEpoch = 0;
 let loggingOut = false;
 
+const REFRESH_TIMEOUT_MS = 4000;
+
 async function doRefreshSession(): Promise<RefreshOutcome> {
     const epoch = sessionEpoch;
     const refreshToken = getRefreshToken();
     if (!refreshToken) return { status: 'invalid' };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
     try {
         const res = await fetch(`${API_BASE_URL}/auth/traveler/refresh`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ refreshToken }),
+            signal: controller.signal,
         });
         // Logout no meio do voo: não regravar tokens depois de limpar o navegador.
         if (sessionEpoch !== epoch) return { status: 'transient' };
@@ -79,6 +84,8 @@ async function doRefreshSession(): Promise<RefreshOutcome> {
         return { status: 'ok', tokens: { accessToken: data.accessToken, refreshToken: data.refreshToken } };
     } catch {
         return { status: 'transient' };
+    } finally {
+        clearTimeout(timer);
     }
 }
 
@@ -583,6 +590,7 @@ export async function logout() {
     try {
         // Espera o refresh em voo gravar o par novo; senão o logout usa um
         // access já vencido (401) e a resposta atrasada reabre a sessão.
+        // O fetch de refresh aborta em 4s, então esta espera não prende o logout.
         if (refreshInFlight) {
             try { await refreshInFlight; } catch { /* o logout segue mesmo assim */ }
         }
