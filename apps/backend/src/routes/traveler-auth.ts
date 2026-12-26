@@ -5,8 +5,8 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import prisma from '../lib/prisma';
-import { hashPassword, comparePassword } from '../lib/auth';
-import { startSession, rotateRefreshToken, revokeSession, revokeAllSessions, authenticateTravelerRequest, StaleCredentialError } from '../lib/sessions';
+import { hashPassword, comparePassword, verifyRefreshToken } from '../lib/auth';
+import { startSession, rotateRefreshToken, revokeSession, revokeAllSessions, authenticateTravelerRequest, SessionStoreUnavailableError, StaleCredentialError } from '../lib/sessions';
 import { travelerAuthMiddleware, TravelerAuthRequest as SessionRequest } from '../middleware/traveler-auth';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
@@ -258,11 +258,32 @@ router.post('/refresh', async (req: Request, res: Response) => {
 
 // ─── POST /api/auth/traveler/logout ───
 // Encerra a sessão no servidor: o access e o refresh dela param de valer na hora.
-router.post('/logout', travelerAuthMiddleware, async (req: SessionRequest, res: Response) => {
+// Aceita access válido OU refresh no body: no logout o access pode já ter expirado.
+router.post('/logout', async (req: Request, res: Response) => {
     try {
-        if (req.traveler?.sid) await revokeSession(req.traveler.sid, 'logout');
-        res.json({ ok: true });
+        const auth = await authenticateTravelerRequest(req);
+        if (auth?.sid) {
+            await revokeSession(auth.sid, 'logout');
+            return res.json({ ok: true });
+        }
+
+        const claims = verifyRefreshToken(req.body?.refreshToken);
+        if (claims) {
+            const session = await prisma.travelerSession.findUnique({
+                where: { id: claims.sid },
+                select: { travelerId: true },
+            });
+            if (session && session.travelerId === claims.travelerId) {
+                await revokeSession(claims.sid, 'logout');
+                return res.json({ ok: true });
+            }
+        }
+
+        return res.status(401).json({ error: 'Invalid or expired session' });
     } catch (error: any) {
+        if (error instanceof SessionStoreUnavailableError) {
+            return res.status(503).json({ error: 'Service temporarily unavailable. Please try again.' });
+        }
         console.error('Traveler logout error:', error?.message || error);
         res.status(500).json({ error: 'Failed to log out' });
     }

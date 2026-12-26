@@ -58,10 +58,7 @@ let loggingOut = false;
 
 const REFRESH_TIMEOUT_MS = 4000;
 
-async function doRefreshSession(): Promise<RefreshOutcome> {
-    const epoch = sessionEpoch;
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) return { status: 'invalid' };
+async function requestRefresh(refreshToken: string, epoch: number): Promise<RefreshOutcome> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REFRESH_TIMEOUT_MS);
     try {
@@ -87,6 +84,18 @@ async function doRefreshSession(): Promise<RefreshOutcome> {
     } finally {
         clearTimeout(timer);
     }
+}
+
+async function doRefreshSession(): Promise<RefreshOutcome> {
+    const epoch = sessionEpoch;
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return { status: 'invalid' };
+    const first = await requestRefresh(refreshToken, epoch);
+    if (first.status !== 'transient' || sessionEpoch !== epoch) return first;
+    // Abortar pode ter perdido a resposta depois da rotação. Um retry imediato
+    // ainda cai na janela de graça do servidor e recupera o par atual.
+    const current = getRefreshToken() || refreshToken;
+    return requestRefresh(current, epoch);
 }
 
 function refreshSessionOutcome(): Promise<RefreshOutcome> {
@@ -566,13 +575,17 @@ export function getCurrentUserName(): string | null {
  */
 export async function revokeServerSession(): Promise<boolean> {
     const token = getToken();
-    if (!token || typeof window === 'undefined') return true;
+    const refreshToken = getRefreshToken();
+    if ((!token && !refreshToken) || typeof window === 'undefined') return true;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4000);
     try {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
         const res = await fetch(`${API_BASE_URL}/auth/traveler/logout`, {
             method: 'POST',
-            headers: { Authorization: `Bearer ${token}` },
+            headers,
+            body: JSON.stringify(refreshToken ? { refreshToken } : {}),
             keepalive: true,
             signal: controller.signal,
         });
@@ -587,20 +600,14 @@ export async function revokeServerSession(): Promise<boolean> {
 
 export async function logout() {
     loggingOut = true;
+    // Impede um refresh atrasado de regravar tokens enquanto o logout revoga.
+    sessionEpoch += 1;
     try {
-        // Espera o refresh em voo gravar o par novo; senão o logout usa um
-        // access já vencido (401) e a resposta atrasada reabre a sessão.
-        // O fetch de refresh aborta em 4s, então esta espera não prende o logout.
-        if (refreshInFlight) {
-            try { await refreshInFlight; } catch { /* o logout segue mesmo assim */ }
-        }
-        if (accessTokenNeedsRefresh(getToken()) && getRefreshToken()) {
-            try { await refreshSessionOutcome(); } catch { /* revoga com o que houver */ }
-        }
+        // O servidor aceita o refresh no body, então o logout não depende de
+        // renovar um access já vencido nem de esperar o refresh em voo.
         const revoked = await revokeServerSession();
         if (!revoked) console.warn('[auth] não foi possível encerrar a sessão no servidor; ela expira sozinha em até 24h.');
     } finally {
-        sessionEpoch += 1;
         clearAllSession();
         loggingOut = false;
         if (typeof window !== 'undefined') {

@@ -52,7 +52,7 @@ No PostgreSQL, `NULL` em `reviews.itineraryId` não colide: avaliações só de 
 `POST /api/auth/traveler/delete-account` remove avatar e capa no storage (`profile/…`, URL local `/uploads/profile/` ou pública `vamo-uploads`) **depois** da transação de anonimização. Se a transação falhar, a conta ativa mantém as imagens. Arquivo ausente ou erro de remoção só registra log; a anonimização segue.
 
 ### Refresh no site
-`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. Falha transitória de refresh (rede, 429, 5xx) não apaga o refresh token. `logout()` espera o refresh em voo, renova o access se estiver vencido, revoga no servidor e só então limpa o navegador; uma resposta atrasada de refresh não regrava tokens depois do logout. O fetch de refresh aborta em 4s, para o logout não ficar preso se a rede travar.
+`apps/site/src/lib/auth.ts` ganhou `refreshSession()` com single-flight e rotação (`POST /auth/traveler/refresh`). `getSession()` renova o access expirado mesmo com sessão local de traveler, e reidrata pelo `GET /auth/traveler/me`. Falha transitória de refresh (rede, 429, 5xx) não apaga o refresh token. `logout()` revoga no servidor com o access e também com o refresh no body, para encerrar a sessão mesmo com access vencido; depois limpa o navegador. Refresh atrasado não regrava tokens. O fetch de refresh aborta em 4s e, em falha transitória, tenta de novo na hora para recuperar a rotação dentro da janela de graça.
 
 ## Query SQL read-only (duplicatas antes do deploy)
 
@@ -87,7 +87,7 @@ npx tsx --import ./src/test/setup.ts --test \
   src/security/phase4-account.test.ts
 ```
 
-Resultado: **36 pass, 0 fail**.
+Resultado: **37 pass, 0 fail**.
 
 Suite completa do backend (1 vez, no final):
 
@@ -96,7 +96,7 @@ cd apps/backend
 npx tsx --import ./src/test/setup.ts --test $(find src -name '*.test.ts')
 ```
 
-Resultado: **184 pass, 0 fail**.
+Resultado: **185 pass, 0 fail**.
 
 Typecheck:
 
@@ -122,3 +122,5 @@ cd apps/site && npx tsc --noEmit      # ok
 - Reset: falha na revogação pós-commit não vira 500; a troca já gravada permanece e o e-mail segue.
 - Site: refresh transitório não desloga; logout espera o refresh em voo e ignora gravação atrasada de tokens.
 - Site: refresh com timeout de 4s, para o logout não travar se a rede não responder.
+- Refresh: retry imediato depois de timeout, para não perder o par já rotacionado.
+- Logout: o backend aceita refresh no body quando o access já expirou.

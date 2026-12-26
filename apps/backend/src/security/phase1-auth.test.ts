@@ -155,6 +155,14 @@ test('SEC-07: logout revoga o access e o refresh no servidor', async () => {
     assert.equal((await call(base, 'POST', '/api/auth/traveler/refresh', { body: { refreshToken } })).status, 401);
 });
 
+test('SEC-07: logout só com refresh encerra a sessão mesmo sem access válido', async () => {
+    const { accessToken, refreshToken } = await login();
+    const out = await call(base, 'POST', '/api/auth/traveler/logout', { body: { refreshToken } });
+    assert.equal(out.status, 200, out.text);
+    assert.equal((await call(base, 'GET', '/api/auth/traveler/me', { token: accessToken })).status, 401);
+    assert.equal((await call(base, 'POST', '/api/auth/traveler/refresh', { body: { refreshToken } })).status, 401);
+});
+
 test('R-06: login que validou a senha antiga não emite sessão depois do reset', async () => {
     const crypto = await import('crypto');
     const raw = 'reset-token-r06-race-0123456789abcdef';
