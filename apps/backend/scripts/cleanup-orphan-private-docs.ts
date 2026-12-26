@@ -106,10 +106,20 @@ async function main() {
         console.log(`  ${doc.id}  ${created}  ${doc.sizeBytes ?? '?'} B  ${doc.originalFileName ?? ''}`);
     }
     if (apply && orphans.length) {
-        const result = await prisma.privateDocument.deleteMany({
-            where: { id: { in: orphans.map((d) => d.id) } },
-        });
-        console.log(`\nApagados: ${result.count}`);
+        // Revarre as referências imediatamente antes de apagar: um save
+        // concorrente pode ter ligado um comprovante que estava órfão.
+        const referencedNow = collectReferencedDocIds(await loadReferenceSources());
+        const stillOrphans = orphans.filter((d) => !referencedNow.has(d.id));
+        const skipped = orphans.length - stillOrphans.length;
+        if (skipped) console.log(`\nMantidos após nova varredura: ${skipped}`);
+        if (stillOrphans.length) {
+            const result = await prisma.privateDocument.deleteMany({
+                where: { id: { in: stillOrphans.map((d) => d.id) } },
+            });
+            console.log(`\nApagados: ${result.count}`);
+        } else {
+            console.log('\nNada apagado: todos os candidatos passaram a ter referência.');
+        }
     } else if (!apply && orphans.length) {
         console.log('\nNada foi gravado. Para apagar: --apply (nunca contra produção).');
     }

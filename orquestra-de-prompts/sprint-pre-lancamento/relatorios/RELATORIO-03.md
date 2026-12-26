@@ -23,7 +23,7 @@ Em `apps/backend/src/lib/uploadGuard.ts`:
 Retenção de RAM:
 
 - `uploads.ts`: o modo cloud envia o temporário em **stream** (`uploadFileToCloud`); o temporário continua sendo apagado no `finally`.
-- `storage.ts`: `uploadFileToCloud` lê o disco em stream; `uploadBufferToCloud` permanece para os outros chamadores (perfil, migração).
+- `storage.ts`: `uploadFileToCloud` lê o disco em stream; `uploadBufferToCloud` permanece para os outros chamadores (perfil, migração). O stream ganha listener de `error` antes de `ensureBucket`, para falha de leitura não derrubar o processo.
 - `private-docs.ts` e `traveler-trip-center.ts`: `memoryStorage` trocado por `diskStorage`. A assinatura lê só os primeiros 16 bytes; o conteúdo entra no Postgres numa leitura única; o temporário some no `finally`.
 
 ### Limpeza de órfãos
@@ -33,6 +33,7 @@ Novo `apps/backend/scripts/cleanup-orphan-private-docs.ts`:
 - Dry-run por padrão; `--apply` explícito; `--older-than-hours` default `24`.
 - Referências: `travelProofUrl`, `receiptUrl`, `cost.proofFiles[].url` (via `mapDocRefs` / `docIdFromRef`), nos JSONs do roteiro, accommodations, transports, snapshots de venda e personalizações do comprador.
 - `--apply` recusa URL com `supabase.co` / `pooler.supabase.com`.
+- Imediatamente antes do `deleteMany`, o script revarre as referências e só apaga o que continua órfão.
 
 ### Semver
 

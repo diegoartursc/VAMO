@@ -201,6 +201,11 @@ test('R-10: comprovante órfão antigo é detectado; referência e documento rec
         { id: 'doc_keep4', createdAt: '2026-11-01T00:00:00.000Z' },
     ], referenced, cutoff);
     assert.deepEqual(orphans.map((d: { id: string }) => d.id), ['doc_orphan']);
+    // --apply revarre: se o save ligou o comprovante, ele deixa de ser órfão.
+    const referencedAfterSave = collectReferencedDocIds([
+        { travelProofUrl: 'private-doc://doc_orphan' },
+    ]);
+    assert.deepEqual(findOrphanPrivateDocs(orphans, referencedAfterSave, cutoff).map((d: { id: string }) => d.id), []);
 });
 
 test('Link novo do comprovante pelo painel admin: exige admin', async () => {

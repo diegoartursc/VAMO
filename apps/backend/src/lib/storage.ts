@@ -124,8 +124,16 @@ export async function uploadFileToCloud(
     contentType: string,
 ): Promise<UploadResult> {
     const stream = fs.createReadStream(filePath);
+    // O stream abre o arquivo na hora; `ensureBucket` ainda pode esperar a rede.
+    // Sem listener, um ENOENT/EACCES nesse intervalo vira unhandled error.
+    const streamFailed = new Promise<never>((_, reject) => {
+        stream.once('error', reject);
+    });
     try {
-        return await uploadBodyToCloud(stream, storagePath, contentType);
+        return await Promise.race([
+            uploadBodyToCloud(stream, storagePath, contentType),
+            streamFailed,
+        ]);
     } finally {
         stream.destroy();
     }
