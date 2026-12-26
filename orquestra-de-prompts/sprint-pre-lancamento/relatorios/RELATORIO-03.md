@@ -4,7 +4,7 @@
 - **Motor:** Grok Build (`Grok High` pedido; esta sessão rodou em Grok 4.7)
 - **Branch:** `grok/sprint1-03-uploads-docs`
 - **Base:** `origin/integracao/sprint-pre-lancamento` @ `01c07e4`
-- **Commit:** `a28dff0a00d4a7df33b29446c9a814dd6e747200`
+- **Commit:** `12189a0c5d84f00c91df58aba976bbd305d20170` (inclui correções do Bugbot sobre o stream e a revarredura de órfãos)
 - **Merge na `main`:** não
 - **Publicação / deploy:** não
 - **`--apply` contra produção:** não executado
