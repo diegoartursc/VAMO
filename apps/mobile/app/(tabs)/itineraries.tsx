@@ -248,7 +248,7 @@ export default function ItinerariesScreen() {
                                 onPress={handleClearAllFilters}
                             >
                                 <Text style={{ color: theme.colors.primary, fontSize: 13, fontWeight: '600' }}>
-                                    Limpar filtros
+                                    Clear filters
                                 </Text>
                             </TouchableOpacity>
                         )}
