@@ -4,6 +4,7 @@
 - **Motor:** Grok Build (`Grok High` pedido; esta sessão rodou em Grok 4.7)
 - **Branch:** `cursor/sprint1-08-notificacoes-94ac` (a política desta sessão Cloud exige o prefixo `cursor/` e o sufixo `-94ac`; o prompt pedia `grok/sprint1-08-notifications-reviews-gates`)
 - **Base:** `origin/integracao/sprint-pre-lancamento` @ `2855e6f147dc7d41862b8cad9f2f24bc393cdd6c` (confirmado após `git fetch origin --prune`; o HEAD remoto **é** `2855e6f`)
+- **Commit:** `68533cb08b77faa5f03a366dcdeb3d874da225a1` (`feat(sprint): add notification center, creator review replies, approval gate and terms re-accept`)
 - **Merge na `main`:** não
 - **Publicação / deploy:** não
 - **Migration aplicada em banco real:** não
