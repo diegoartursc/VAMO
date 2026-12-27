@@ -81,6 +81,28 @@ Nenhum `next upgrade` / bump de `apps/site/package.json`. Advisories e plano de 
 
 Nenhuma tela de `apps/mobile` ou `apps/site`.
 
+## Correção após auditoria
+
+Defeito no Zod 4: `.partial()` sobre campos com `.default()` preenche ausentes. `UpdatePackageSchema.parse({ title: 'Novo' })` devolvia também `status: 'ACTIVE'`, `featured: false`, listas vazias etc. No Zod 3 devolvia só `title`. Nenhuma rota usa esses Update schemas hoje; uma edição futura sobrescreveria dados.
+
+Correção (HEAD da branch era `6bd69ad` após `git fetch origin --prune`):
+
+- `PackageBaseSchema` / `ItineraryBaseSchema`: mesmas validações, **sem** `.default()` nos campos de primeiro nível.
+- `Create*Schema` = base + os mesmos defaults, limites e mensagens de antes.
+- `Update*Schema` = `base.partial()`.
+- Defaults internos de `estimatedSpending` (`currency`, `breakdown: []`) permanecem no objeto aninhado.
+- Tipos exportados (`CreatePackageInput`, `UpdatePackageInput`, `CreateItineraryInput`, `UpdateItineraryInput`) preservados via `z.infer`; sem `any` nem cast novos.
+- Teste: `apps/backend/src/schemas/update-schemas.test.ts` — Update `{}` → `{}`; um campo → só esse campo; valor inválido recusado; Create aplica todos os defaults; `estimatedSpending` parcial ainda recebe defaults internos.
+
+Limite respeitado: só os dois schemas, o teste novo e este relatório. Rotas e dependências intactas.
+
+| Verificação (após correção) | Resultado |
+|---|---|
+| `npx tsc --noEmit` em `apps/backend` | ✅ 0 erros |
+| `npx tsc --noEmit` em `apps/site` | ✅ 0 erros |
+| `npx tsc --noEmit` em `apps/mobile` | ✅ 0 erros |
+| Suite backend (`--import ./src/test/setup.ts`) | ✅ 210/210 (201 anteriores + 9 do teste novo) |
+
 ## Pendências
 
 - Avisos restantes do audit (Expo SDK 54, `decode-uri-component@0.2.2`, Next 16.4.3, toolchain CLI). Ver triagem.
