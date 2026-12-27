@@ -897,6 +897,8 @@ model ReviewResponse {
   agency  Agency?  @relation(fields: [agencyId], references: [id], onDelete: SetNull)
   creator Creator? @relation(fields: [creatorId], references: [id], onDelete: SetNull)
 
+  // Uma resposta pública por avaliação.
+  @@unique([reviewId])
   @@map("review_responses")
 }
 
@@ -1081,6 +1083,8 @@ model Notification {
 
   traveler Traveler @relation(fields: [travelerId], references: [id], onDelete: Cascade)
 
+  @@index([travelerId, createdAt])
+  @@index([travelerId, read])
   @@map("notifications")
 }
 

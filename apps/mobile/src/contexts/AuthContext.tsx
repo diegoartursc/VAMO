@@ -27,7 +27,9 @@ import {
     setSession as setStoredSession,
     removeSession as removeStoredSession,
 } from '../utils/secureSession';
-import { setAuthRefresher, setOnUnauthorized } from '../services/api';
+import { setAuthRefresher, setOnUnauthorized, getTravelerTermsVersion } from '../services/api';
+import { LEGAL_VERSION } from '@vamo/shared/legal';
+import { TermsReacceptGate } from '../components/legal/TermsReacceptGate';
 
 /** Lê o travelerId do access token sem validar a assinatura. Só decide se o 401 ainda é da sessão atual. */
 function travelerIdFromAccessToken(token: string): string | null {
@@ -70,6 +72,7 @@ export interface AuthUser {
     verificationLevel: string | null;
     phone: string | null;
     cpf: string | null;
+    termsVersion: string | null;
 }
 
 interface AuthContextType {
@@ -105,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // precisa do valor mais recente para revogar a sessão no servidor.
     const accessTokenRef = useRef<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [termsVersion, setTermsVersion] = useState<string | null>(null);
 
     // ── Hidratar sessão salva no storage ─────────────────────
     useEffect(() => {
@@ -171,7 +175,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             verificationLevel: creator?.verificationLevel ?? null,
             phone: traveler.phone ?? null,
             cpf: traveler.cpf ?? null,
+            termsVersion: (traveler as { termsVersion?: string | null }).termsVersion ?? null,
         });
+        setTermsVersion((traveler as { termsVersion?: string | null }).termsVersion ?? null);
         console.log('[auth] usuário aplicado:', {
             travelerId: traveler.id,
             creatorId: creator?.id,
@@ -187,6 +193,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await setStoredSession(session);
 
         applySession(session.accessToken, session.refreshToken, session.traveler, session.creator);
+        try {
+            const version = await getTravelerTermsVersion(session.accessToken);
+            setTermsVersion(version);
+            setUser((current) => (current ? { ...current, termsVersion: version } : current));
+        } catch {
+            // Sem /me a barreira usa o que o login já trouxe.
+        }
     }, []);
 
     // ── Registro ─────────────────────────────────────────────
@@ -194,6 +207,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const session = await registerWithEmail(params);
         await setStoredSession(session);
         applySession(session.accessToken, session.refreshToken, session.traveler, session.creator);
+        try {
+            const version = await getTravelerTermsVersion(session.accessToken);
+            setTermsVersion(version);
+            setUser((current) => (current ? { ...current, termsVersion: version } : current));
+        } catch {
+            // Sem /me a barreira usa o que o cadastro já trouxe.
+        }
     }, []);
 
     // ── Update local user (avatar/cover post-upload, etc.) ──
@@ -210,6 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await removeStoredSession();
         setUser(null);
         setAccessToken(null);
+        setTermsVersion(null);
     }, []);
 
     // ── 401 global (token expirado/inválido) ─────────────────
@@ -281,6 +302,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             updateUser,
         }}>
             {children}
+            <TermsReacceptGate
+                visible={!!user && termsVersion !== LEGAL_VERSION}
+                accessToken={accessToken}
+                onAccepted={(version) => {
+                    setTermsVersion(version);
+                    setUser((current) => (current ? { ...current, termsVersion: version } : current));
+                }}
+                onLogout={logout}
+            />
         </AuthContext.Provider>
     );
 }

@@ -400,6 +400,30 @@ export function sendNewReviewEmail(opts: {
     ));
 }
 
+export function sendReviewResponseEmail(opts: {
+    to: string;
+    name: string;
+    itineraryId: string;
+    itineraryTitle: string;
+    creatorName: string;
+    responseText: string;
+}): Promise<boolean> {
+    const first = firstName(opts.name);
+    const url = appLink(`/itinerary/${opts.itineraryId}`);
+    const html = layout({
+        title: 'The creator replied to your review',
+        body: P(`Hi ${escapeHtml(first)}! ${escapeHtml(opts.creatorName)} replied to your review of:`)
+            + HIGHLIGHT(opts.itineraryTitle)
+            + QUOTE('Creator reply', opts.responseText),
+        cta: { label: 'View itinerary', url },
+    });
+    return send(opts.to, `Reply to your review: ${opts.itineraryTitle}`, html, textOf(
+        `Hi ${first}! ${opts.creatorName} replied to your review of "${opts.itineraryTitle}".`,
+        `Reply: ${opts.responseText}`,
+        `View itinerary: ${url}`,
+    ));
+}
+
 export function sendCreatorApprovedEmail(opts: { to: string; name: string }): Promise<boolean> {
     const first = firstName(opts.name, 'creator');
     const url = appLink('/created-itineraries');
