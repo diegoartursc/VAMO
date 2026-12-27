@@ -234,6 +234,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
 
     return (
         <ConfirmContext.Provider value={ctxValue}>
+            <View style={styles.host}>
             {children}
             {current && (
                 <View style={[StyleSheet.absoluteFill, styles.root, isWide && styles.rootCentered]} pointerEvents="box-none">
@@ -292,6 +293,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
                     </Animated.View>
                 </View>
             )}
+            </View>
         </ConfirmContext.Provider>
     );
 }
@@ -299,6 +301,9 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
 export default VamoConfirmHost;
 
 const styles = StyleSheet.create({
+    host: {
+        flex: 1,
+    },
     root: {
         justifyContent: 'flex-end',
         zIndex: 9999,

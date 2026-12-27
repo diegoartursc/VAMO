@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     View,
     Text,
@@ -11,7 +11,7 @@ import {
     SafeAreaView,
     ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { getNotifications } from '../../src/services/api';
@@ -157,17 +157,19 @@ export default function HomeScreen() {
         recordSearchIntent,
     } = useSearch();
 
-    useEffect(() => {
-        if (!isAuthenticated || !accessToken) {
-            setUnreadCount(0);
-            return;
-        }
-        let alive = true;
-        getNotifications(accessToken, 1, 1)
-            .then((data) => { if (alive) setUnreadCount(data.unreadCount); })
-            .catch(() => { if (alive) setUnreadCount(0); });
-        return () => { alive = false; };
-    }, [isAuthenticated, accessToken]);
+    useFocusEffect(
+        useCallback(() => {
+            if (!isAuthenticated || !accessToken) {
+                setUnreadCount(0);
+                return;
+            }
+            let alive = true;
+            getNotifications(accessToken, 1, 1)
+                .then((data) => { if (alive) setUnreadCount(data.unreadCount); })
+                .catch(() => { if (alive) setUnreadCount(0); });
+            return () => { alive = false; };
+        }, [isAuthenticated, accessToken]),
+    );
     const publicItineraries = useMemo(
         () => allItineraries.filter(isPublicItinerary),
         [allItineraries],

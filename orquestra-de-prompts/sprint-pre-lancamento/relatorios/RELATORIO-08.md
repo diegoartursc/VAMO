@@ -5,6 +5,7 @@
 - **Branch:** `cursor/sprint1-08-notificacoes-94ac` (a política desta sessão Cloud exige o prefixo `cursor/` e o sufixo `-94ac`; o prompt pedia `grok/sprint1-08-notifications-reviews-gates`)
 - **Base:** `origin/integracao/sprint-pre-lancamento` @ `2855e6f147dc7d41862b8cad9f2f24bc393cdd6c` (confirmado após `git fetch origin --prune`; o HEAD remoto **é** `2855e6f`)
 - **Commit:** `68533cb08b77faa5f03a366dcdeb3d874da225a1` (`feat(sprint): add notification center, creator review replies, approval gate and terms re-accept`)
+- **Correções pós-review:** badge da Home ao voltar do centro de notificações; `confirm()`/`notify()` acima da barreira de termos; paginação sem duplicar itens
 - **Merge na `main`:** não
 - **Publicação / deploy:** não
 - **Migration aplicada em banco real:** não
@@ -24,7 +25,7 @@ Confirmado no disco, na base `2855e6f`:
 ### Central de notificações
 - `GET /api/notifications` paginado (`page`, `limit` até 50), sempre filtrado pelo `travelerId` da sessão; devolve `unreadCount`.
 - `PATCH /api/notifications/:id/read` (404 se a linha não for da conta) e `PATCH /api/notifications/read-all`.
-- Sininho da Home abre `/notifications`, com badge de não lidas.
+- Sininho da Home abre `/notifications`, com badge de não lidas. O badge é buscado de novo quando a Home volta ao foco.
 - Tela em en-US: lista, marcar uma / todas, vazio honesto, pedido de login.
 
 ### Resposta pública do criador
@@ -40,7 +41,7 @@ Confirmado no disco, na base `2855e6f`:
 ### Re-aceite de `LEGAL_VERSION`
 - Login, cadastro e `/me` expõem `termsVersion`.
 - `POST /api/auth/traveler/accept-terms` grava `LEGAL_VERSION` atual.
-- Barreira no `AuthContext` (cobre o checkout): modal com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`.
+- Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): overlay com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. O overlay não usa `Modal` nativo, para o diálogo de sair e o aviso de erro ficarem visíveis por cima.
 
 ## Migration gerada (offline, não aplicada)
 
@@ -104,8 +105,11 @@ Sessão na nuvem: UI real do Expo web (`localhost:8081`) com API mock local só 
 | `10-review-response-card-mobile.png` | 390 | Card público com Creator's response |
 | `11-review-response-card-web.png` | 1280 | Mesmo card no desktop |
 | `12-terms-reaccept-web.png` | 1280 | Modal de re-aceite no desktop |
+| `13-terms-signout-confirm-mobile.png` | 390 | Confirmação “Sign out?” na frente da barreira |
+| `14-terms-signout-confirm-web.png` | 1280 | Mesma confirmação no desktop |
+| `15-home-badge-cleared-mobile.png` | 390 | Home sem badge depois de marcar tudo como lido |
 
-Inspeção: contraste ok, textos sem corte, modal sem sobrepor os botões. O anel de foco preto que cortava “Terms of Use” foi removido e a captura refeita.
+Inspeção: contraste ok, textos sem corte, modal sem sobrepor os botões. O anel de foco preto que cortava “Terms of Use” foi removido e a captura refeita. Depois do review, a confirmação de sair aparece na frente da barreira, e o badge da Home some ao voltar da lista.
 
 ## Arquivos alterados
 
@@ -130,6 +134,8 @@ Inspeção: contraste ok, textos sem corte, modal sem sobrepor os botões. O ane
 - `apps/mobile/app/creator-reviews.tsx`
 - `apps/mobile/src/components/reviews/PremiumReviewsSection.tsx`
 - `apps/mobile/src/components/legal/TermsReacceptGate.tsx` *(novo)*
+- `apps/mobile/src/components/common/VamoConfirmHost.tsx`
+- `apps/mobile/app/_layout.tsx`
 - `apps/mobile/src/contexts/AuthContext.tsx`
 - `apps/mobile/src/services/api.ts`
 - `orquestra-de-prompts/sprint-pre-lancamento/relatorios/RELATORIO-08.md` *(este arquivo)*

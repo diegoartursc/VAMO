@@ -1,7 +1,7 @@
 /**
  * Central de notificações in-app.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
     View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl,
 } from 'react-native';
@@ -35,6 +35,8 @@ export default function NotificationsCenterScreen() {
     const [refreshing, setRefreshing] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [markingAll, setMarkingAll] = useState(false);
+    const requestIdRef = useRef(0);
+    const loadingMoreRef = useRef(false);
 
     const load = useCallback(async (nextPage: number, mode: 'replace' | 'append' | 'refresh') => {
         if (!accessToken) {
@@ -44,25 +46,43 @@ export default function NotificationsCenterScreen() {
             setRefreshing(false);
             return;
         }
-        if (mode === 'append') setLoadingMore(true);
-        else if (mode === 'refresh') setRefreshing(true);
-        else setLoading(true);
+        if (mode === 'append') {
+            if (loadingMoreRef.current) return;
+            loadingMoreRef.current = true;
+            setLoadingMore(true);
+        } else {
+            requestIdRef.current += 1;
+            loadingMoreRef.current = false;
+            setLoadingMore(false);
+            if (mode === 'refresh') setRefreshing(true);
+            else setLoading(true);
+        }
+        const requestId = requestIdRef.current;
         try {
             const data = await getNotifications(accessToken, nextPage, 20);
-            setItems((prev) => (mode === 'append' ? [...prev, ...data.notifications] : data.notifications));
+            if (requestId !== requestIdRef.current) return;
+            setItems((prev) => {
+                if (mode !== 'append') return data.notifications;
+                const seen = new Set(prev.map((n) => n.id));
+                return [...prev, ...data.notifications.filter((n) => !seen.has(n.id))];
+            });
             setUnreadCount(data.unreadCount);
             setHasMore(data.hasMore);
             setPage(data.page);
         } catch (err: any) {
+            if (requestId !== requestIdRef.current) return;
             await notify({
                 title: 'Couldn\'t load notifications',
                 message: err?.message || 'Please try again.',
                 variant: 'error',
             });
         } finally {
-            setLoading(false);
-            setRefreshing(false);
-            setLoadingMore(false);
+            if (mode === 'append') loadingMoreRef.current = false;
+            if (requestId === requestIdRef.current) {
+                setLoading(false);
+                setRefreshing(false);
+                setLoadingMore(false);
+            }
         }
     }, [accessToken]);
 
@@ -149,7 +169,9 @@ export default function NotificationsCenterScreen() {
                 contentContainerStyle={items.length === 0 ? s.emptyList : s.list}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, 'refresh')} tintColor={theme.colors.primary} />}
                 onEndReached={() => {
-                    if (hasMore && !loadingMore) load(page + 1, 'append');
+                    if (hasMore && !loadingMoreRef.current && !loading && !refreshing) {
+                        load(page + 1, 'append');
+                    }
                 }}
                 onEndReachedThreshold={0.4}
                 ListEmptyComponent={(

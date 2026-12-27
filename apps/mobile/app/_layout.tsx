@@ -6,13 +6,27 @@ import { FavoriteAnimationProvider } from '../src/components/providers/FavoriteA
 import { NotificationProvider } from '../src/components/providers/NotificationProvider';
 import { FavoritesProvider } from '../src/hooks/useFavorites';
 import { CartProvider } from '../src/hooks/useCart';
-import { AuthProvider } from '../src/contexts/AuthContext';
+import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
 import { VamoConfirmHost } from '../src/components/common/VamoConfirmHost';
+import { TermsReacceptGate } from '../src/components/legal/TermsReacceptGate';
 import { startWebAnalytics, trackPageView } from '../src/services/webAnalytics';
 import { routeFromSegments } from '../src/services/webAnalyticsEvents';
 
 // Visitas e cliques no painel Analytics da Vercel (só no navegador).
 startWebAnalytics();
+
+/** Gate inside VamoConfirmHost so confirm()/notify() paint above the terms overlay. */
+function TermsReacceptHost() {
+    const { accessToken, logout, needsTermsReaccept, markTermsAccepted } = useAuth();
+    return (
+        <TermsReacceptGate
+            visible={needsTermsReaccept}
+            accessToken={accessToken}
+            onAccepted={markTermsAccepted}
+            onLogout={logout}
+        />
+    );
+}
 
 /** Conta uma visita a cada troca de página. Não desenha nada. */
 function PageViewTracker() {
@@ -82,6 +96,7 @@ export default function RootLayout() {
                                     <Stack.Screen name="help/index" />
                                     <Stack.Screen name="help/contact-support" />
                                 </Stack>
+                                <TermsReacceptHost />
                             </VamoConfirmHost>
                         </FavoriteAnimationProvider>
                     </NotificationProvider>

@@ -29,7 +29,6 @@ import {
 } from '../utils/secureSession';
 import { setAuthRefresher, setOnUnauthorized, getTravelerTermsVersion } from '../services/api';
 import { LEGAL_VERSION } from '@vamo/shared/legal';
-import { TermsReacceptGate } from '../components/legal/TermsReacceptGate';
 
 /** Lê o travelerId do access token sem validar a assinatura. Só decide se o 401 ainda é da sessão atual. */
 function travelerIdFromAccessToken(token: string): string | null {
@@ -95,6 +94,9 @@ interface AuthContextType {
      *  Não toca no backend — chame o endpoint apropriado antes e passe o
      *  retorno aqui para refletir na UI sem precisar de re-login. */
     updateUser: (patch: Partial<AuthUser>) => void;
+    /** True when the signed-in traveler must accept the current LEGAL_VERSION. */
+    needsTermsReaccept: boolean;
+    markTermsAccepted: (version: string) => void;
 }
 
 // ─── Context ───────────────────────────────────────────────────
@@ -290,6 +292,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
     }, [logout]);
 
+    const markTermsAccepted = useCallback((version: string) => {
+        setTermsVersion(version);
+        setUser((current) => (current ? { ...current, termsVersion: version } : current));
+    }, []);
+
     return (
         <AuthContext.Provider value={{
             user,
@@ -300,17 +307,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             register,
             logout,
             updateUser,
+            needsTermsReaccept: !!user && termsVersion !== LEGAL_VERSION,
+            markTermsAccepted,
         }}>
             {children}
-            <TermsReacceptGate
-                visible={!!user && termsVersion !== LEGAL_VERSION}
-                accessToken={accessToken}
-                onAccepted={(version) => {
-                    setTermsVersion(version);
-                    setUser((current) => (current ? { ...current, termsVersion: version } : current));
-                }}
-                onLogout={logout}
-            />
         </AuthContext.Provider>
     );
 }

@@ -2,8 +2,8 @@
  * Barreira de re-aceite quando LEGAL_VERSION mudou.
  * Cobre o app inteiro, inclusive o checkout. Sem Alert.alert.
  */
-import React, { useState } from 'react';
-import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, BackHandler } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { LEGAL_VERSION, LEGAL_LAST_UPDATED } from '@vamo/shared/legal';
 import { theme } from '../../theme/theme';
@@ -60,8 +60,21 @@ export function TermsReacceptGate({
         if (ok) await onLogout();
     };
 
+    const showing = visible && !readingLegal;
+
+    useEffect(() => {
+        if (!showing) return;
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            void decline();
+            return true;
+        });
+        return () => sub.remove();
+    }, [showing]);
+
+    if (!showing) return null;
+
     return (
-        <Modal visible={visible && !readingLegal} animationType="fade" transparent onRequestClose={decline}>
+        <View style={s.overlay} pointerEvents="auto">
             <View style={s.backdrop}>
                 <View style={s.card} accessibilityViewIsModal>
                     <Text style={s.kicker}>Updated {LEGAL_LAST_UPDATED}</Text>
@@ -97,11 +110,16 @@ export function TermsReacceptGate({
                     />
                 </View>
             </View>
-        </Modal>
+        </View>
     );
 }
 
 const s = StyleSheet.create({
+    overlay: {
+        ...StyleSheet.absoluteFillObject,
+        zIndex: 8000,
+        ...(Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null),
+    },
     backdrop: {
         flex: 1,
         backgroundColor: 'rgba(16,32,64,0.55)',
