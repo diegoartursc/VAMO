@@ -109,6 +109,25 @@ test('reembolso: total avisa fim do acesso, parcial mantém; valor em unidades d
     assert.ok(last().html.includes('https://app.exemplo.test/my-trips'));
 });
 
+test('alerta needs_attention ao admin: inglês, HTML escapado e sem lançar', async () => {
+    const m = await load();
+    const ok = await m.sendPaymentNeedsAttentionEmail({
+        saleId: 's_<1>',
+        paymentIntentId: 'pi_<x>',
+        refundId: 're_<y>',
+        itineraryTitle: 'Kyoto <script>',
+        reason: 'Refund failed <b>',
+        details: 'card <expired>',
+    });
+    assert.equal(ok, true);
+    assert.equal(last().to, 'admin@exemplo.test');
+    assert.match(last().subject, /Payment needs attention/);
+    assert.ok(!last().html.includes('<script>'));
+    assert.ok(last().html.includes('Kyoto &lt;script&gt;'));
+    assert.ok(last().html.includes('Refund failed &lt;b&gt;'));
+    assert.match(last().text, /needs a manual check/);
+});
+
 test('contato público: rodapé e respostas vão para o e-mail oficial, não para a conta SMTP', async () => {
     const m = await load();
     await m.sendPasswordChangedEmail({ to: 'a@x.test', name: 'Ana', changedAt: new Date('2026-12-21T12:00:00Z') });

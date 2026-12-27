@@ -9,7 +9,7 @@ import { sendPurchaseConfirmationEmail, sendCreatorSaleEmail, sendPurchaseAutoRe
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
 import { normalizeSaleCurrency, stripeUnitAmount } from '../lib/saleCurrency';
 import { buildSaleAmounts, hasActiveAccess, ACTIVE_SALE_WHERE, PAYMENT_STATUS } from '../lib/money';
-import { beginStripeEvent, finishStripeEvent, applyPostSaleEvent } from '../lib/paymentEvents';
+import { beginStripeEvent, finishStripeEvent, applyPostSaleEvent, notifyAdminNeedsAttention } from '../lib/paymentEvents';
 
 const router = Router();
 
@@ -33,7 +33,11 @@ export class PaymentVerificationPendingError extends Error {
 }
 
 export class PurchaseBlockedError extends Error {
-    constructor(message: string, public readonly refunded: boolean) {
+    constructor(
+        message: string,
+        public readonly refunded: boolean,
+        public readonly refundFailedDefinitively = false,
+    ) {
         super(message);
         this.name = 'PurchaseBlockedError';
     }
@@ -76,14 +80,15 @@ export async function refundPaymentIntentIfNeeded(
     stripe: Stripe,
     paymentIntentId: string,
     reason: string,
-): Promise<{ refunded: boolean; newlyCreated: boolean; pending: boolean }> {
+): Promise<{ refunded: boolean; newlyCreated: boolean; pending: boolean; failed: boolean }> {
     try {
         // SEC-12: compara VALORES. Um refund parcial (até de 1 centavo) não
-        // significa devolução total; refund que falhou não conta.
+        // significa devolução total; refund que falhou ou foi cancelado não conta.
         const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
         const total = (pi as any).amount_received || pi.amount || 0;
         let committed = 0;
         let pendingAmount = 0;
+        let failedCount = 0;
         let startingAfter: string | undefined;
         for (let page = 0; page < 10; page++) {
             const list = await stripe.refunds.list({ payment_intent: paymentIntentId, limit: 100, ...(startingAfter ? { starting_after: startingAfter } : {}) });
@@ -91,16 +96,22 @@ export async function refundPaymentIntentIfNeeded(
                 if (r.status === 'succeeded' || r.status === 'pending' || r.status === 'requires_action') {
                     committed += r.amount || 0;
                     if (r.status !== 'succeeded') pendingAmount += r.amount || 0;
+                } else if (r.status === 'failed' || r.status === 'canceled') {
+                    failedCount += 1;
                 }
             }
             if (!list.has_more || list.data.length === 0) break;
             startingAfter = list.data[list.data.length - 1].id;
         }
         const remaining = total - committed;
-        if (remaining <= 0) return { refunded: true, newlyCreated: false, pending: pendingAmount > 0 };
+        if (remaining <= 0) return { refunded: true, newlyCreated: false, pending: pendingAmount > 0, failed: false };
 
         // A chave inclui o já devolvido: chamadas concorrentes no mesmo estado
         // caem na mesma chave; um estado novo gera um refund só do restante.
+        // Refund falho anterior entra na chave para não repetir o objeto falho.
+        const idempotencyKey = failedCount > 0
+            ? `vamo-auto-refund-${paymentIntentId}-${committed}-f${failedCount}`
+            : `vamo-auto-refund-${paymentIntentId}-${committed}`;
         const refund = await stripe.refunds.create(
             {
                 payment_intent: paymentIntentId,
@@ -108,13 +119,17 @@ export async function refundPaymentIntentIfNeeded(
                 reason: 'requested_by_customer',
                 metadata: { vamoReason: reason },
             },
-            { idempotencyKey: `vamo-auto-refund-${paymentIntentId}-${committed}` },
+            { idempotencyKey },
         );
         const replayed = String((refund as any)?.lastResponse?.headers?.['idempotent-replayed'] ?? '') === 'true';
-        return { refunded: true, newlyCreated: !replayed, pending: refund.status !== 'succeeded' || pendingAmount > 0 };
+        // R-09: failed/canceled não é devolução. pending/requires_action é iniciação válida.
+        if (refund.status === 'failed' || refund.status === 'canceled') {
+            return { refunded: false, newlyCreated: !replayed, pending: false, failed: true };
+        }
+        return { refunded: true, newlyCreated: !replayed, pending: refund.status !== 'succeeded' || pendingAmount > 0, failed: false };
     } catch (err: any) {
         console.error('[payments] refund failed for', paymentIntentId, err?.message);
-        return { refunded: false, newlyCreated: false, pending: false };
+        return { refunded: false, newlyCreated: false, pending: false, failed: false };
     }
 }
 
@@ -163,6 +178,16 @@ async function refundDuplicatePayment(
     if (!stripe) return;
     const refund = await refundPaymentIntentIfNeeded(stripe, payment.paymentIntentId, 'duplicate_payment_for_owned_itinerary');
     if (!refund.refunded) {
+        if (refund.failed) {
+            // Falha definitiva: alerta e não pede retry contínuo (a chave de idempotência devolveria o mesmo refund falho).
+            console.error(`[payments][ACTION NEEDED] duplicate payment ${payment.paymentIntentId} refund FAILED; needs manual attention`);
+            await notifyAdminNeedsAttention({
+                paymentIntentId: payment.paymentIntentId,
+                reason: 'Duplicate payment refund failed',
+                details: itineraryTitle,
+            }).catch((e) => console.error('[payments] needs-attention email failed:', e?.message || e));
+            return;
+        }
         // O webhook responde 500 nesse caso e a Stripe tenta de novo (ver stripeWebhookHandler).
         console.error(`[payments][ACTION NEEDED] duplicate payment ${payment.paymentIntentId} was NOT refunded; will retry on webhook redelivery`);
         throw new DuplicateRefundPendingError();
@@ -288,6 +313,18 @@ async function fulfillItineraryPurchase(opts: {
                     'itinerary_paused_or_archived_during_checkout',
                 );
                 refunded = refund.refunded;
+                if (refund.failed) {
+                    await notifyAdminNeedsAttention({
+                        paymentIntentId: payment.paymentIntentId,
+                        itineraryTitle: itinerary.title,
+                        reason: 'Automatic refund failed after itinerary became unavailable',
+                    }).catch((e) => console.error('[payments] needs-attention email failed:', e?.message || e));
+                    throw new PurchaseBlockedError(
+                        'This itinerary became unavailable before your payment was confirmed.',
+                        false,
+                        true,
+                    );
+                }
                 if (refund.newlyCreated) {
                     prisma.traveler
                         .findUnique({ where: { id: travelerId }, select: { email: true, name: true } })
@@ -374,7 +411,20 @@ async function fulfillItineraryPurchase(opts: {
         let refunded = false;
         const stripe = getStripe();
         if (stripe && payment.paymentIntentId) {
-            refunded = (await refundPaymentIntentIfNeeded(stripe, payment.paymentIntentId, 'repurchase_after_payout_needs_support')).refunded;
+            const refund = await refundPaymentIntentIfNeeded(stripe, payment.paymentIntentId, 'repurchase_after_payout_needs_support');
+            refunded = refund.refunded;
+            if (refund.failed) {
+                await notifyAdminNeedsAttention({
+                    saleId: existing.id,
+                    paymentIntentId: payment.paymentIntentId,
+                    reason: 'Repurchase refund failed after a previous payout',
+                }).catch((e) => console.error('[payments] needs-attention email failed:', e?.message || e));
+                throw new PurchaseBlockedError(
+                    'We couldn\'t complete this purchase automatically. Please contact support.',
+                    false,
+                    true,
+                );
+            }
         }
         console.error(`[payments][ACTION NEEDED] recompra da venda ${existing.id} com repasse anterior; pagamento novo ${refunded ? 'estornado' : 'NÃO estornado'}`);
         throw new PurchaseBlockedError(
@@ -732,8 +782,12 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
                         // ficou cobrado sem acesso: responde 500 para a Stripe reenviar o evento
                         // e o estorno ser tentado de novo (é idempotente).
                         if (!err.refunded) {
-                            console.error(`[payments][ACTION NEEDED] ${event.type}: blocked and NOT refunded (session ${session.id}); asking Stripe to retry`);
-                            throw err;
+                            if (err.refundFailedDefinitively) {
+                                console.error(`[payments][ACTION NEEDED] ${event.type}: blocked and refund FAILED (session ${session.id}); waiting for manual attention`);
+                            } else {
+                                console.error(`[payments][ACTION NEEDED] ${event.type}: blocked and NOT refunded (session ${session.id}); asking Stripe to retry`);
+                                throw err;
+                            }
                         }
                         console.warn(`[stripe webhook] ${event.type}: blocked and refunded — ${err.message}`);
                     } else {

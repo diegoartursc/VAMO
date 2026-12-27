@@ -24,7 +24,7 @@ export default function PerfilLayout({ children }: { children: React.ReactNode }
         return (
             <div style={{ minHeight: "100vh", background: "#fafafa" }}>
                 <GlobalHeader variant="solid" />
-                <div style={{ padding: 48, textAlign: "center", color: "#9ca3af" }}>Carregando…</div>
+                <div style={{ padding: 48, textAlign: "center", color: "#9ca3af" }}>Loading…</div>
             </div>
         );
     }

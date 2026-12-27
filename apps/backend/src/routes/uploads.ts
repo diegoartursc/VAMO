@@ -5,7 +5,7 @@ import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { optionalAuthMiddleware, AuthRequest } from '../middleware/auth';
-import { isCloudStorageEnabled, uploadBufferToCloud, contentTypeForFilename, LOCAL_UPLOADS_ROOT } from '../lib/storage';
+import { isCloudStorageEnabled, uploadFileToCloud, contentTypeForFilename, LOCAL_UPLOADS_ROOT } from '../lib/storage';
 import { hasValidFileSignature } from '../lib/file-signature';
 import { uploadGuard, uploadLimits } from '../lib/uploadGuard';
 
@@ -93,6 +93,7 @@ function inferMediaType(mime: string, filename: string): 'image' | 'video' | 'do
 
 function sendUploadError(res: express.Response, err: unknown): boolean {
     if (!err) return false;
+    if (res.headersSent) return true;
     const error = err as Error & { code?: string };
     if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
         res.status(413).json({ error: 'File is too large.' });
@@ -128,8 +129,9 @@ async function removeTemp(files: Express.Multer.File[]): Promise<void> {
 
 /**
  * Publica um arquivo já validado e devolve a URL pública final.
- * - Cloud: lê o temporário (um arquivo por vez) e sobe para o Supabase Storage.
+ * - Cloud: envia o temporário em stream (um arquivo por vez) ao Supabase Storage.
  * - Disco: move o temporário para public/uploads/itineraries.
+ * O temporário some no `finally` da rota, inclusive em erro.
  */
 async function persistUploadedFile(
     req: express.Request,
@@ -145,9 +147,8 @@ async function persistUploadedFile(
         const host = `${req.protocol}://${req.get('host')}`;
         return { url: `${host}/uploads/itineraries/${filename}`, filename };
     }
-    const buffer = await fs.promises.readFile(file.path);
     const contentType = contentTypeForFilename(file.originalname, file.mimetype);
-    const { url } = await uploadBufferToCloud(buffer, `itineraries/${filename}`, contentType);
+    const { url } = await uploadFileToCloud(file.path, `itineraries/${filename}`, contentType);
     return { url, filename };
 }
 

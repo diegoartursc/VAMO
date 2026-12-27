@@ -9,6 +9,8 @@ import { signDocRefs, signedDocUrl } from '../lib/privateDocs';
 import prisma from '../lib/prisma';
 import { sendItineraryApprovedEmail, sendItineraryRejectedEmail, sendCreatorApprovedEmail } from '../lib/mailer';
 import { recalculateItineraryAndCreatorRating } from './reviews';
+import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { payoutDueCents } from '../lib/money';
 
 const router = Router();
 
@@ -346,27 +348,43 @@ router.get('/sales', verifyAdmin, async (_req: Request, res: Response) => {
             take: 500,
             select: {
                 id: true, price: true, commission: true, createdAt: true, purchaseData: true,
+                paidAmountCents: true, paidCurrency: true, paymentStatus: true, creatorEarningCents: true,
+                refundedCents: true, disputeStatus: true, disputeLostCents: true, payoutReversedCents: true,
                 traveler: { select: { name: true, email: true } },
                 itinerary: { select: { id: true, title: true, currency: true, creator: { select: { traveler: { select: { name: true } } } } } },
             },
         });
         res.json(sales.map((s) => {
             const payment = (s.purchaseData as any)?.payment || {};
+            const paidCents = s.paidAmountCents ?? Math.round(s.price * 100);
+            const refundedCents = s.refundedCents ?? 0;
+            const disputeLostCents = s.disputeLostCents ?? 0;
+            const lostCents = Math.min(paidCents, Math.max(0, refundedCents + disputeLostCents));
+            const netCollectedCents = paidCents - lostCents;
+            const commissionCents = Math.round(s.commission * 100);
             return {
                 id: s.id,
                 createdAt: s.createdAt,
                 price: s.price,
                 commission: s.commission,
-                net: s.price - s.commission,
-                currency: s.itinerary.currency,
+                // `net` continua sendo o valor do roteirista (o painel soma como "A repassar").
+                net: payoutDueCents(s) / 100,
+                gross: paidCents / 100,
+                netCollected: netCollectedCents / 100,
+                netAfterCommission: Math.max(0, netCollectedCents - commissionCents) / 100,
+                currency: String(s.paidCurrency || payment.currency || s.itinerary.currency || BASE_CURRENCY).toUpperCase(),
                 itineraryId: s.itinerary.id,
                 itineraryTitle: s.itinerary.title,
                 creatorName: s.itinerary.creator?.traveler?.name ?? null,
                 buyerName: s.traveler.name,
                 buyerEmail: s.traveler.email,
                 provider: payment.provider ?? null,
-                paymentStatus: payment.paymentStatus ?? null,
-                amountPaid: payment.amountTotal ?? null,
+                paymentStatus: s.paymentStatus ?? payment.paymentStatus ?? null,
+                amountPaid: paidCents / 100,
+                refundedCents,
+                disputeStatus: s.disputeStatus ?? null,
+                disputeLostCents,
+                payoutReversedCents: s.payoutReversedCents ?? 0,
             };
         }));
     } catch (error) {

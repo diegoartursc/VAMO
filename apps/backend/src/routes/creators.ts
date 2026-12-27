@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { Router } from '../lib/router';
-import { earningOf, summarizeEarnings } from '../lib/money';
+import { earningOf, saleCurrencyOf, summarizeEarnings, summarizeEarningsByCurrency } from '../lib/money';
 import type Stripe from 'stripe';
 import prisma from '../lib/prisma';
 import { travelerAuthMiddleware, TravelerAuthRequest } from '../middleware/traveler-auth';
@@ -161,7 +161,7 @@ router.get('/me/earnings', travelerAuthMiddleware, async (req: TravelerAuthReque
                         id: true,
                         title: true,
                         sales: {
-                            select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true, paidCurrency: true },
+                            select: { id: true, price: true, commission: true, createdAt: true, payoutTransferredAt: true, paidAmountCents: true, creatorEarningCents: true, refundedCents: true, disputeLostCents: true, paymentStatus: true, paidCurrency: true, purchaseData: true },
                             orderBy: { createdAt: 'desc' },
                         },
                     },
@@ -186,7 +186,7 @@ router.get('/me/earnings', travelerAuthMiddleware, async (req: TravelerAuthReque
                 platformFee: sale.commission,
                 // Ganho de 80% congelado na venda, proporcional ao que não foi devolvido (SEC-11/13).
                 estimatedPayout: e.amount,
-                currency: (sale.paidCurrency || BASE_CURRENCY).toUpperCase(),
+                currency: saleCurrencyOf(sale).toUpperCase(),
                 status: e.status,
                 releaseDate: e.releaseAt.toISOString(),
             };
@@ -194,16 +194,23 @@ router.get('/me/earnings', travelerAuthMiddleware, async (req: TravelerAuthReque
 
         // Uma conta só (lib/money.ts): pendente = dentro dos 7 dias; disponível = liberado e
         // ainda não enviado; pago = já transferido. A tabela creator_balances não é usada.
-        const totals = summarizeEarnings(allSales.map((x) => x.sale), now);
+        const salesForTotals = allSales.map((x) => x.sale);
+        const totalsByCurrency = summarizeEarningsByCurrency(salesForTotals, now);
+        const currencies = Object.keys(totalsByCurrency);
+        const summaryCurrency = totalsByCurrency[BASE_CURRENCY]
+            ? BASE_CURRENCY
+            : (currencies[0] || BASE_CURRENCY);
+        const totals = totalsByCurrency[summaryCurrency] || summarizeEarnings(salesForTotals, now);
         res.json({
             summary: {
-                currency: BASE_CURRENCY,
+                currency: summaryCurrency,
                 availableBalance: totals.available,
                 pendingBalance: totals.pending,
                 nextPayoutDate: totals.nextReleaseAt ?? undefined,
                 totalEarned: totals.totalEarned,
                 paidOut: totals.paidOut,
                 payoutAccountStatus: creator.stripeAccountId ? 'pending' : 'not_started',
+                totalsByCurrency,
             },
             transactions,
         });

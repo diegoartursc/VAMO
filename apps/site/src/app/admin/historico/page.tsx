@@ -15,20 +15,20 @@ function HistoryContent() {
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Histórico</h1>
-                    <p className="dash-subtitle">Decisões de moderação dos roteiros (aprovados, publicados e rejeitados).</p>
+                    <h1 className="dash-title">History</h1>
+                    <p className="dash-subtitle">Itinerary moderation decisions (approved, published and rejected).</p>
                 </div>
             </header>
-            {loading ? <div style={{ color: "#5A6B8C" }}>Carregando…</div> : decided.length === 0 ? (
-                <div style={{ background: "#fff", borderRadius: 18, padding: 40, border: "1px solid rgba(226,232,240,0.7)", textAlign: "center", color: "#98989D" }}>Nenhuma decisão ainda.</div>
+            {loading ? <div style={{ color: "#5A6B8C" }}>Loading…</div> : decided.length === 0 ? (
+                <div style={{ background: "#fff", borderRadius: 18, padding: 40, border: "1px solid rgba(226,232,240,0.7)", textAlign: "center", color: "#98989D" }}>No decisions yet.</div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {decided.map(i => (
                         <Link key={i.id} href={`/admin/roteiros/${i.id}`} style={{ background: "#fff", borderRadius: 14, padding: "14px 18px", border: "1px solid rgba(226,232,240,0.7)", display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
                             <span style={{ padding: "2px 8px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: `${STATUS_COLOR[i.status as Status]}14`, color: STATUS_COLOR[i.status as Status] }}>{STATUS_LABEL[i.status as Status]}</span>
                             <span style={{ flex: 1, color: "#1A3263", fontWeight: 600, fontSize: 14 }}>{i.title}</span>
-                            {i.approvalNote && <span style={{ fontSize: 12, color: "#DC2626", maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Motivo: {i.approvalNote}</span>}
-                            <span style={{ fontSize: 12, color: "#98989D" }}>{new Date(i.when).toLocaleDateString("en-US")}</span>
+                            {i.approvalNote && <span style={{ fontSize: 12, color: "#DC2626", maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Reason: {i.approvalNote}</span>}
+                            <span style={{ fontSize: 12, color: "#98989D" }}>{new Date(i.when).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}</span>
                         </Link>
                     ))}
                 </div>

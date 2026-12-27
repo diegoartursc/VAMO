@@ -24,9 +24,20 @@ jobs:
       - name: Prisma client
         working-directory: apps/backend
         run: npx prisma generate
+      - name: Typecheck (backend)
+        working-directory: apps/backend
+        run: npx tsc --noEmit
+      - name: Typecheck (site)
+        working-directory: apps/site
+        run: npx tsc --noEmit
+      - name: Shared (regras de negócio)
+        run: npx tsx --test $(find packages/shared -name '*.test.ts')
       - name: Backend (segurança + regras de negócio)
         working-directory: apps/backend
         run: npx tsx --import ./src/test/setup.ts --test $(find src -name '*.test.ts')
+      - name: Typecheck (mobile)
+        working-directory: apps/mobile
+        run: npx tsc --noEmit
       - name: App (regras compartilhadas e telas)
         working-directory: apps/mobile
         run: npx tsx --test $(find src app -name "*.test.ts" -o -name "*.test.tsx")

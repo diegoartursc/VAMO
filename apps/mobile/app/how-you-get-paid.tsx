@@ -39,8 +39,8 @@ const BLOCKS: Block[] = [
         icon: 'clock',
         title: 'When you get paid',
         paragraphs: [
-            `Earnings from a sale are released ${PAYOUT_HOLD_DAYS} days after the purchase, which is the length of the refund window in our Refund Policy. This way a refund never takes back money that was already paid out.`,
-            'Released earnings are sent to the bank account you connect, through Stripe.',
+            `Earnings from a sale are released ${PAYOUT_HOLD_DAYS} days after the purchase, which matches the ${PAYOUT_HOLD_DAYS}-day refund window in our Refund Policy. The hold makes it less likely that a refund affects money you already received.`,
+            'Released earnings are sent through Stripe to the bank account you connect. Your bank may take a few business days to show the money.',
         ],
     },
     {
@@ -48,15 +48,17 @@ const BLOCKS: Block[] = [
         title: 'Set up your payout account',
         paragraphs: [
             'Go to Creator Portal → Settings → Payouts and balance and tap “Set up payouts”, then follow the steps. Stripe, our payment partner, verifies your identity and bank account. It usually takes about 10 minutes.',
-            'Stripe may ask for tax information (for example a Form W-9 if you are in the United States, or a W-8 form if you are not).',
-            'Until your payout account is set up, your earnings stay on hold and are sent as soon as it is ready. If your country is not supported for automatic payouts yet, contact support and we will arrange it with you.',
+            'Stripe may ask for tax information (for example a Form W-9 if you are in the United States, or a Form W-8BEN if you are not a U.S. person).',
+            'Until your payout account is set up, your earnings stay on hold and are sent once it is ready.',
+            'Live outside the United States? Not every country is supported for payouts yet. Contact support before you publish so we can confirm whether we can pay you.',
         ],
     },
     {
         icon: 'info',
         title: 'Refunds and disputes',
         paragraphs: [
-            'If a buyer is refunded under the Refund Policy (for example the itinerary does not match its listing), the earnings from that sale are reversed. If they were not paid out yet, they are removed from your balance.',
+            'If a buyer is refunded under the Refund Policy (for example the itinerary does not match its listing), the earnings from that sale are reversed. If they were not paid out yet, they are removed from your balance. If they were already paid out, the amount is taken back from your payout account or deducted from future earnings.',
+            'If a buyer disputes the charge with their bank, unpaid earnings from that sale stay on hold until the bank decides. If the dispute is lost, they are reversed.',
             'Complete, accurate itineraries get fewer refunds. Make sure every module you turn on is filled in.',
         ],
     },
@@ -65,7 +67,8 @@ const BLOCKS: Block[] = [
         title: 'Fees and taxes',
         paragraphs: [
             'Card processing fees are charged by Stripe and paid by VAMO out of its commission. They are never deducted from your earnings.',
-            'You are responsible for reporting and paying your own taxes on what you earn. Stripe may send you tax forms (such as a Form 1099) where required. Talk to a tax professional if you are not sure what applies to you.',
+            'You are responsible for reporting and paying your own taxes on what you earn. Where the law requires it, you will receive a tax form (such as a Form 1099) from VAMO or from Stripe on our behalf. You may owe taxes even if you do not receive a form.',
+            'This page is general information, not legal or tax advice. Talk to a tax professional about your situation.',
         ],
     },
 ];

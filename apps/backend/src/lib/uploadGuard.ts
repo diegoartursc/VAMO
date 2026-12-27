@@ -1,8 +1,11 @@
 /**
- * Limites de upload no servidor (SEC-08): tamanho do pedido inteiro, número
- * de arquivos e uploads simultâneos por usuário e no processo. Recusa ANTES de
- * ler o corpo (pelo Content-Length), para nenhum pedido encher a memória.
- * Valores configuráveis por env (testes usam limites pequenos).
+ * Limites de upload no servidor (SEC-08 / R-10): tamanho do pedido inteiro,
+ * número de arquivos, uploads simultâneos e bytes em voo no processo.
+ * Recusa ANTES de ler o corpo (pelo Content-Length), para nenhum pedido
+ * encher a memória. Valores configuráveis por env (testes usam limites pequenos).
+ *
+ * Render Starter tem 512 MB. O default de 4 uploads simultâneos e 128 MiB
+ * em voo deixa folga para o processo, o Prisma e o restante da API.
  */
 import type { Request, Response, NextFunction } from 'express';
 
@@ -18,7 +21,8 @@ export function uploadLimits() {
         maxRequestBytes: num('UPLOAD_MAX_REQUEST_BYTES', 210 * MB),
         maxFiles: num('UPLOAD_MAX_FILES', 10),
         perUser: num('UPLOAD_MAX_CONCURRENT_PER_USER', 2),
-        global: num('UPLOAD_MAX_CONCURRENT', 12),
+        global: num('UPLOAD_MAX_CONCURRENT', 4),
+        maxInflightBytes: num('UPLOAD_MAX_INFLIGHT_BYTES', 128 * MB),
         // Cota por conta (R-U1): pedidos e bytes por hora.
         perHour: num('UPLOAD_MAX_PER_HOUR', 60),
         bytesPerHour: num('UPLOAD_MAX_BYTES_PER_HOUR', 1024 * MB),
@@ -30,6 +34,12 @@ export function uploadLimits() {
 const activeByUser = new Map<string, number>();
 const hourly = new Map<string, { resetAt: number; count: number; bytes: number }>();
 let activeGlobal = 0;
+let activeInflightBytes = 0;
+
+/** Estado atual do guarda — só para testes de estouro/liberação. */
+export function uploadGuardSnapshot() {
+    return { activeGlobal, activeInflightBytes };
+}
 
 /** `maxRequestBytes`: teto do pedido nesta rota (o menor entre ele e o global). */
 export function uploadGuard(opts: { maxRequestBytes?: number } = {}) {
@@ -61,21 +71,34 @@ export function uploadGuard(opts: { maxRequestBytes?: number } = {}) {
             res.set('Retry-After', '5').status(429).json({ error: 'Too many uploads at the same time. Please wait a moment.' });
             return;
         }
+        // Pedido sozinho maior que o orçamento nunca cabe; excesso concorrente espera.
+        if (length > limits.maxInflightBytes) {
+            res.set('Connection', 'close').status(413).json({ error: 'Upload is too large.' });
+            return;
+        }
+        if (activeInflightBytes + length > limits.maxInflightBytes) {
+            res.set('Retry-After', '5').status(429).json({ error: 'Too many uploads at the same time. Please wait a moment.' });
+            return;
+        }
         usage.count++;
         usage.bytes += length;
         activeByUser.set(key, (activeByUser.get(key) || 0) + 1);
         activeGlobal++;
+        activeInflightBytes += length;
         let released = false;
         const release = () => {
             if (released) return;
             released = true;
             activeGlobal = Math.max(0, activeGlobal - 1);
+            activeInflightBytes = Math.max(0, activeInflightBytes - length);
             const left = (activeByUser.get(key) || 1) - 1;
             if (left <= 0) activeByUser.delete(key); else activeByUser.set(key, left);
         };
         res.on('finish', release);
         res.on('close', release);
+        res.on('error', release);
         req.on('aborted', release);
+        req.on('error', release);
         const timer = setTimeout(() => {
             if (!res.headersSent) res.set('Connection', 'close').status(408).json({ error: 'Upload took too long.' });
             req.destroy();
@@ -83,6 +106,11 @@ export function uploadGuard(opts: { maxRequestBytes?: number } = {}) {
         }, limits.timeoutMs);
         timer.unref?.();
         res.on('close', () => clearTimeout(timer));
-        next();
+        try {
+            next();
+        } catch (err) {
+            release();
+            throw err;
+        }
     };
 }

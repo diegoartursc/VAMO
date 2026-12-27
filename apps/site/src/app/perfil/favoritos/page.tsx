@@ -21,13 +21,13 @@ export default function FavoritosPage() {
     useEffect(() => {
         const token = localStorage.getItem("vamo_access_token");
         if (!token) {
-            setError("Entre para ver seus favoritos.");
+            setError("Sign in to view your favorites.");
             setItems([]);
             return;
         }
         fetch(`${API_BASE_URL}/saved-items`, { headers: { Authorization: `Bearer ${token}` } })
             .then(async (res) => {
-                if (!res.ok) throw new Error("Não foi possível carregar os favoritos.");
+                if (!res.ok) throw new Error("Unable to load favorites.");
                 return res.json();
             })
             .then(async (data) => {
@@ -41,29 +41,29 @@ export default function FavoritosPage() {
                 setItems(rows.filter((row) => row !== null) as SavedItinerary[]);
             })
             .catch((cause) => {
-                setError(cause instanceof Error ? cause.message : "Não foi possível carregar os favoritos.");
+                setError(cause instanceof Error ? cause.message : "Unable to load favorites.");
                 setItems([]);
             });
     }, []);
 
-    if (items === null) return <p style={{ color: "#6b7280" }}>Carregando favoritos…</p>;
+    if (items === null) return <p style={{ color: "#6b7280" }}>Loading favorites…</p>;
     if (error) return <p style={{ color: "#b91c1c" }}>{error}</p>;
     if (items.length === 0) {
         return (
             <EmptyState
-                title="Seus favoritos"
-                subtitle="Roteiros salvos pra depois aparecem aqui."
+                title="Your favorites"
+                subtitle="Itineraries saved for later appear here."
                 emoji="❤️"
                 ctaHref="/criadores"
-                ctaLabel="Explorar roteiros"
-                description="Quando você curtir um roteiro durante a navegação, ele entra direto nessa lista."
+                ctaLabel="Explore itineraries"
+                description="When you favorite an itinerary while browsing, it appears in this list."
             />
         );
     }
 
     return (
         <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, margin: "16px 0 24px" }}>Seus favoritos</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 700, margin: "16px 0 24px" }}>Your favorites</h1>
             <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
                 {items.map((item) => (
                     <li key={item.id} style={{ background: "#fff", borderRadius: 16, padding: 16, border: "1px solid rgba(0,0,0,0.06)" }}>

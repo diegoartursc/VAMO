@@ -8,9 +8,9 @@ import { BASE_CURRENCY_SYMBOL, BASE_LOCALE } from "@vamo/shared/itinerary";
 
 function getGreeting() {
     const h = new Date().getHours();
-    if (h < 12) return "Bom dia";
-    if (h < 18) return "Boa tarde";
-    return "Boa noite";
+    if (h < 12) return "Good morning";
+    if (h < 18) return "Good afternoon";
+    return "Good evening";
 }
 
 function formatCurrency(value: number) {
@@ -19,12 +19,12 @@ function formatCurrency(value: number) {
 }
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-    ACTIVE:         { label: "Ativo",       color: "#28C9BF", bg: "rgba(40,201,191,0.1)"  },
-    APPROVED:       { label: "Aprovado",    color: "#16A34A", bg: "rgba(34,197,94,0.1)"   },
-    PENDING_REVIEW: { label: "Em análise",  color: "#D97706", bg: "rgba(245,158,11,0.1)"  },
-    DRAFT:          { label: "Rascunho",    color: "#64748B", bg: "rgba(100,116,139,0.1)" },
-    PAUSED:         { label: "Pausado",     color: "#F59E0B", bg: "rgba(245,158,11,0.1)"  },
-    REJECTED:       { label: "Rejeitado",   color: "#DC2626", bg: "rgba(239,68,68,0.1)"   },
+    ACTIVE:         { label: "Active",       color: "#28C9BF", bg: "rgba(40,201,191,0.1)"  },
+    APPROVED:       { label: "Approved",    color: "#16A34A", bg: "rgba(34,197,94,0.1)"   },
+    PENDING_REVIEW: { label: "Pending review",  color: "#D97706", bg: "rgba(245,158,11,0.1)"  },
+    DRAFT:          { label: "Draft",    color: "#64748B", bg: "rgba(100,116,139,0.1)" },
+    PAUSED:         { label: "Paused",     color: "#F59E0B", bg: "rgba(245,158,11,0.1)"  },
+    REJECTED:       { label: "Rejected",   color: "#DC2626", bg: "rgba(239,68,68,0.1)"   },
 };
 
 /* ── SVG Icons ── */
@@ -78,7 +78,7 @@ export default function DashboardPage() {
         })();
     }, []);
 
-    const firstName = session?.employee?.name?.split(" ")[0] || "Criador";
+    const firstName = session?.employee?.name?.split(" ")[0] || "Creator";
     const activePackages = packages.filter(p => ["ACTIVE","active","APPROVED","PENDING_REVIEW"].includes(p.status));
     const totalRevenue   = sales.reduce((s, v) => s + (v.totalPrice || 0), 0);
     const avgRating      = packages.filter(p => p.rating).length > 0
@@ -94,25 +94,25 @@ export default function DashboardPage() {
 
     const statCards = [
         {
-            icon: Ic.bag, label: "Roteiros Ativos",
+            icon: Ic.bag, label: "Active Itineraries",
             value: loading ? "—" : String(activePackages.length),
             sub:   loading ? "" : `${packages.length} no total`,
             color: "#28C9BF", iconColor: "#28C9BF", iconBg: "rgba(40,201,191,0.1)",
         },
         {
-            icon: Ic.sales, label: "Vendas Totais",
+            icon: Ic.sales, label: "Total Sales",
             value: loading ? "—" : String(sales.length),
-            sub:   loading ? "" : formatCurrency(totalRevenue) + " em receita",
+            sub:   loading ? "" : formatCurrency(totalRevenue) + "in revenue",
             color: "#6366F1", iconColor: "#6366F1", iconBg: "rgba(99,102,241,0.08)",
         },
         {
-            icon: Ic.star, label: "Avaliação Média",
+            icon: Ic.star, label: "Average Rating",
             value: loading ? "—" : avgRating != null ? avgRating.toFixed(1) : "—",
-            sub:   "de 5.0",
+            sub:   "out of 5.0",
             color: "#F59E0B", iconColor: "#F59E0B", iconBg: "rgba(245,158,11,0.08)",
         },
         {
-            icon: Ic.check, label: "Qualidade Média",
+            icon: Ic.check, label: "Average Quality",
             value: loading ? "—" : `${avgQuality}%`,
             sub:   "Quality Score",
             color: "#10B981", iconColor: "#10B981", iconBg: "rgba(16,185,129,0.08)",
@@ -147,7 +147,7 @@ export default function DashboardPage() {
                             {loading ? "..." : firstName}
                         </h1>
                         <p style={{ fontSize: 15, color: "rgba(255,255,255,0.55)", fontWeight: 500, margin: "0 0 28px", maxWidth: 420, lineHeight: 1.6 }}>
-                            Gerencie seus roteiros, acompanhe vendas e expanda seu alcance como criador de viagens.
+                            Manage your itineraries, track sales and grow your reach as a travel creator.
                         </p>
                         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                             <Link href="/dashboard/roteiro/novo" style={{
@@ -157,7 +157,7 @@ export default function DashboardPage() {
                                 color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none",
                                 boxShadow: "0 4px 16px rgba(40,201,191,0.4)",
                             }}>
-                                {Ic.plus} Novo Roteiro
+                                {Ic.plus} New Itinerary
                             </Link>
                             <Link href="/dashboard/roteiros" style={{
                                 display: "inline-flex", alignItems: "center", gap: 7,
@@ -166,7 +166,7 @@ export default function DashboardPage() {
                                 color: "rgba(255,255,255,0.85)", fontWeight: 600, fontSize: 14, textDecoration: "none",
                                 backdropFilter: "blur(8px)",
                             }}>
-                                Ver Roteiros {Ic.arrow}
+                                View Itineraries {Ic.arrow}
                             </Link>
                         </div>
                     </div>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                                 }}>
                                     <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#F59E0B" }} />
                                     <span style={{ fontSize: 13, fontWeight: 700, color: "#FDE68A" }}>
-                                        {pending} em análise
+                                        {pending} pending review
                                     </span>
                                 </div>
                             )}
@@ -196,7 +196,7 @@ export default function DashboardPage() {
                                 }}>
                                     <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#28C9BF" }} />
                                     <span style={{ fontSize: 13, fontWeight: 700, color: "#6EE7E7" }}>
-                                        {activePackages.length} ativo{activePackages.length > 1 ? "s" : ""}
+                                        {activePackages.length} active{activePackages.length > 1 ? "s" : ""}
                                     </span>
                                 </div>
                             )}
@@ -206,7 +206,7 @@ export default function DashboardPage() {
             </div>
 
             {/* ═══ STAT CARDS ═══ */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16, marginBottom: 24 }}>
+            <div className="creator-overview-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16, marginBottom: 24 }}>
                 {statCards.map((s) => (
                     <div key={s.label}
                         style={{
@@ -241,7 +241,7 @@ export default function DashboardPage() {
             </div>
 
             {/* ═══ BOTTOM: TABELA + AÇÕES ═══ */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20 }}>
+            <div className="creator-overview-body" style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 20 }}>
 
                 {/* Tabela de roteiros */}
                 <div style={{
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                     overflow: "hidden",
                 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid rgba(226,232,240,0.5)" }}>
-                        <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: 0 }}>Seus Roteiros</h3>
+                        <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: 0 }}>Your Itineraries</h3>
                         <Link href="/dashboard/roteiro/novo" style={{
                             display: "inline-flex", alignItems: "center", gap: 6,
                             padding: "8px 16px", borderRadius: 10,
@@ -259,7 +259,7 @@ export default function DashboardPage() {
                             color: "#fff", fontWeight: 700, fontSize: 13, textDecoration: "none",
                             boxShadow: "0 2px 8px rgba(40,201,191,0.3)",
                         }}>
-                            {Ic.plus} Novo
+                            {Ic.plus} New
                         </Link>
                     </div>
 
@@ -269,7 +269,7 @@ export default function DashboardPage() {
                         padding: "10px 24px", background: "#F8FAFC",
                         borderBottom: "1px solid rgba(226,232,240,0.5)",
                     }}>
-                        {["Roteiro", "Status", "Preço", "Score", ""].map(h => (
+                        {["Itinerary", "Status", "Price", "Score", ""].map(h => (
                             <div key={h} style={{ fontSize: 11, fontWeight: 700, color: "#94A3B8", letterSpacing: "0.5px", textTransform: "uppercase" }}>{h}</div>
                         ))}
                     </div>
@@ -283,7 +283,7 @@ export default function DashboardPage() {
                     ) : packages.length === 0 ? (
                         <div style={{ textAlign: "center", padding: "48px 24px" }}>
                             <div style={{ fontSize: 13, color: "#94A3B8", marginBottom: 14, lineHeight: 1.6 }}>
-                                Nenhum roteiro ainda.<br />Crie seu primeiro itinerário.
+                                No itineraries yet.<br />Create your first itinerary.
                             </div>
                             <Link href="/dashboard/roteiro/novo" style={{
                                 display: "inline-flex", alignItems: "center", gap: 6,
@@ -291,7 +291,7 @@ export default function DashboardPage() {
                                 background: "linear-gradient(135deg, #28C9BF, #1FA89F)",
                                 color: "#fff", fontWeight: 700, fontSize: 13, textDecoration: "none",
                             }}>
-                                {Ic.plus} Criar roteiro
+                                {Ic.plus} Create itinerary
                             </Link>
                         </div>
                     ) : (
@@ -370,7 +370,7 @@ export default function DashboardPage() {
                                 fontSize: 13, fontWeight: 600, color: "#28C9BF", textDecoration: "none",
                                 display: "inline-flex", alignItems: "center", gap: 5,
                             }}>
-                                Ver todos os roteiros {Ic.arrow}
+                                View all itineraries {Ic.arrow}
                             </Link>
                         </div>
                     )}
@@ -378,7 +378,7 @@ export default function DashboardPage() {
 
                 {/* Ações Rápidas + Tip */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                    <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: "0 0 2px" }}>Ações Rápidas</h3>
+                    <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: "0 0 2px" }}>Quick Actions</h3>
 
                     <Link href="/dashboard/roteiro/novo" style={{
                         display: "flex", alignItems: "center", gap: 14, padding: "16px 18px",
@@ -392,8 +392,8 @@ export default function DashboardPage() {
                     >
                         <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", flexShrink: 0 }}>{Ic.plus}</div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>Criar Roteiro</div>
-                            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 2 }}>Novo itinerário</div>
+                            <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>Create Itinerary</div>
+                            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginTop: 2 }}>New itinerary</div>
                         </div>
                         <div style={{ color: "rgba(255,255,255,0.65)" }}>{Ic.arrow}</div>
                     </Link>
@@ -410,8 +410,8 @@ export default function DashboardPage() {
                     >
                         <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(26,50,99,0.07)", display: "flex", alignItems: "center", justifyContent: "center", color: "#1A3263", flexShrink: 0 }}>{Ic.map}</div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>Meus Roteiros</div>
-                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Gerenciar tudo</div>
+                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>My Itineraries</div>
+                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Manage all</div>
                         </div>
                         <div style={{ color: "#CBD5E1" }}>{Ic.arrow}</div>
                     </Link>
@@ -428,8 +428,8 @@ export default function DashboardPage() {
                     >
                         <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(99,102,241,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "#6366F1", flexShrink: 0 }}>{Ic.sales}</div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>Minhas Vendas</div>
-                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Histórico financeiro</div>
+                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>My Sales</div>
+                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Financial history</div>
                         </div>
                         <div style={{ color: "#CBD5E1" }}>{Ic.arrow}</div>
                     </Link>
@@ -446,8 +446,8 @@ export default function DashboardPage() {
                     >
                         <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(245,158,11,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "#F59E0B", flexShrink: 0 }}>{Ic.comment}</div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>Comentários</div>
-                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Avaliações dos viajantes</div>
+                            <div style={{ fontSize: 14, fontWeight: 800, color: "#1A3263" }}>Comments</div>
+                            <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Traveler reviews</div>
                         </div>
                         <div style={{ color: "#CBD5E1" }}>{Ic.arrow}</div>
                     </Link>
@@ -460,10 +460,10 @@ export default function DashboardPage() {
                     }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
                             <span style={{ color: "#28C9BF" }}>{Ic.lightning}</span>
-                            <span style={{ fontSize: 11, fontWeight: 800, color: "#1A3263", textTransform: "uppercase", letterSpacing: "0.6px" }}>Dica Pro</span>
+                            <span style={{ fontSize: 11, fontWeight: 800, color: "#1A3263", textTransform: "uppercase", letterSpacing: "0.6px" }}>Pro Tip</span>
                         </div>
                         <p style={{ fontSize: 13, color: "#5A6B8C", lineHeight: 1.55, margin: 0 }}>
-                            Roteiros com score acima de <strong style={{ color: "#1A3263" }}>80%</strong> têm aprovação 3× mais rápida e mais destaque no app.
+                            Itineraries with a score above <strong style={{ color: "#1A3263" }}>80%</strong> are approved 3× faster and get more visibility in the app.
                         </p>
                     </div>
                 </div>

@@ -7,53 +7,53 @@ import { useDollarRate, CURRENCY_RATES_KEY, CurrencyRates, DEFAULT_RATES } from 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333/api";
 
 const CURRENCY_INFO: Record<string, { name: string; emoji: string }> = {
-    AED: { name: "Dirham dos Emirados", emoji: "🇦🇪" },
-    ARS: { name: "Peso Argentino", emoji: "🇦🇷" },
-    AUD: { name: "Dólar Australiano", emoji: "🇦🇺" },
+    AED: { name: "UAE Dirham", emoji: "🇦🇪" },
+    ARS: { name: "Argentine Peso", emoji: "🇦🇷" },
+    AUD: { name: "Australian Dollar", emoji: "🇦🇺" },
     BOB: { name: "Boliviano", emoji: "🇧🇴" },
-    BRL: { name: "Real Brasileiro", emoji: "🇧🇷" },
-    CAD: { name: "Dólar Canadense", emoji: "🇨🇦" },
-    CHF: { name: "Franco Suíço", emoji: "🇨🇭" },
-    CLP: { name: "Peso Chileno", emoji: "🇨🇱" },
-    CNY: { name: "Yuan Chinês", emoji: "🇨🇳" },
-    COP: { name: "Peso Colombiano", emoji: "🇨🇴" },
-    CRC: { name: "Colón Costarriquenho", emoji: "🇨🇷" },
-    CUP: { name: "Peso Cubano", emoji: "🇨🇺" },
-    DOP: { name: "Peso Dominicano", emoji: "🇩🇴" },
-    EGP: { name: "Libra Egípcia", emoji: "🇪🇬" },
+    BRL: { name: "Brazilian Real", emoji: "🇧🇷" },
+    CAD: { name: "Canadian Dollar", emoji: "🇨🇦" },
+    CHF: { name: "Swiss Franc", emoji: "🇨🇭" },
+    CLP: { name: "Chilean Peso", emoji: "🇨🇱" },
+    CNY: { name: "Chinese Yuan", emoji: "🇨🇳" },
+    COP: { name: "Colombian Peso", emoji: "🇨🇴" },
+    CRC: { name: "Costa Rican Colón", emoji: "🇨🇷" },
+    CUP: { name: "Cuban Peso", emoji: "🇨🇺" },
+    DOP: { name: "Dominican Peso", emoji: "🇩🇴" },
+    EGP: { name: "Egyptian Pound", emoji: "🇪🇬" },
     EUR: { name: "Euro", emoji: "🇪🇺" },
-    GBP: { name: "Libra Esterlina", emoji: "🇬🇧" },
-    GTQ: { name: "Quetzal Guatemalteco", emoji: "🇬🇹" },
-    IDR: { name: "Rúpia Indonésia", emoji: "🇮🇩" },
-    INR: { name: "Rúpia Indiana", emoji: "🇮🇳" },
-    JPY: { name: "Iene Japonês", emoji: "🇯🇵" },
-    KES: { name: "Xelim Queniano", emoji: "🇰🇪" },
-    MAD: { name: "Dirham Marroquino", emoji: "🇲🇦" },
-    MXN: { name: "Peso Mexicano", emoji: "🇲🇽" },
-    MYR: { name: "Ringgit Malaio", emoji: "🇲🇾" },
-    NOK: { name: "Coroa Norueguesa", emoji: "🇳🇴" },
-    NZD: { name: "Dólar Neozelandês", emoji: "🇳🇿" },
-    PEN: { name: "Sol Peruano", emoji: "🇵🇪" },
-    PHP: { name: "Peso Filipino", emoji: "🇵🇭" },
-    PYG: { name: "Guarani Paraguaio", emoji: "🇵🇾" },
-    SGD: { name: "Dólar de Singapura", emoji: "🇸🇬" },
-    THB: { name: "Baht Tailandês", emoji: "🇹🇭" },
-    TRY: { name: "Lira Turca", emoji: "🇹🇷" },
-    USD: { name: "Dólar Americano", emoji: "🇺🇸" },
-    UYU: { name: "Peso Uruguaio", emoji: "🇺🇾" },
-    VND: { name: "Dong Vietnamita", emoji: "🇻🇳" },
-    ZAR: { name: "Rand Sul-africano", emoji: "🇿🇦" },
+    GBP: { name: "British Pound", emoji: "🇬🇧" },
+    GTQ: { name: "Guatemalan Quetzal", emoji: "🇬🇹" },
+    IDR: { name: "Indonesian Rupiah", emoji: "🇮🇩" },
+    INR: { name: "Indian Rupee", emoji: "🇮🇳" },
+    JPY: { name: "Japanese Yen", emoji: "🇯🇵" },
+    KES: { name: "Kenyan Shilling", emoji: "🇰🇪" },
+    MAD: { name: "Moroccan Dirham", emoji: "🇲🇦" },
+    MXN: { name: "Mexican Peso", emoji: "🇲🇽" },
+    MYR: { name: "Malaysian Ringgit", emoji: "🇲🇾" },
+    NOK: { name: "Norwegian Krone", emoji: "🇳🇴" },
+    NZD: { name: "New Zealand Dollar", emoji: "🇳🇿" },
+    PEN: { name: "Peruvian Sol", emoji: "🇵🇪" },
+    PHP: { name: "Philippine Peso", emoji: "🇵🇭" },
+    PYG: { name: "Paraguayan Guaraní", emoji: "🇵🇾" },
+    SGD: { name: "Singapore Dollar", emoji: "🇸🇬" },
+    THB: { name: "Thai Baht", emoji: "🇹🇭" },
+    TRY: { name: "Turkish Lira", emoji: "🇹🇷" },
+    USD: { name: "US Dollar", emoji: "🇺🇸" },
+    UYU: { name: "Uruguayan Peso", emoji: "🇺🇾" },
+    VND: { name: "Vietnamese Dong", emoji: "🇻🇳" },
+    ZAR: { name: "South African Rand", emoji: "🇿🇦" },
 };
 
 /** Texto curto: de onde vieram as taxas em uso e quando. */
 function describeRatesMeta(meta: { source: string; fetchedAt: string | null } | null): string {
     if (!meta) return "";
     const when = meta.fetchedAt
-        ? new Date(meta.fetchedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+        ? new Date(meta.fetchedAt).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" })
         : null;
-    if (meta.source.startsWith("api:")) return `Última atualização: ${when}.`;
-    if (meta.source === "admin") return `Última alteração: manual, em ${when}.`;
-    return "Ainda sem cotação do dia: usando as taxas padrão do sistema.";
+    if (meta.source.startsWith("api:")) return `Last updated: ${when}.`;
+    if (meta.source === "admin") return `Last change: manual, on ${when}.`;
+    return "Today's rates are unavailable. Using system defaults.";
 }
 
 // Obter as chaves em ordem alfabética
@@ -107,14 +107,14 @@ export default function ConversaoMoedasPage() {
         });
 
         if (hasError) {
-            setToast({ msg: "Valores inválidos encontrados. Verifique os campos.", type: "error" });
+            setToast({ msg: "Invalid values found. Check the fields.", type: "error" });
             return;
         }
 
         // Persiste primeiro no backend, fonte compartilhada com o mobile.
         try {
             const token = localStorage.getItem("adminToken");
-            if (!token) throw new Error("Sessão de administrador expirada.");
+            if (!token) throw new Error("Administrator session expired.");
             const response = await fetch(`${API}/rates`, {
                 method: "PUT",
                 headers: {
@@ -125,12 +125,12 @@ export default function ConversaoMoedasPage() {
             });
             if (!response.ok) {
                 const body = await response.json().catch(() => null);
-                throw new Error(body?.error || "Não foi possível sincronizar as taxas.");
+                throw new Error(body?.error || "Unable to sync exchange rates.");
             }
         } catch (err) {
             console.warn("[conversao] Não foi possível sincronizar taxas com o backend:", err);
             setToast({
-                msg: err instanceof Error ? err.message : "Não foi possível sincronizar as taxas.",
+                msg: err instanceof Error ? err.message : "Unable to sync exchange rates.",
                 type: "error",
             });
             return;
@@ -143,7 +143,7 @@ export default function ConversaoMoedasPage() {
         }));
 
         setHasChanges(false);
-        setToast({ msg: "Cotações atualizadas com sucesso!", type: "success" });
+        setToast({ msg: "Exchange rates updated!", type: "success" });
     };
 
     // Busca a cotação do dia agora (o servidor já faz isso sozinho 1x por dia).
@@ -151,20 +151,20 @@ export default function ConversaoMoedasPage() {
         setRefreshing(true);
         try {
             const token = localStorage.getItem("adminToken");
-            if (!token) throw new Error("Sessão de administrador expirada.");
+            if (!token) throw new Error("Administrator session expired.");
             const response = await fetch(`${API}/rates/refresh`, {
                 method: "POST",
                 headers: { Authorization: `Bearer ${token}` },
             });
             const body = await response.json().catch(() => null);
-            if (!response.ok || !body?.rates) throw new Error("Não foi possível buscar a cotação agora. As taxas anteriores continuam valendo.");
+            if (!response.ok || !body?.rates) throw new Error("Unable to fetch exchange rates. Previous rates remain in effect.");
             localStorage.setItem(CURRENCY_RATES_KEY, JSON.stringify(body.rates));
             window.dispatchEvent(new CustomEvent("currencyRatesUpdated", {
                 detail: { rates: body.rates, meta: { source: body.source, fetchedAt: body.fetchedAt } },
             }));
-            setToast({ msg: `Cotação do dia aplicada (${body.updated} moedas).`, type: "success" });
+            setToast({ msg: `Daily rates applied (${body.updated} currencies).`, type: "success" });
         } catch (err) {
-            setToast({ msg: err instanceof Error ? err.message : "Falha ao buscar a cotação.", type: "error" });
+            setToast({ msg: err instanceof Error ? err.message : "Unable to fetch exchange rates.", type: "error" });
         } finally {
             setRefreshing(false);
         }
@@ -180,8 +180,8 @@ export default function ConversaoMoedasPage() {
         <div className="dash-container">
             <header className="dash-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                 <div>
-                    <h1 className="dash-title">Conversão de Moedas</h1>
-                    <p className="dash-subtitle">Gerencie as taxas de conversão (para {BASE_CURRENCY}) utilizadas em todo o sistema.</p>
+                    <h1 className="dash-title">Exchange Rates</h1>
+                    <p className="dash-subtitle">Manage exchange rates (to {BASE_CURRENCY}) used throughout the system.</p>
                 </div>
                 {hasChanges && (
                     <button 
@@ -195,7 +195,7 @@ export default function ConversaoMoedasPage() {
                         onMouseDown={e => e.currentTarget.style.transform = "scale(0.97)"}
                         onMouseUp={e => e.currentTarget.style.transform = "scale(1)"}
                     >
-                        Salvar Todas Alterações
+                        Save All Changes
                     </button>
                 )}
             </header>
@@ -206,10 +206,9 @@ export default function ConversaoMoedasPage() {
                 justifyContent: "space-between", flexWrap: "wrap", fontSize: 14, color: "#134E4A",
             }}>
                 <div>
-                    <strong>Atualização automática:</strong> o sistema busca a cotação do dia 1x por dia
-                    (fonte: ExchangeRate-API, com reserva). {describeRatesMeta(meta)}
+                    <strong>Automatic update:</strong> the system fetches rates once a day (source: ExchangeRate-API, with fallback). {describeRatesMeta(meta)}
                     <div style={{ fontSize: 12, color: "#0F766E", marginTop: 4 }}>
-                        Uma correção manual vale até a próxima atualização automática (cerca de 24h).
+                        Manual adjustments last until the next automatic update (about 24 hours).
                     </div>
                 </div>
                 <button
@@ -221,7 +220,7 @@ export default function ConversaoMoedasPage() {
                         opacity: refreshing ? 0.7 : 1,
                     }}
                 >
-                    {refreshing ? "Buscando…" : "Atualizar agora"}
+                    {refreshing ? "Fetching…" : "Update now"}
                 </button>
             </div>
 
@@ -238,11 +237,11 @@ export default function ConversaoMoedasPage() {
 
             <div style={{ background: "#fff", borderRadius: "18px", border: "1px solid rgba(226,232,240,0.7)", overflow: "hidden" }}>
                 <div style={{ display: "grid", gridTemplateColumns: "80px 100px 1fr 150px 120px", gap: 16, padding: "16px 24px", background: "#F8FAFC", borderBottom: "1px solid #E2E8F0", fontSize: 13, fontWeight: 700, color: "#475569" }}>
-                    <div>Bandeira</div>
-                    <div>Sigla</div>
-                    <div>Nome da Moeda</div>
-                    <div>Taxa ({BASE_CURRENCY_SYMBOL})</div>
-                    <div style={{ textAlign: "right" }}>Ações</div>
+                    <div>Flag</div>
+                    <div>Code</div>
+                    <div>Currency Name</div>
+                    <div>Rate ({BASE_CURRENCY_SYMBOL})</div>
+                    <div style={{ textAlign: "right" }}>Actions</div>
                 </div>
 
                 {CURRENCY_KEYS.map(code => {
@@ -289,7 +288,7 @@ export default function ConversaoMoedasPage() {
                                         transition: "all 0.2s"
                                     }}
                                 >
-                                    Salvar
+                                    Save
                                 </button>
                             </div>
                         </div>
@@ -299,7 +298,7 @@ export default function ConversaoMoedasPage() {
             
             <div style={{ marginTop: 24, fontSize: 13, color: "#64748B", display: "flex", gap: 8, alignItems: "center" }}>
                 <span style={{ fontSize: 16 }}>💡</span>
-                <span>As taxas informadas representam o valor de <strong>1 unidade da moeda estrangeira</strong> na moeda base do mercado ({BASE_CURRENCY}). Todos os totais de custo são calculados nessa moeda.</span>
+                <span>The rates represent the value of <strong>1 unit of foreign currency</strong> in the market's base currency ({BASE_CURRENCY}). All cost totals are calculated in this currency.</span>
             </div>
         </div>
     );

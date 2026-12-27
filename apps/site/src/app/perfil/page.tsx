@@ -71,7 +71,7 @@ export default function PerfilPage() {
                                                 : "#2563eb",
                                 }}
                             >
-                                {r === "CREATOR" ? "Criador" : r === "ADMIN" ? "Admin" : "Viajante"}
+                                {r === "CREATOR" ? "Creator" : r === "ADMIN" ? "Admin" : "Traveler"}
                             </span>
                         ))}
                     </div>
@@ -89,14 +89,14 @@ export default function PerfilPage() {
                         fontWeight: 600,
                     }}
                 >
-                    Editar perfil
+                    Edit profile
                 </Link>
             </section>
 
             {/* ── Seções (cards) ── */}
             <section style={{ marginTop: 32 }}>
                 <h2 style={{ fontSize: 14, fontWeight: 700, letterSpacing: 1.2, color: "#6b7280", textTransform: "uppercase", marginBottom: 16 }}>
-                    Minha conta
+                    My account
                 </h2>
                 <div
                     style={{
@@ -107,20 +107,20 @@ export default function PerfilPage() {
                 >
                     <Card
                         href="/perfil/favoritos"
-                        title="Favoritos"
-                        subtitle="Roteiros salvos pra depois"
+                        title="Favorites"
+                        subtitle="Itineraries saved for later"
                         emoji="❤️"
                     />
                     <Card
                         href="/perfil/compras"
-                        title="Minhas compras"
-                        subtitle="Roteiros e pacotes adquiridos"
+                        title="My purchases"
+                        subtitle="Purchased itineraries and packages"
                         emoji="🧳"
                     />
                     <Card
                         href="/criadores"
-                        title="Explorar"
-                        subtitle="Descubra novos roteiros"
+                        title="Explore"
+                        subtitle="Discover new itineraries"
                         emoji="🗺️"
                     />
                 </div>
@@ -129,7 +129,7 @@ export default function PerfilPage() {
             {isCreator ? (
                 <section style={{ marginTop: 40 }}>
                     <h2 style={{ fontSize: 14, fontWeight: 700, letterSpacing: 1.2, color: "#6b7280", textTransform: "uppercase", marginBottom: 16 }}>
-                        Modo criador
+                        Creator mode
                     </h2>
                     <div
                         style={{
@@ -140,21 +140,21 @@ export default function PerfilPage() {
                     >
                         <Card
                             href="/dashboard"
-                            title="Dashboard creator"
-                            subtitle="Estatísticas, vendas, comentários"
+                            title="Creator dashboard"
+                            subtitle="Analytics, sales, reviews"
                             emoji="📊"
                             highlight
                         />
                         <Card
                             href="/dashboard/roteiros"
-                            title="Meus roteiros"
-                            subtitle="Gerencie seus roteiros publicados"
+                            title="My itineraries"
+                            subtitle="Manage your published itineraries"
                             emoji="📍"
                         />
                         <Card
                             href="/dashboard/roteiro/novo"
-                            title="Criar novo roteiro"
-                            subtitle="Comece um roteiro do zero"
+                            title="Create new itinerary"
+                            subtitle="Start an itinerary from scratch"
                             emoji="✨"
                         />
                     </div>
@@ -174,9 +174,9 @@ export default function PerfilPage() {
                     >
                         <div style={{ fontSize: 36 }}>✨</div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontWeight: 700, fontSize: 18 }}>Vire um criador</div>
+                            <div style={{ fontWeight: 700, fontSize: 18 }}>Become a creator</div>
                             <div style={{ color: "#6b7280", marginTop: 4 }}>
-                                Publique seus roteiros e ganhe a cada viajante que escolher você.
+                                Publish your itineraries and earn every time a traveler chooses yours.
                             </div>
                         </div>
                         <Link
@@ -192,7 +192,7 @@ export default function PerfilPage() {
                                 boxShadow: "0 6px 16px rgba(255,56,92,0.3)",
                             }}
                         >
-                            Começar
+                            Get started
                         </Link>
                     </div>
                 </section>

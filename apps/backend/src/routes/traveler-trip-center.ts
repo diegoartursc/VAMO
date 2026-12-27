@@ -5,6 +5,7 @@ import { uploadGuard } from '../lib/uploadGuard';
 import { ACTIVE_SALE_WHERE } from '../lib/money';
 import multer from 'multer';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { travelerAuthMiddleware, TravelerAuthRequest } from '../middleware/traveler-auth';
 import { generatePrivateFileToken, verifyPrivateFileToken } from '../lib/auth';
@@ -40,8 +41,17 @@ const ALLOWED_CATEGORIES = new Set([
 
 type OwnershipResult = { saleId: string };
 
+// Disco (não RAM): até 50 MiB por arquivo. O temporário some no `finally`.
+const TEMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'vamo-trip-uploads-'));
 const privateUpload = multer({
-    storage: multer.memoryStorage(),
+    storage: multer.diskStorage({
+        destination: (_req, _file, cb) => cb(null, TEMP_DIR),
+        filename: (_req, file, cb) => {
+            const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+            const safeExt = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '');
+            cb(null, `trip-${unique}${safeExt}`);
+        },
+    }),
     limits: { fileSize: MAX_FILE_BYTES, files: 1, fields: 5, fieldSize: 4096, parts: 7 },
     fileFilter: (_req, file, cb) => {
         const extension = path.extname(file.originalname).slice(1).toLowerCase();
@@ -49,6 +59,17 @@ const privateUpload = multer({
         cb(null, ALLOWED_EXTENSIONS.has(extension) && ALLOWED_MIMES.has(mime));
     },
 });
+
+async function readHead(filePath: string): Promise<Buffer> {
+    const handle = await fs.promises.open(filePath, 'r');
+    try {
+        const buffer = Buffer.alloc(16);
+        const { bytesRead } = await handle.read(buffer, 0, 16, 0);
+        return buffer.subarray(0, bytesRead);
+    } finally {
+        await handle.close();
+    }
+}
 
 async function assertOwnership(travelerId: string, itineraryId: string): Promise<OwnershipResult | null> {
     const sale = await prisma.itinerarySale.findFirst({
@@ -228,13 +249,14 @@ router.post(
     uploadGuard({ maxRequestBytes: MAX_FILE_BYTES + 64 * 1024 }),
     (req: TravelerAuthRequest, res: Response) => {
         privateUpload.single('file')(req, res, async (uploadError) => {
+            const uploaded = req.file;
             try {
                 if (uploadError instanceof multer.MulterError && uploadError.code === 'LIMIT_FILE_SIZE') {
                     return void res.status(413).json({ error: 'File is too large (max 50 MB).' });
                 }
                 if (uploadError) return void res.status(415).json({ error: 'This format isn\'t accepted for this field.' });
-                if (!req.file) return void res.status(400).json({ error: 'File missing or invalid format.' });
-                if (!hasValidFileSignature(req.file.buffer, req.file.originalname)) {
+                if (!uploaded?.path) return void res.status(400).json({ error: 'File missing or invalid format.' });
+                if (!hasValidFileSignature(await readHead(uploaded.path), uploaded.originalname)) {
                     return void res.status(415).json({ error: 'The file contents don\'t match the stated format.' });
                 }
 
@@ -252,6 +274,7 @@ router.post(
                 if (!title) return void res.status(400).json({ error: 'Title is required' });
                 if (note === null) return void res.status(400).json({ error: 'Invalid note' });
 
+                const content = await fs.promises.readFile(uploaded.path);
                 const file = await prisma.travelerFile.create({
                     data: {
                         travelerId,
@@ -260,11 +283,11 @@ router.post(
                         category,
                         title,
                         url: 'private://postgres',
-                        originalFileName: req.file.originalname,
-                        mimeType: normalizedMimeType(req.file),
-                        sizeBytes: req.file.size,
+                        originalFileName: uploaded.originalname,
+                        mimeType: normalizedMimeType(uploaded),
+                        sizeBytes: uploaded.size,
                         note: note || null,
-                        content: req.file.buffer,
+                        content,
                     },
                     select: {
                         id: true, travelerId: true, itineraryId: true, purchaseId: true, saleId: true,
@@ -276,6 +299,9 @@ router.post(
             } catch (error) {
                 console.error('Error uploading trip file:', error);
                 res.status(500).json({ error: 'We couldn\'t upload the file.' });
+            } finally {
+                if (uploaded?.path) await fs.promises.rm(uploaded.path, { force: true });
+                req.file = undefined;
             }
         });
     },

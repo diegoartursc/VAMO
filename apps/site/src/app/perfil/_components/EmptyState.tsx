@@ -28,7 +28,7 @@ export default function EmptyState({ title, subtitle, description, emoji, ctaHre
             >
                 <div style={{ fontSize: 56, marginBottom: 16 }}>{emoji}</div>
                 <div style={{ fontWeight: 700, fontSize: 20, marginBottom: 8 }}>
-                    Nada por aqui ainda
+                    Nothing here yet
                 </div>
                 {description && (
                     <p style={{ color: "#6b7280", maxWidth: 480, margin: "0 auto 24px", fontSize: 14, lineHeight: 1.5 }}>

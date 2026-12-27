@@ -50,7 +50,7 @@ export default function CarrinhoPage() {
     if (items === null) {
         return (
             <main style={{ maxWidth: 1100, margin: "32px auto 80px", padding: "0 24px" }}>
-                <h1 style={{ fontSize: 28, fontWeight: 700 }}>Carrinho</h1>
+                <h1 style={{ fontSize: 28, fontWeight: 700 }}>Cart</h1>
                 <div style={{ height: 200, borderRadius: 16, background: "#f3f4f6", marginTop: 16 }} />
             </main>
         );
@@ -60,15 +60,15 @@ export default function CarrinhoPage() {
         return (
             <main style={{ maxWidth: 720, margin: "60px auto", padding: "0 24px", textAlign: "center" }}>
                 <div style={{ fontSize: 48, marginBottom: 12 }}>🛒</div>
-                <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>Seu carrinho está vazio</h1>
+                <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>Your cart is empty</h1>
                 <p style={{ color: "#6b7280", marginTop: 8 }}>
-                    Explore roteiros e adicione os que você quer comprar.
+                    Explore itineraries and add the ones you'd like to buy.
                 </p>
                 <Link href="/criadores" style={{
                     display: "inline-block", marginTop: 24,
                     padding: "12px 24px", background: "#1A3263", color: "#fff",
                     borderRadius: 9999, textDecoration: "none", fontWeight: 600,
-                }}>Explorar roteiros</Link>
+                }}>Explore itineraries</Link>
             </main>
         );
     }
@@ -77,15 +77,15 @@ export default function CarrinhoPage() {
         <main style={{ maxWidth: 1100, margin: "32px auto 80px", padding: "0 24px" }}>
             <header style={{ marginBottom: 24, display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
                 <div>
-                    <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>Carrinho</h1>
+                    <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>Cart</h1>
                     <p style={{ color: "#6b7280", marginTop: 6 }}>
-                        {items.length} {items.length === 1 ? "roteiro" : "roteiros"}
+                        {items.length} {items.length === 1 ? "itinerary" : "itineraries"}
                     </p>
                 </div>
                 <button onClick={() => clear()} style={{
                     background: "transparent", border: "none", color: "#6b7280",
                     textDecoration: "underline", cursor: "pointer", fontSize: 14,
-                }}>Esvaziar carrinho</button>
+                }}>Clear cart</button>
             </header>
 
             <div style={{ display: "grid", gap: 24, gridTemplateColumns: "minmax(0, 1fr) 320px" }}>
@@ -117,7 +117,7 @@ export default function CarrinhoPage() {
                                         background: "transparent", border: "1px solid #e5e7eb",
                                         padding: "6px 14px", borderRadius: 9999,
                                         color: "#6b7280", cursor: "pointer", fontSize: 13,
-                                    }}>Remover</button>
+                                    }}>Remove</button>
                                 </div>
                             </div>
                         </article>
@@ -128,9 +128,9 @@ export default function CarrinhoPage() {
                     background: "#fff", border: "1px solid rgba(0,0,0,0.06)",
                     borderRadius: 16, padding: 20, height: "fit-content",
                 }}>
-                    <h2 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 12px" }}>Resumo</h2>
+                    <h2 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 12px" }}>Summary</h2>
                     <div style={{ display: "flex", justifyContent: "space-between", color: "#374151", marginBottom: 6 }}>
-                        <span>{items.length} {items.length === 1 ? "roteiro" : "roteiros"}</span>
+                        <span>{items.length} {items.length === 1 ? "itinerary" : "itineraries"}</span>
                         <span>{formatPrice(total)}</span>
                     </div>
                     <div style={{ borderTop: "1px solid #e5e7eb", margin: "12px 0", paddingTop: 12, display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 18 }}>
@@ -138,7 +138,7 @@ export default function CarrinhoPage() {
                         <span style={{ color: "#1A3263" }}>{formatPrice(total)}</span>
                     </div>
                     <p style={{ fontSize: 14, color: "#374151", marginTop: 12 }}>
-                        A compra é feita no aplicativo VAMO. Este carrinho do site não cobra.
+                        Complete your purchase in the VAMO app. This website cart does not charge you.
                     </p>
                 </aside>
             </div>

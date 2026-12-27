@@ -58,7 +58,7 @@ export default function ItineraryPreview({
   inclusions,
   estimatedSpending,
   featured,
-  creatorName = "Você (Criador)",
+  creatorName = "You (Creator)",
   locations = [],
   accommodations,
   attractions,
@@ -140,7 +140,7 @@ export default function ItineraryPreview({
             letterSpacing: 0.8,
           }}
         >
-          📱 PRÉVIA · DETALHES DO ROTEIRO
+          📱 PREVIEW · ITINERARY DETAILS
         </div>
         <div
           style={{
@@ -149,7 +149,7 @@ export default function ItineraryPreview({
             fontWeight: 600,
           }}
         >
-          AO VIVO
+          LIVE
         </div>
       </div>
 
@@ -248,7 +248,7 @@ export default function ItineraryPreview({
                 fontWeight: 700,
               }}
             >
-              ⭐ DESTAQUE
+              ⭐ FEATURED
             </div>
           )}
         </div>
@@ -329,7 +329,7 @@ export default function ItineraryPreview({
                 }}
               >
                 <span style={{ color: ratingDisplay.type === 'rating' ? COLORS.warning : COLORS.textSecondary }}>★</span>
-                <span>{ratingDisplay.label} · novo criador</span>
+                <span>{ratingDisplay.label} · new creator</span>
               </div>
             </div>
           </div>
@@ -345,7 +345,7 @@ export default function ItineraryPreview({
                 lineHeight: 1.25,
               }}
             >
-              {title || "Título do roteiro"}
+              {title || "Itinerary title"}
             </h2>
             {subtitle && (
               <p
@@ -396,7 +396,7 @@ export default function ItineraryPreview({
                     // Legacy fallback
                     if (country && destination) addPart(`${country} (${destination})`);
                     else if (country) addPart(country);
-                    else if (destination) addPart(destination || "Destino");
+                    else if (destination) addPart(destination || "Destination");
                   }
 
                   return parts.map((part, index) => (
@@ -432,7 +432,7 @@ export default function ItineraryPreview({
             <div style={{ display: "flex", alignItems: "center", gap: 5, flex: 1, justifyContent: "center" }}>
               <span style={{ color: COLORS.primary }}>📅</span>
               <span style={{ fontSize: 13, fontWeight: 600 }}>
-                {durationNum} dia{durationNum !== 1 ? "s" : ""}
+                {durationNum} day{durationNum !== 1 ? "s" : ""}
               </span>
             </div>
             <div style={{ width: 1, height: 22, background: COLORS.border }} />
@@ -457,7 +457,7 @@ export default function ItineraryPreview({
           >
             <div>
               <div style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", marginBottom: 3 }}>
-                Roteiro completo
+                Full itinerary
               </div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.accent }}>{curSymbol}</span>
@@ -466,7 +466,7 @@ export default function ItineraryPreview({
                 </span>
               </div>
               <div style={{ fontSize: 9, color: "rgba(255,255,255,0.5)", marginTop: 2 }}>
-                • Acesso imediato após compra
+                • Instant access after purchase
               </div>
             </div>
             <button
@@ -485,7 +485,7 @@ export default function ItineraryPreview({
                 boxShadow: "0 2px 6px rgba(20,184,166,0.35)",
               }}
             >
-              Comprar Agora ›
+              Buy Now ›
             </button>
           </div>
 
@@ -502,8 +502,7 @@ export default function ItineraryPreview({
           >
             <span style={{ color: COLORS.primary, fontSize: 14, flexShrink: 0 }}>ⓘ</span>
             <div style={{ fontSize: 11, color: COLORS.textSecondary, lineHeight: 1.4 }}>
-              Este é um <strong style={{ color: COLORS.textPrimary }}>produto digital</strong>. Ao
-              comprar, você terá acesso a informações, dicas e planejamento de viagem.
+              This is a <strong style={{ color: COLORS.textPrimary }}>digital product</strong>. With your purchase, you get access to information, tips and travel planning.
             </div>
           </div>
 
@@ -522,7 +521,7 @@ export default function ItineraryPreview({
             hideWhenEmpty
           />
 
-          {/* Estimativa de Gasto (legado — manualEntries agregadas) */}
+          {/* Estimated Expenses (legado — manualEntries agregadas) */}
           {estimatedSpending && (estimatedSpending.min > 0 || estimatedSpending.max > 0) && (
             <div>
               <div
@@ -536,7 +535,7 @@ export default function ItineraryPreview({
                 }}
               >
                 <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>
-                  Estimativa de Gasto
+                  Estimated Expenses
                 </div>
                 <span style={{ color: COLORS.textTertiary, fontSize: 14 }}>⌄</span>
               </div>
@@ -558,7 +557,7 @@ export default function ItineraryPreview({
                     letterSpacing: 0.5,
                   }}
                 >
-                  Estimativa total · {durationNum} dia{durationNum !== 1 ? "s" : ""}
+                  Estimated total · {durationNum} day{durationNum !== 1 ? "s" : ""}
                 </div>
                 <div style={{ fontSize: 18, fontWeight: 700 }}>
                   {curSymbol} {estimatedSpending.max.toLocaleString("en-US")}
@@ -567,9 +566,9 @@ export default function ItineraryPreview({
                    <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
                       {estimatedSpending.manualEntries.map((e: any, idx: number) => {
                           const labels: Record<string, string> = { 
-                              voo: "✈️ Passagem Aérea", hospedagem: "🏨 Hospedagem", 
-                              passeios: "🎫 Passeios & Atrações", transporte: "🚇 Transporte Local", 
-                              restaurantes: "🍽️ Alimentação", extras: "➕ Outros Gastos" 
+                              voo: "✈️ Airfare", hospedagem: "🏨 Accommodation",
+                              passeios: "🎫 Tours & Attractions", transporte: "🚇 Local Transportation",
+                              restaurantes: "🍽️ Food", extras: "➕ Other Expenses"
                           };
                           const val = parseFloat(e.priceValue) || 0;
                           if (val <= 0) return null;
@@ -586,7 +585,7 @@ export default function ItineraryPreview({
             </div>
           )}
 
-          {/* Sobre o Roteiro */}
+          {/* About the Itinerary */}
           <div>
             <div
               style={{
@@ -599,7 +598,7 @@ export default function ItineraryPreview({
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>
-                Sobre o Roteiro
+                About the Itinerary
               </div>
               <span style={{ color: COLORS.textTertiary, fontSize: 14 }}>⌃</span>
             </div>
@@ -612,11 +611,11 @@ export default function ItineraryPreview({
               }}
             >
               {description ||
-                "A descrição do roteiro aparecerá aqui. Escreva sobre o que torna sua viagem única..."}
+                "Your itinerary description will appear here. Write about what makes your trip unique..."}
             </p>
           </div>
 
-          {/* Destaques */}
+          {/* Highlights */}
           {highlights && highlights.length > 0 && (
             <div>
               <div
@@ -630,7 +629,7 @@ export default function ItineraryPreview({
                 }}
               >
                 <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>
-                  Destaques
+                  Highlights
                 </div>
                 <span style={{ color: COLORS.textTertiary, fontSize: 14 }}>⌃</span>
               </div>
@@ -669,14 +668,14 @@ export default function ItineraryPreview({
                       marginLeft: 26,
                     }}
                   >
-                    +{highlights.length - 4} mais...
+                    +{highlights.length - 4} more...
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* O que você vai receber */}
+          {/* What you will receive */}
           {inclusions && inclusions.length > 0 && (
             <div>
               <div
@@ -690,7 +689,7 @@ export default function ItineraryPreview({
                 }}
               >
                 <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>
-                  O que você vai receber
+                  What you will receive
                 </div>
                 <span style={{ color: COLORS.textTertiary, fontSize: 14 }}>⌃</span>
               </div>
@@ -740,7 +739,7 @@ export default function ItineraryPreview({
             </div>
           )}
 
-          {/* Como você vai receber */}
+          {/* How you will receive it */}
           <div>
             <div
               style={{
@@ -753,15 +752,15 @@ export default function ItineraryPreview({
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>
-                Como você vai receber
+                How you will receive it
               </div>
               <span style={{ color: COLORS.textTertiary, fontSize: 14 }}>⌄</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 0, position: "relative" }}>
               {[
-                { icon: "🛒", title: "1. Compre o roteiro", desc: "Pagamento seguro e acesso imediato" },
-                { icon: "📱", title: "2. Acesse pelo app", desc: "Aparece em \"Minhas Viagens\"" },
-                { icon: "♾️", title: "3. Acesso vitalício", desc: "Consulte quando e quantas vezes quiser" },
+                { icon: "🛒", title: "1. Buy the itinerary", desc: "Secure payment and instant access" },
+                { icon: "📱", title: "2. Access in the app", desc: "Appears in \"My Trips\"" },
+                { icon: "♾️", title: "3. Lifetime access", desc: "Access whenever and as often as you like" },
               ].map((step, i, arr) => (
                 <div key={i} style={{ display: "flex", gap: 10, position: "relative", paddingBottom: i < arr.length - 1 ? 10 : 0 }}>
                   <div
@@ -820,10 +819,10 @@ export default function ItineraryPreview({
             <span style={{ color: COLORS.verified, fontSize: 18, flexShrink: 0 }}>🛡️</span>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.textPrimary }}>
-                Criador Verificado
+                Verified Creator
               </div>
               <div style={{ fontSize: 11, color: COLORS.textSecondary, marginTop: 2, lineHeight: 1.4 }}>
-                {creatorName} é um viajante verificado pelo VAMO
+                {creatorName} is a traveler verified by VAMO
               </div>
             </div>
           </div>
@@ -841,7 +840,7 @@ export default function ItineraryPreview({
           textAlign: "center",
         }}
       >
-        💡 Prévia em tempo real — tudo que você preencher aparece aqui
+        💡 Live preview — your changes appear here
       </div>
     </div>
   );

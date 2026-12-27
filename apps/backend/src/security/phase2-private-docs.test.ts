@@ -7,6 +7,7 @@ import '../test/setup';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
+import path from 'path';
 import { createFakePrisma, memoryTable, startApp, call } from '../test/helpers';
 
 const db = createFakePrisma();
@@ -164,6 +165,47 @@ test('Link novo do comprovante: só o dono recebe, e o link abre o arquivo', asy
     const open = await call(base, 'GET', fresh.pathname + fresh.search);
     assert.equal(open.status, 200);
     assert.ok(open.text.includes('synthetic boarding pass'));
+});
+
+test('R-10: comprovante órfão antigo é detectado; referência e documento recente ficam', async () => {
+    const {
+        collectReferencedDocIds,
+        findOrphanPrivateDocs,
+        parseCleanupArgs,
+        isProductionDatabaseUrl,
+    } = await import(path.join(__dirname, '../../scripts/cleanup-orphan-private-docs.ts'));
+
+    assert.deepEqual(parseCleanupArgs(['node', 'script']), { apply: false, dryRun: true, olderThanHours: 24 });
+    assert.equal(parseCleanupArgs(['node', 'script', '--apply', '--older-than-hours', '48']).apply, true);
+    assert.equal(parseCleanupArgs(['node', 'script', '--apply', '--older-than-hours', '48']).olderThanHours, 48);
+    assert.equal(isProductionDatabaseUrl('postgresql://u:p@aws-1-us-west-2.pooler.supabase.com:5432/postgres'), true);
+    assert.equal(isProductionDatabaseUrl('postgresql://never:never@127.0.0.1:9/never_real_db'), false);
+
+    const referenced = collectReferencedDocIds([
+        { travelProofUrl: 'private-doc://doc_keep1' },
+        { estimatedSpending: { manualEntries: [{ receiptUrl: 'private-doc://doc_keep2' }] } },
+        { spendingProfile: { receipts: [{ receiptUrl: '/api/private-docs/doc_keep3/recibo.pdf?token=abc' }] } },
+        { accommodations: [{ cost: { proofFiles: [{ url: 'private-doc://doc_keep4' }] } }] },
+        { flightInfo: { cost: { proofFiles: [{ url: 'private-doc://doc_keep5' }] } } },
+        { attractions: [{ cost: { proofFiles: [{ url: 'private-doc://doc_keep6' }] } }] },
+    ]);
+    for (const id of ['doc_keep1', 'doc_keep2', 'doc_keep3', 'doc_keep4', 'doc_keep5', 'doc_keep6']) {
+        assert.equal(referenced.has(id), true, `referência ${id} não foi vista`);
+    }
+
+    const cutoff = new Date('2026-12-25T00:00:00.000Z');
+    const orphans = findOrphanPrivateDocs([
+        { id: 'doc_keep1', createdAt: '2026-12-01T00:00:00.000Z' },
+        { id: 'doc_orphan', createdAt: '2026-12-01T00:00:00.000Z' },
+        { id: 'doc_recent', createdAt: '2026-12-25T12:00:00.000Z' },
+        { id: 'doc_keep4', createdAt: '2026-11-01T00:00:00.000Z' },
+    ], referenced, cutoff);
+    assert.deepEqual(orphans.map((d: { id: string }) => d.id), ['doc_orphan']);
+    // --apply revarre: se o save ligou o comprovante, ele deixa de ser órfão.
+    const referencedAfterSave = collectReferencedDocIds([
+        { travelProofUrl: 'private-doc://doc_orphan' },
+    ]);
+    assert.deepEqual(findOrphanPrivateDocs(orphans, referencedAfterSave, cutoff).map((d: { id: string }) => d.id), []);
 });
 
 test('Link novo do comprovante pelo painel admin: exige admin', async () => {

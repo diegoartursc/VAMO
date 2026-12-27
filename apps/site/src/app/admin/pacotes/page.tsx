@@ -28,10 +28,10 @@ function PackagesContent() {
                 headers: { Authorization: `Bearer ${getToken()}`, "Content-Type": "application/json" },
                 body: JSON.stringify(modal.type === "reject" ? { note } : {}),
             });
-            if (!res.ok) throw new Error("Erro");
-            showToast(modal.type === "approve" ? "Aprovado!" : "Rejeitado.", "success");
+            if (!res.ok) throw new Error("Error");
+            showToast(modal.type === "approve" ? "Approved!" : "Rejected.", "success");
             setModal(null); refetch();
-        } catch { showToast("Erro ao executar ação", "error"); }
+        } catch { showToast("Unable to complete action", "error"); }
         finally { setActionLoading(false); }
     };
 
@@ -39,8 +39,8 @@ function PackagesContent() {
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Pacotes</h1>
-                    <p className="dash-subtitle">Gerencie e modere os pacotes das agências</p>
+                    <h1 className="dash-title">Packages</h1>
+                    <p className="dash-subtitle">Manage and moderate agency packages</p>
                 </div>
             </header>
             <FilterBar current={filter} onChange={setFilter} counts={{
@@ -50,7 +50,7 @@ function PackagesContent() {
                 ACTIVE: allPackages.filter(p => p.status === "ACTIVE").length,
                 REJECTED: allPackages.filter(p => p.status === "REJECTED").length,
             }} />
-            <ItemList items={filtered} type="packages" onApprove={handleApprove} onReject={handleReject} emptyMsg="Nenhum pacote neste filtro" showStatus />
+            <ItemList items={filtered} type="packages" onApprove={handleApprove} onReject={handleReject} emptyMsg="No packages match this filter" showStatus />
             <ApproveRejectModal modal={modal} onClose={() => setModal(null)} onConfirm={confirmAction} loading={actionLoading} />
         </div>
     );

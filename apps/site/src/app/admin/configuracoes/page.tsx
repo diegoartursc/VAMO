@@ -8,17 +8,17 @@ export default function AdminConfigPage() {
         try { setAdmin(JSON.parse(localStorage.getItem("adminUser") || "null")); } catch { setAdmin(null); }
     }, []);
     const items = [
-        { label: "Conta conectada", value: admin?.email ? `${admin.name || ""} (${admin.email})` : "—", desc: admin?.role ? `Perfil: ${admin.role}` : "" },
-        { label: "E-mail de avisos do admin", value: "vamoappviagens@gmail.com", desc: "Recebe o aviso de “roteiro enviado para revisão” (variável ADMIN_NOTIFICATION_EMAIL no Render)." },
-        { label: "Trocar a senha do admin", value: "npx tsx scripts/reset-admin-password.ts <email> [senha]", desc: "Rodar em apps/backend. A troca pelo painel ainda não existe." },
-        { label: "Idioma do painel", value: "Português (BR)", desc: "" },
+        { label: "Connected account", value: admin?.email ? `${admin.name || ""} (${admin.email})` : "—", desc: admin?.role ? `Perfil: ${admin.role}` : "" },
+        { label: "Admin notification email", value: "vamoappviagens@gmail.com", desc: "Receives itinerary review notifications (ADMIN_NOTIFICATION_EMAIL variable on Render)." },
+        { label: "Change admin password", value: "npx tsx scripts/reset-admin-password.ts <email> [senha]", desc: "Run in apps/backend. Password changes are not available in the dashboard yet." },
+        { label: "Dashboard language", value: "English (US)", desc: "" },
     ];
     return (
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Configurações</h1>
-                    <p className="dash-subtitle">Informações do painel administrativo</p>
+                    <h1 className="dash-title">Settings</h1>
+                    <p className="dash-subtitle">Administrator dashboard information</p>
                 </div>
             </header>
             <div style={{ background: "#fff", borderRadius: "18px", padding: "32px", border: "1px solid rgba(226,232,240,0.7)", maxWidth: "640px" }}>

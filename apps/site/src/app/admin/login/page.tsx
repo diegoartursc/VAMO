@@ -26,7 +26,7 @@ export default function AdminLoginPage() {
             });
             const data = await response.json();
             if (!response.ok) {
-                throw new Error(data.error || "Erro ao fazer login");
+                throw new Error(data.error || "Unable to sign in");
             }
 
             localStorage.setItem("adminToken", data.token);
@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
             prefetchAdminData();
             router.replace("/admin");
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Erro ao fazer login");
+            setError(cause instanceof Error ? cause.message : "Unable to sign in");
         } finally {
             setLoading(false);
         }
@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
                 }}>
                     <h1 style={{ color: "#F1F5F9", fontSize: 22, margin: "0 0 8px" }}>VAMO Admin</h1>
                     <p style={{ color: "#94A3B8", fontSize: 14, margin: "0 0 24px" }}>
-                        Entre com sua conta administrativa.
+                        Sign in with your administrator account.
                     </p>
 
                     {error && (
@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
                             type="password"
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
-                            placeholder="Senha"
+                            placeholder="Password"
                             autoComplete="current-password"
                             required
                             style={{
@@ -123,7 +123,7 @@ export default function AdminLoginPage() {
                                 opacity: loading ? 0.7 : 1,
                             }}
                         >
-                            {loading ? "Entrando..." : "Entrar"}
+                            {loading ? "Signing in..." : "Sign in"}
                         </button>
                     </form>
                 </div>

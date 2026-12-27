@@ -27,19 +27,19 @@ export default function PacotesListPage() {
     }, []);
 
     const handleDelete = async (id: string, title: string) => {
-        if (!confirm(`Arquivar pacote "${title}"?`)) return;
+        if (!confirm(`Archive package "${title}"?`)) return;
         try {
             await deletePackage(id);
             setPackages(prev => prev.filter(p => p.id !== id));
-        } catch { alert("Erro ao arquivar pacote"); }
+        } catch { alert("Unable to archive package"); }
     };
 
     return (
         <div>
             <div className="roteiros-header">
-                <h1 className="section-title">Meus Pacotes</h1>
+                <h1 className="section-title">My Packages</h1>
                 <Link href="/dashboard/pacote/new" className="btn-primary" style={{ padding: "10px 24px", fontSize: 14 }}>
-                    + Novo Pacote
+                    + New Package
                 </Link>
             </div>
 
@@ -54,10 +54,10 @@ export default function PacotesListPage() {
                     <div className="empty-icon">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 7V5a4 4 0 00-8 0v2" /></svg>
                     </div>
-                    <h3>Nenhum pacote cadastrado</h3>
-                    <p>Crie seu primeiro pacote de viagem para começar a vender</p>
+                    <h3>No packages yet</h3>
+                    <p>Create your first package to start selling</p>
                     <Link href="/dashboard/pacote/new" className="btn-primary" style={{ padding: "12px 28px", fontSize: 14 }}>
-                        Criar Pacote
+                        Create Package
                     </Link>
                 </div>
             ) : (
@@ -65,13 +65,13 @@ export default function PacotesListPage() {
                     <table className="roteiros-table">
                         <thead>
                             <tr>
-                                <th>Pacote</th>
-                                <th>Destino</th>
-                                <th>Preço</th>
-                                <th>Duração</th>
+                                <th>Package</th>
+                                <th>Destination</th>
+                                <th>Price</th>
+                                <th>Duration</th>
                                 <th>Score</th>
                                 <th>Status</th>
-                                <th>Ações</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -90,7 +90,7 @@ export default function PacotesListPage() {
                                                 ? `${BASE_CURRENCY_SYMBOL}${pkg.priceMin.toLocaleString(BASE_LOCALE)}`
                                                 : "—"}
                                     </td>
-                                    <td>{pkg.duration} dias</td>
+                                    <td>{pkg.duration} days</td>
                                     <td>
                                         <div className="pkg-quality-mini" style={{
                                             "--q": `${pkg.qualityScore || 0}%`,
@@ -101,20 +101,20 @@ export default function PacotesListPage() {
                                     </td>
                                     <td>
                                         <span className={`status-badge ${pkg.status?.toLowerCase()}`}>
-                                            {pkg.status === "APPROVED" ? "✅ Aprovado"
-                                                : pkg.status === "PENDING_REVIEW" ? "🕐 Em revisão"
-                                                    : pkg.status === "DRAFT" ? "📝 Rascunho"
-                                                        : pkg.status === "ACTIVE" ? "Ativo"
-                                                            : pkg.status === "PAUSED" ? "Pausado"
-                                                                : pkg.status === "REJECTED" ? "❌ Rejeitado"
-                                                                    : "Arquivado"}
+                                            {pkg.status === "APPROVED" ? "✅ Approved"
+                                                : pkg.status === "PENDING_REVIEW" ? "🕐 Pending review"
+                                                    : pkg.status === "DRAFT" ? "📝 Draft"
+                                                        : pkg.status === "ACTIVE" ? "Active"
+                                                            : pkg.status === "PAUSED" ? "Paused"
+                                                                : pkg.status === "REJECTED" ? "❌ Rejected"
+                                                                    : "Archived"}
                                         </span>
                                     </td>
                                     <td>
                                         <div className="action-btns">
-                                            <Link href={`/dashboard/pacote/${pkg.id}`} className="btn-sm">Editar</Link>
+                                            <Link href={`/dashboard/pacote/${pkg.id}`} className="btn-sm">Edit</Link>
                                             <button className="btn-sm btn-danger" onClick={() => handleDelete(pkg.id, pkg.title)}>
-                                                Arquivar
+                                                Archive
                                             </button>
                                         </div>
                                     </td>

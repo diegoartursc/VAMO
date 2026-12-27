@@ -60,12 +60,12 @@ export interface MockAgency {
     status: AgencyStatus; createdAt: string; packagesCount: number; qualityAvg: number;
 }
 
-export const AGENCY_STATUS_LABEL: Record<AgencyStatus, string> = { PENDING: "Pendente", REVIEW: "Em Análise", ACTIVE: "Ativa", SUSPENDED: "Suspensa" };
+export const AGENCY_STATUS_LABEL: Record<AgencyStatus, string> = { PENDING: "Pending", REVIEW: "Pending review", ACTIVE: "Active", SUSPENDED: "Suspended" };
 export const AGENCY_STATUS_COLOR: Record<AgencyStatus, string> = { PENDING: "#D97706", REVIEW: "#6366F1", ACTIVE: "#16A34A", SUSPENDED: "#DC2626" };
 
 export const STATUS_LABEL: Record<Status, string> = {
-    DRAFT: "Rascunho", PENDING_REVIEW: "Em Revisão", APPROVED: "Aprovado",
-    REJECTED: "Rejeitado", ACTIVE: "Ativo", PAUSED: "Pausado", ARCHIVED: "Arquivado",
+    DRAFT: "Draft", PENDING_REVIEW: "Pending review", APPROVED: "Approved",
+    REJECTED: "Rejected", ACTIVE: "Active", PAUSED: "Paused", ARCHIVED: "Archived",
 };
 export const STATUS_COLOR: Record<Status, string> = {
     DRAFT: "#64748B", PENDING_REVIEW: "#D97706", APPROVED: "#16A34A",
@@ -234,7 +234,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
             setData(result);
         } catch (error) {
             console.error("[admin/shared] failed to load admin data", error);
-            if (!adminCache) showToast("Não foi possível carregar os roteiros do admin agora.", "error");
+            if (!adminCache) showToast("Unable to load admin itineraries right now.", "error");
         } finally { setLoading(false); }
     }, [router]);
 
@@ -265,11 +265,11 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
    ═══════════════════════════════════════════════════ */
 export function FilterBar({ current, onChange, counts }: { current: string; onChange: (v: string) => void; counts: Record<string, number> }) {
     const filters = [
-        { key: "ALL", label: "Todos" },
-        { key: "PENDING_REVIEW", label: "Pendentes" },
-        { key: "APPROVED", label: "Aprovados" },
-        { key: "ACTIVE", label: "Ativos" },
-        { key: "REJECTED", label: "Rejeitados" },
+        { key: "ALL", label: "All" },
+        { key: "PENDING_REVIEW", label: "Pending" },
+        { key: "APPROVED", label: "Approved" },
+        { key: "ACTIVE", label: "Active" },
+        { key: "REJECTED", label: "Rejected" },
     ];
     return (
         <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
@@ -302,7 +302,7 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
             {items.map(item => {
                 const isPending = item.status === "PENDING_REVIEW";
                 return (
-                    <div key={item.id} style={{
+                    <div key={item.id} className="admin-review-row" style={{
                         background: "#fff", borderRadius: "20px", padding: "20px 24px",
                         border: "1px solid rgba(226,232,240,0.7)", boxShadow: "0 2px 8px rgba(26,50,99,0.04)",
                         display: "flex", alignItems: "center", gap: "16px",
@@ -333,13 +333,13 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
                             <div style={{ display: "flex", gap: "10px", marginTop: "6px", alignItems: "center", flexWrap: "wrap" }}>
                                 {item.qualityScore !== undefined && item.qualityScore !== null && (
                                     type === "itineraries" ? (
-                                        <button onClick={() => setScoreFor({ id: item.id, score: item.qualityScore })} title="Ver como o score foi calculado" style={{ fontSize: "11px", fontWeight: "700", border: "none", background: "none", padding: 0, cursor: "pointer", textDecoration: "underline dotted", color: item.qualityScore >= 70 ? "#16A34A" : item.qualityScore >= 40 ? "#D97706" : "#DC2626" }}>Score: {item.qualityScore}% ⓘ</button>
+                                        <button onClick={() => setScoreFor({ id: item.id, score: item.qualityScore })} title="See how the score was calculated" style={{ fontSize: "11px", fontWeight: "700", border: "none", background: "none", padding: 0, cursor: "pointer", textDecoration: "underline dotted", color: item.qualityScore >= 70 ? "#16A34A" : item.qualityScore >= 40 ? "#D97706" : "#DC2626" }}>Score: {item.qualityScore}% ⓘ</button>
                                     ) : (
                                         <span style={{ fontSize: "11px", fontWeight: "700", color: item.qualityScore >= 70 ? "#16A34A" : item.qualityScore >= 40 ? "#D97706" : "#DC2626" }}>Score: {item.qualityScore}%</span>
                                     )
                                 )}
-                                <span style={{ fontSize: "11px", color: "#98989D" }}>{new Date(item.createdAt).toLocaleDateString("en-US")}</span>
-                                {item.approvalNote && <span style={{ fontSize: "11px", color: "#DC2626", fontStyle: "italic" }}>Nota: {item.approvalNote}</span>}
+                                <span style={{ fontSize: "11px", color: "#98989D" }}>{new Date(item.createdAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}</span>
+                                {item.approvalNote && <span style={{ fontSize: "11px", color: "#DC2626", fontStyle: "italic" }}>Note: {item.approvalNote}</span>}
                                 {type === "itineraries" && item.travelProofUrl && (
                                     <a
                                         href={item.travelProofUrl}
@@ -353,11 +353,11 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
                                             border: "1px solid rgba(40,201,191,0.25)",
                                         }}
                                     >
-                                        📎 Ver Comprovante de Viagem
+                                        📎 View proof of travel
                                     </a>
                                 )}
                                 {type === "itineraries" && !item.travelProofUrl && (
-                                    <span style={{ fontSize: "11px", color: "#DC2626", fontWeight: 600 }}>⚠️ Sem comprovante</span>
+                                    <span style={{ fontSize: "11px", color: "#DC2626", fontWeight: 600 }}>⚠️ No proof</span>
                                 )}
                             </div>
                         </div>
@@ -372,12 +372,12 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
                                     padding: "9px 14px", borderRadius: "10px", border: "1.5px solid #E2E8F0",
                                     background: "#fff", color: "#1A3263", fontWeight: "700", fontSize: "13px",
                                     textDecoration: "none", display: "flex", alignItems: "center",
-                                }}>Ver roteiro</Link>
+                                }}>View itinerary</Link>
                             )}
                             {type === "itineraries" && onCostProofs && (
                                 <button
                                     onClick={() => onCostProofs(item.id, item.title)}
-                                    title="Revisar comprovantes de custo"
+                                    title="Review cost proofs"
                                     style={{
                                         padding: "9px 14px", borderRadius: "10px",
                                         border: "1.5px solid rgba(40,201,191,0.25)",
@@ -386,7 +386,7 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
                                         display: "flex", alignItems: "center", gap: "6px",
                                     }}
                                 >
-                                    🛡️ Comprovantes
+                                    🛡️ Proofs
                                 </button>
                             )}
                             {isPending && (
@@ -397,14 +397,14 @@ export function ItemList({ items, type, onApprove, onReject, onCostProofs, empty
                                         color: "#fff", fontWeight: "700", fontSize: "13px", cursor: "pointer",
                                         boxShadow: "0 2px 8px rgba(40,201,191,0.25)",
                                         display: "flex", alignItems: "center", gap: "6px",
-                                    }}>{Icon.check({ size: 14, color: "#fff" })} Aprovar</button>
+                                    }}>{Icon.check({ size: 14, color: "#fff" })} Approve</button>
                                     <button onClick={() => onReject(type, item.id, item.title)} style={{
                                         padding: "9px 16px", borderRadius: "10px",
                                         border: "1.5px solid rgba(239,68,68,0.2)",
                                         background: "rgba(239,68,68,0.06)",
                                         color: "#DC2626", fontWeight: "700", fontSize: "13px", cursor: "pointer",
                                         display: "flex", alignItems: "center", gap: "6px",
-                                    }}>{Icon.x({ size: 14, color: "#DC2626" })} Rejeitar</button>
+                                    }}>{Icon.x({ size: 14, color: "#DC2626" })} Reject</button>
                                 </>
                             )}
                         </div>
@@ -423,7 +423,7 @@ export function EmptyState({ msg }: { msg: string }) {
         }}>
             <div style={{ marginBottom: "12px" }}>{Icon.checkCircle({ size: 48, color: "#28C9BF" })}</div>
             <div style={{ fontSize: "16px", fontWeight: "700", color: "#1A3263", marginBottom: "6px" }}>{msg}</div>
-            <div style={{ fontSize: "14px", color: "#98989D" }}>Tudo em dia por aqui.</div>
+            <div style={{ fontSize: "14px", color: "#98989D" }}>You're all caught up.</div>
         </div>
     );
 }
@@ -438,27 +438,27 @@ export function ApproveRejectModal({ modal, onClose, onConfirm, loading }: {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
             <div style={{ background: "#fff", borderRadius: "24px", padding: "32px", width: "100%", maxWidth: "480px", margin: "0 16px", boxShadow: "0 24px 60px rgba(0,0,0,0.2)" }}>
                 <h2 style={{ margin: "0 0 8px", fontSize: "18px", fontWeight: "800", color: "#1A3263", display: "flex", alignItems: "center", gap: "8px" }}>
-                    {modal.type === "approve" ? <>{Icon.checkCircle({ color: "#16A34A", size: 22 })} Aprovar</> : <>{Icon.x({ color: "#DC2626", size: 22 })} Rejeitar</>}
+                    {modal.type === "approve" ? <>{Icon.checkCircle({ color: "#16A34A", size: 22 })} Approve</> : <>{Icon.x({ color: "#DC2626", size: 22 })} Reject</>}
                 </h2>
                 <p style={{ margin: "0 0 20px", color: "#5A6B8C", fontSize: "14px" }}>
                     {modal.type === "approve"
-                        ? `Aprovar "${modal.title}"? Ele é publicado na hora no app e o roteirista recebe um e-mail.`
-                        : `Rejeitar "${modal.title}"? Informe o motivo — ele vai no e-mail para o roteirista corrigir e reenviar.`}
+                        ? `Approve "${modal.title}"? It will be published immediately in the app and the creator will receive an email.`
+                        : `Reject "${modal.title}"? Enter a reason. It will be emailed to the creator so they can revise and resubmit.`}
                 </p>
                 {modal.type === "reject" && (
                     <textarea value={note} onChange={e => setNote(e.target.value)}
-                        placeholder="Motivo da rejeição..."
+                        placeholder="Reason for rejection..."
                         style={{ width: "100%", minHeight: "100px", padding: "12px 14px", borderRadius: "12px", border: "1.5px solid #E0E4EB", fontSize: "14px", fontFamily: "inherit", resize: "none", outline: "none", boxSizing: "border-box", background: "#F8F9FA", color: "#1A3263" }}
                     />
                 )}
                 <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
-                    <button onClick={onClose} style={{ flex: 1, padding: "12px", borderRadius: "12px", border: "1.5px solid #E0E4EB", background: "#fff", cursor: "pointer", fontWeight: "600", fontSize: "14px", color: "#5A6B8C" }}>Cancelar</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: "12px", borderRadius: "12px", border: "1.5px solid #E0E4EB", background: "#fff", cursor: "pointer", fontWeight: "600", fontSize: "14px", color: "#5A6B8C" }}>Cancel</button>
                     <button onClick={() => onConfirm(note)} disabled={loading || (modal.type === "reject" && !note.trim())} style={{
                         opacity: modal.type === "reject" && !note.trim() ? 0.5 : 1,
                         flex: 1, padding: "12px", borderRadius: "12px", border: "none",
                         background: modal.type === "approve" ? "linear-gradient(135deg, #28C9BF, #1FA89F)" : "linear-gradient(135deg, #EF4444, #DC2626)",
                         color: "#fff", cursor: "pointer", fontWeight: "700", fontSize: "14px",
-                    }}>{loading ? "..." : modal.type === "approve" ? "Aprovar" : "Rejeitar"}</button>
+                    }}>{loading ? "..." : modal.type === "approve" ? "Approve" : "Reject"}</button>
                 </div>
             </div>
         </div>
