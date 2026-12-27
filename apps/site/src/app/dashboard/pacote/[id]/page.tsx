@@ -15,16 +15,77 @@ type SectionKey = "destination" | "duration" | "style" | "categories" | "price" 
 interface SectionDef { key: SectionKey; icon: string; title: string; }
 
 const SECTIONS: SectionDef[] = [
-    { key: "destination", icon: "1", title: "Destino" },
-    { key: "duration", icon: "2", title: "Duração" },
-    { key: "style", icon: "3", title: "Estilo de Viagem" },
-    { key: "categories", icon: "4", title: "Categorias" },
-    { key: "price", icon: "5", title: "Preço" },
-    { key: "inclusions", icon: "6", title: "Inclusões e Experiência" },
-    { key: "itinerary", icon: "7", title: "Roteiro Dia a Dia" },
-    { key: "departures", icon: "8", title: "Saídas e Disponibilidade" },
+    { key: "destination", icon: "1", title: "Destination" },
+    { key: "duration", icon: "2", title: "Duration" },
+    { key: "style", icon: "3", title: "Travel Style" },
+    { key: "categories", icon: "4", title: "Categories" },
+    { key: "price", icon: "5", title: "Price" },
+    { key: "inclusions", icon: "6", title: "Inclusions and Experience" },
+    { key: "itinerary", icon: "7", title: "Day-by-day Itinerary" },
+    { key: "departures", icon: "8", title: "Departures and Availability" },
 ];
 
+const COUNTRY_LABELS: Record<string, string> = {
+    "África do Sul": "South Africa",
+    "Suécia": "Sweden",
+    "Croácia": "Croatia",
+    "Moçambique": "Mozambique",
+    "México": "Mexico",
+    "Índia": "India",
+    "França": "France",
+    "Filipinas": "Philippines",
+    "Grécia": "Greece",
+    "Bolívia": "Bolivia",
+    "República Tcheca": "Czech Republic",
+    "Sérvia": "Serbia",
+    "Japão": "Japan",
+    "Quênia": "Kenya",
+    "Tanzânia": "Tanzania",
+    "Maldivas": "Maldives",
+    "Indonésia": "Indonesia",
+    "Etiópia": "Ethiopia",
+    "Vietnã": "Vietnam",
+    "Marrocos": "Morocco",
+    "Egito": "Egypt",
+    "Romênia": "Romania",
+    "Noruega": "Norway",
+    "Reino Unido": "United Kingdom",
+    "Turquia": "Turkey",
+    "Singapura": "Singapore",
+    "Suíça": "Switzerland",
+    "Equador": "Ecuador",
+    "Tailândia": "Thailand",
+    "Brasil": "Brazil",
+    "Panamá": "Panama",
+    "Alemanha": "Germany",
+    "Malásia": "Malaysia",
+    "República Dominicana": "Dominican Republic",
+    "Itália": "Italy",
+    "Austrália": "Australia",
+    "Estados Unidos": "United States",
+    "Holanda": "Netherlands",
+    "Finlândia": "Finland",
+    "Nigéria": "Nigeria",
+    "Áustria": "Austria",
+    "Bélgica": "Belgium",
+    "Espanha": "Spain",
+    "Camboja": "Cambodia",
+    "Emirados Árabes": "United Arab Emirates",
+    "Polônia": "Poland",
+    "Namíbia": "Namibia",
+    "Nova Zelândia": "New Zealand",
+    "Hungria": "Hungary",
+    "Islândia": "Iceland",
+    "Irlanda": "Ireland",
+    "Colômbia": "Colombia",
+    "Dinamarca": "Denmark",
+    "Jordânia": "Jordan",
+    "Canadá": "Canada",
+    "Coreia do Sul": "South Korea",
+    "Uruguai": "Uruguay",
+    "Paraguai": "Paraguay"
+};
+const CONTINENT_LABELS: Record<string, string> = { "América do Sul": "South America", "América do Norte": "North America", "América Central": "Central America", Europa: "Europe", "Ásia": "Asia", "África": "Africa" };
 const COUNTRIES = [
     "Brasil", "Argentina", "Chile", "Colômbia", "Peru", "Uruguai", "Paraguai", "Bolívia",
     "Equador", "Venezuela", "Estados Unidos", "Canadá", "México", "Cuba", "Jamaica",
@@ -61,36 +122,36 @@ const CONTINENT_MAP: Record<string, string> = {
 };
 
 const TRAVEL_STYLES = [
-    { key: "luxo", label: "Luxo" },
-    { key: "economico", label: "Econômico" },
-    { key: "mochilao", label: "Mochilão" },
-    { key: "familia", label: "Família" },
-    { key: "romantico", label: "Romântico" },
-    { key: "aventura", label: "Aventura" },
+    { key: "luxo", label: "Luxury" },
+    { key: "economico", label: "Budget" },
+    { key: "mochilao", label: "Backpacking" },
+    { key: "familia", label: "Family" },
+    { key: "romantico", label: "Romantic" },
+    { key: "aventura", label: "Adventure" },
 ];
 
 const CATEGORY_OPTIONS = [
-    { key: "cultura", label: "Cultura" },
-    { key: "gastronomia", label: "Gastronomia" },
-    { key: "natureza", label: "Natureza" },
-    { key: "esportes", label: "Esportes" },
-    { key: "cruzeiros", label: "Cruzeiros" },
+    { key: "cultura", label: "Culture" },
+    { key: "gastronomia", label: "Food and Dining" },
+    { key: "natureza", label: "Nature" },
+    { key: "esportes", label: "Sports" },
+    { key: "cruzeiros", label: "Cruises" },
     { key: "eurotrip", label: "Eurotrip" },
     { key: "relax", label: "Relax" },
-    { key: "familia", label: "Família" },
-    { key: "aventura", label: "Aventura" },
+    { key: "familia", label: "Family" },
+    { key: "aventura", label: "Adventure" },
 ];
 
 const CURRENCIES = ["USD ($)", "AUD (A$)", "BRL (R$)", "EUR (€)", "GBP (£)"];
 
 function getDurationLabel(days: number): string {
-    if (days <= 3) return "Fim de semana";
-    if (days <= 6) return "Curta duração";
-    if (days === 7) return "7 dias";
-    if (days <= 14) return "8–14 dias";
-    if (days === 15) return "15 dias";
-    if (days <= 20) return "16–20 dias";
-    return "+20 dias";
+    if (days <= 3) return "Weekend";
+    if (days <= 6) return "Short trip";
+    if (days === 7) return "7 days";
+    if (days <= 14) return "8–14 days";
+    if (days === 15) return "15 days";
+    if (days <= 20) return "16–20 days";
+    return "20+ days";
 }
 
 /* ═══════════════════════════════════════════════════
@@ -241,7 +302,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     importantInfo: data.importantInfo || [],
                 }));
             } catch (err) {
-                showToast("Erro ao carregar pacote", "error");
+                showToast("Unable to load package", "error");
             } finally {
                 setLoading(false);
             }
@@ -276,16 +337,16 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
     // ─── Validation ───
     const validate = useCallback((): string[] => {
         const errs: string[] = [];
-        if (!form.title.trim()) errs.push("Título é obrigatório");
-        if (!form.destination.trim()) errs.push("Cidade de destino é obrigatória");
-        if (!form.country) errs.push("País é obrigatório");
-        if (form.duration < 1) errs.push("Duração deve ser ≥ 1 dia");
-        if (form.travelStyles.length === 0) errs.push("Selecione ao menos 1 estilo de viagem");
-        if (form.travelStyles.length > 3) errs.push("Máximo 3 estilos de viagem");
-        if (form.categories.length < 1) errs.push("Selecione ao menos 1 categoria");
-        if (form.categories.length > 5) errs.push("Máximo 5 categorias");
-        if (!form.priceMin && form.priceMin !== 0) errs.push("Preço base é obrigatório");
-        if (!form.description.trim()) errs.push("Descrição curta é obrigatória");
+        if (!form.title.trim()) errs.push("Title is required");
+        if (!form.destination.trim()) errs.push("Destination city is required");
+        if (!form.country) errs.push("Country is required");
+        if (form.duration < 1) errs.push("Duration must be at least 1 day");
+        if (form.travelStyles.length === 0) errs.push("Select at least 1 travel style");
+        if (form.travelStyles.length > 3) errs.push("Maximum of 3 travel styles");
+        if (form.categories.length < 1) errs.push("Select at least 1 category");
+        if (form.categories.length > 5) errs.push("Maximum of 5 categories");
+        if (!form.priceMin && form.priceMin !== 0) errs.push("Base price is required");
+        if (!form.description.trim()) errs.push("Short description is required");
         return errs;
     }, [form]);
 
@@ -294,7 +355,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
         const errs = validate();
         setValidationErrors(errs);
         if (errs.length > 0) {
-            showToast(`${errs.length} campo(s) obrigatório(s) pendente(s)`, "error");
+            showToast(`${errs.length} required field(s) missing`, "error");
             return;
         }
         setSaving(true);
@@ -302,13 +363,13 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
             const payload = { ...form, qualityScore: calcQualityScore(form) };
             if (isNew) {
                 await createPackage(payload);
-                showToast("Pacote criado com sucesso!", "success");
+                showToast("Package created!", "success");
             } else {
                 await updatePackage(id, payload);
-                showToast("Alterações salvas!", "success");
+                showToast("Changes saved!", "success");
             }
         } catch (err: any) {
-            showToast(err?.message || "Erro ao salvar", "error");
+            showToast(err?.message || "Unable to save", "error");
         } finally {
             setSaving(false);
         }
@@ -397,7 +458,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
             {/* ─── Validation Errors ─── */}
             {validationErrors.length > 0 && (
                 <div className="pkg-validation-alert">
-                    <strong>Campos obrigatórios pendentes:</strong>
+                    <strong>Required fields missing:</strong>
                     <ul>{validationErrors.map((e, i) => <li key={i}>{e}</li>)}</ul>
                 </div>
             )}
@@ -405,8 +466,8 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
             {/* ─── Header ─── */}
             <div className="editor-header">
                 <div className="editor-header-left">
-                    <Link href="/dashboard/pacotes" className="editor-back">← Voltar</Link>
-                    <h1 className="editor-title">{form.title || "Novo Pacote"}</h1>
+                    <Link href="/dashboard/pacotes" className="editor-back">← Back</Link>
+                    <h1 className="editor-title">{form.title || "New Package"}</h1>
                 </div>
                 <div className="editor-header-right">
                     {/* Quality Score */}
@@ -415,7 +476,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                         <span className="pkg-quality-label">{qualityScore}%</span>
                     </div>
                     <button className="editor-save-btn" onClick={handleSave} disabled={saving}>
-                        {saving ? "Salvando..." : "Publicar Pacote"}
+                        {saving ? "Saving..." : "Publish Package"}
                     </button>
                 </div>
             </div>
@@ -444,59 +505,59 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.destination = el; }} className={`editor-section ${openSections.has("destination") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("destination")}>
                             <span className="editor-section-icon">1</span>
-                            <h2>Destino</h2>
+                            <h2>Destination</h2>
                             <span className={`editor-section-badge ${isSectionComplete("destination") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("destination") ? "Completo" : "Pendente"}
+                                {isSectionComplete("destination") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("destination") ? "▲" : "▼"}</span>
                         </button>
                         {openSections.has("destination") && (
                             <div className="editor-section-body">
                                 <div className="editor-field">
-                                    <label>Título do Pacote *</label>
+                                    <label>Package Title *</label>
                                     <input
                                         type="text"
                                         value={form.title}
                                         onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                                        placeholder="Ex: Paris Romântica & Vale do Loire"
+                                        placeholder="E.g., Romantic Paris & Loire Valley"
                                         className="editor-input"
                                     />
                                 </div>
                                 <div className="editor-row">
                                     <div className="editor-field" style={{ flex: 2 }}>
-                                        <label>País *</label>
+                                        <label>Country *</label>
                                         <select
                                             value={form.country}
                                             onChange={e => setForm(f => ({ ...f, country: e.target.value }))}
                                             className="editor-select"
                                         >
-                                            <option value="">Selecione o país</option>
-                                            {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                            <option value="">Select country</option>
+                                            {COUNTRIES.map(c => <option key={c} value={c}>{COUNTRY_LABELS[c] || c}</option>)}
                                         </select>
                                     </div>
                                     <div className="editor-field" style={{ flex: 1 }}>
-                                        <label>Continente</label>
-                                        <input type="text" value={form.continent} readOnly className="editor-input readonly" />
+                                        <label>Continent</label>
+                                        <input type="text" value={CONTINENT_LABELS[form.continent] || form.continent} readOnly className="editor-input readonly" />
                                     </div>
                                 </div>
                                 <div className="editor-row">
                                     <div className="editor-field" style={{ flex: 2 }}>
-                                        <label>Cidade Principal *</label>
+                                        <label>Main City *</label>
                                         <input
                                             type="text"
                                             value={form.destination}
                                             onChange={e => setForm(f => ({ ...f, destination: e.target.value }))}
-                                            placeholder="Ex: Paris, Roma, São Paulo..."
+                                            placeholder="E.g., Paris, Rome, São Paulo..."
                                             className="editor-input"
                                         />
                                     </div>
                                     <div className="editor-field" style={{ flex: 1 }}>
-                                        <label>Aeroporto Principal</label>
+                                        <label>Main Airport</label>
                                         <input
                                             type="text"
                                             value={form.airport}
                                             onChange={e => setForm(f => ({ ...f, airport: e.target.value }))}
-                                            placeholder="Ex: CDG, GRU"
+                                            placeholder="E.g., CDG, GRU"
                                             className="editor-input"
                                         />
                                     </div>
@@ -512,14 +573,14 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             />
                                             <span className="editor-toggle-track"></span>
                                             <span className="editor-toggle-thumb"></span>
-                                            <span style={{ marginLeft: '10px', fontWeight: 600, color: 'var(--secondary)', fontSize: '14px' }}>Multi-destino</span>
+                                            <span style={{ marginLeft: '10px', fontWeight: 600, color: 'var(--secondary)', fontSize: '14px' }}>Multi-destination</span>
                                         </label>
                                     </div>
                                 </div>
 
                                 {form.multiDestination && (
                                     <div className="editor-field">
-                                        <label>Cidades Adicionais</label>
+                                        <label>Additional Cities</label>
                                         <div className="editor-tag-list">
                                             {form.additionalCities.map((c, i) => (
                                                 <span key={i} className="editor-tag">
@@ -534,7 +595,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                 value={cityInput}
                                                 onChange={e => setCityInput(e.target.value)}
                                                 onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("additionalCities", cityInput, setCityInput))}
-                                                placeholder="Adicionar cidade"
+                                                placeholder="Add city"
                                                 className="editor-input"
                                             />
                                             <button className="editor-tag-add" onClick={() => addTag("additionalCities", cityInput, setCityInput)}>+</button>
@@ -549,9 +610,9 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.duration = el; }} className={`editor-section ${openSections.has("duration") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("duration")}>
                             <span className="editor-section-icon">2</span>
-                            <h2>Duração</h2>
+                            <h2>Duration</h2>
                             <span className={`editor-section-badge ${isSectionComplete("duration") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("duration") ? "Completo" : "Pendente"}
+                                {isSectionComplete("duration") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("duration") ? "▲" : "▼"}</span>
                         </button>
@@ -559,7 +620,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                             <div className="editor-section-body">
                                 <div className="editor-row">
                                     <div className="editor-field">
-                                        <label>Número de dias *</label>
+                                        <label>Number of days *</label>
                                         <input
                                             type="number"
                                             min={1}
@@ -570,11 +631,11 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                         />
                                     </div>
                                     <div className="editor-field">
-                                        <label>Número de noites</label>
+                                        <label>Number of nights</label>
                                         <input type="number" value={form.nights} readOnly className="editor-input readonly" />
                                     </div>
                                     <div className="editor-field">
-                                        <label>Classificação</label>
+                                        <label>Rating</label>
                                         <div className="pkg-duration-badge">
                                             {form.duration >= 1 ? getDurationLabel(form.duration) : "—"}
                                         </div>
@@ -588,15 +649,15 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.style = el; }} className={`editor-section ${openSections.has("style") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("style")}>
                             <span className="editor-section-icon">3</span>
-                            <h2>Estilo de Viagem</h2>
+                            <h2>Travel Style</h2>
                             <span className={`editor-section-badge ${isSectionComplete("style") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("style") ? "Completo" : "Pendente"}
+                                {isSectionComplete("style") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("style") ? "▲" : "▼"}</span>
                         </button>
                         {openSections.has("style") && (
                             <div className="editor-section-body">
-                                <p className="editor-field-hint">Selecione até <strong>3</strong> estilos ({form.travelStyles.length}/3)</p>
+                                <p className="editor-field-hint">Select up to <strong>3</strong> styles ({form.travelStyles.length}/3)</p>
                                 <div className="pkg-chip-grid">
                                     {TRAVEL_STYLES.map(ts => {
                                         const selected = form.travelStyles.includes(ts.key);
@@ -621,15 +682,15 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.categories = el; }} className={`editor-section ${openSections.has("categories") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("categories")}>
                             <span className="editor-section-icon">4</span>
-                            <h2>Categorias Temáticas</h2>
+                            <h2>Thematic Categories</h2>
                             <span className={`editor-section-badge ${isSectionComplete("categories") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("categories") ? "Completo" : "Pendente"}
+                                {isSectionComplete("categories") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("categories") ? "▲" : "▼"}</span>
                         </button>
                         {openSections.has("categories") && (
                             <div className="editor-section-body">
-                                <p className="editor-field-hint">Mínimo 1, máximo 5 ({form.categories.length}/5)</p>
+                                <p className="editor-field-hint">Minimum 1, maximum 5 ({form.categories.length}/5)</p>
                                 <div className="pkg-chip-grid">
                                     {CATEGORY_OPTIONS.map(cat => {
                                         const selected = form.categories.includes(cat.key);
@@ -654,9 +715,9 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.price = el; }} className={`editor-section ${openSections.has("price") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("price")}>
                             <span className="editor-section-icon">5</span>
-                            <h2>Preço</h2>
+                            <h2>Price</h2>
                             <span className={`editor-section-badge ${isSectionComplete("price") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("price") ? "Completo" : "Pendente"}
+                                {isSectionComplete("price") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("price") ? "▲" : "▼"}</span>
                         </button>
@@ -664,7 +725,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                             <div className="editor-section-body">
                                 <div className="editor-row">
                                     <div className="editor-field">
-                                        <label>Preço base por pessoa *</label>
+                                        <label>Base price per person *</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -675,7 +736,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                         />
                                     </div>
                                     <div className="editor-field">
-                                        <label>Preço máximo estimado</label>
+                                        <label>Estimated maximum price</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -686,7 +747,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                         />
                                     </div>
                                     <div className="editor-field">
-                                        <label>Moeda</label>
+                                        <label>Currency</label>
                                         <select
                                             value={form.currency}
                                             onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}
@@ -698,19 +759,19 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                 </div>
                                 <div className="editor-row">
                                     <div className="editor-field">
-                                        <label>Preço promocional (opcional)</label>
+                                        <label>Promotional price (optional)</label>
                                         <input
                                             type="number"
                                             min={0}
                                             value={form.promoPrice ?? ""}
                                             onChange={e => setForm(f => ({ ...f, promoPrice: e.target.value ? parseFloat(e.target.value) : null }))}
                                             onFocus={e => e.target.select()}
-                                            placeholder="Deixe vazio se não houver"
+                                            placeholder="Leave blank if none"
                                             className="editor-input"
                                         />
                                     </div>
                                     <div className="editor-field">
-                                        <label>Parcelas (máx)</label>
+                                        <label>Installments (max)</label>
                                         <input
                                             type="number"
                                             min={1}
@@ -723,22 +784,22 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                 </div>
 
                                 <div className="editor-field">
-                                    <label>Descrição curta *</label>
+                                    <label>Short description *</label>
                                     <textarea
                                         value={form.description}
                                         onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                                        placeholder="Uma frase que resume o pacote..."
+                                        placeholder="One sentence summarizing the package..."
                                         className="editor-textarea"
                                         rows={2}
                                     />
                                 </div>
 
                                 <div className="editor-field">
-                                    <label>Política de cancelamento</label>
+                                    <label>Cancellation policy</label>
                                     <textarea
                                         value={form.cancellationPolicy}
                                         onChange={e => setForm(f => ({ ...f, cancellationPolicy: e.target.value }))}
-                                        placeholder="Ex: Cancelamento gratuito até 7 dias antes..."
+                                        placeholder="E.g., Free cancellation up to 7 days before departure..."
                                         className="editor-textarea"
                                         rows={2}
                                     />
@@ -751,7 +812,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             checked={form.hasFreeCancellation}
                                             onChange={e => setForm(f => ({ ...f, hasFreeCancellation: e.target.checked }))}
                                         />
-                                        <span>Cancelamento gratuito</span>
+                                        <span>Free cancellation</span>
                                     </label>
                                     <label className="pkg-toggle-row">
                                         <input
@@ -767,7 +828,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             checked={form.featured}
                                             onChange={e => setForm(f => ({ ...f, featured: e.target.checked }))}
                                         />
-                                        <span>Destaque</span>
+                                        <span>Highlight</span>
                                     </label>
                                 </div>
                             </div>
@@ -778,9 +839,9 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.inclusions = el; }} className={`editor-section ${openSections.has("inclusions") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("inclusions")}>
                             <span className="editor-section-icon">6</span>
-                            <h2>Inclusões e Experiência</h2>
+                            <h2>Inclusions and Experience</h2>
                             <span className={`editor-section-badge ${isSectionComplete("inclusions") ? "complete" : "incomplete"}`}>
-                                {isSectionComplete("inclusions") ? "Completo" : "Pendente"}
+                                {isSectionComplete("inclusions") ? "Complete" : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("inclusions") ? "▲" : "▼"}</span>
                         </button>
@@ -788,7 +849,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                             <div className="editor-section-body">
                                 {/* Includes */}
                                 <div className="editor-field">
-                                    <label>O que está incluso</label>
+                                    <label>What's included</label>
                                     <div className="editor-tag-list">
                                         {form.includedItems.map((item, i) => (
                                             <span key={i} className="editor-tag">
@@ -803,7 +864,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             value={newInclude}
                                             onChange={e => setNewInclude(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("includedItems", newInclude, setNewInclude))}
-                                            placeholder="Ex: Passagem aérea, Hotel 4 estrelas..."
+                                            placeholder="E.g., Flights, 4-star hotel..."
                                             className="editor-input"
                                         />
                                         <button className="editor-tag-add" onClick={() => addTag("includedItems", newInclude, setNewInclude)}>+</button>
@@ -812,7 +873,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Highlights */}
                                 <div className="editor-field">
-                                    <label>Destaques do pacote</label>
+                                    <label>Package highlights</label>
                                     <div className="editor-tag-list">
                                         {form.highlights.map((h, i) => (
                                             <span key={i} className="editor-tag">
@@ -827,7 +888,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             value={newHighlight}
                                             onChange={e => setNewHighlight(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("highlights", newHighlight, setNewHighlight))}
-                                            placeholder="Ex: Tour pela Torre Eiffel..."
+                                            placeholder="E.g., Eiffel Tower tour..."
                                             className="editor-input"
                                         />
                                         <button className="editor-tag-add" onClick={() => addTag("highlights", newHighlight, setNewHighlight)}>+</button>
@@ -836,11 +897,11 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Descrição completa */}
                                 <div className="editor-field">
-                                    <label>Descrição completa</label>
+                                    <label>Full description</label>
                                     <textarea
                                         value={form.fullDescription}
                                         onChange={e => setForm(f => ({ ...f, fullDescription: e.target.value }))}
-                                        placeholder="Descrição detalhada do pacote..."
+                                        placeholder="Detailed package description..."
                                         className="editor-textarea"
                                         rows={4}
                                     />
@@ -848,11 +909,11 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Intro emocional */}
                                 <div className="editor-field">
-                                    <label>Introdução emocional</label>
+                                    <label>Inspirational introduction</label>
                                     <textarea
                                         value={form.emotionalIntro}
                                         onChange={e => setForm(f => ({ ...f, emotionalIntro: e.target.value }))}
-                                        placeholder="Uma frase inspiradora sobre o destino..."
+                                        placeholder="An inspiring sentence about the destination..."
                                         className="editor-textarea"
                                         rows={2}
                                     />
@@ -860,7 +921,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Perfect for */}
                                 <div className="editor-field">
-                                    <label>Público ideal</label>
+                                    <label>Ideal audience</label>
                                     <div className="editor-tag-list">
                                         {form.perfectFor.map((p, i) => (
                                             <span key={i} className="editor-tag editor-tag-green">
@@ -875,7 +936,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             value={newPerfectFor}
                                             onChange={e => setNewPerfectFor(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("perfectFor", newPerfectFor, setNewPerfectFor))}
-                                            placeholder="Ex: Casais, Famílias com crianças..."
+                                            placeholder="E.g., Couples, families with children..."
                                             className="editor-input"
                                         />
                                         <button className="editor-tag-add" onClick={() => addTag("perfectFor", newPerfectFor, setNewPerfectFor)}>+</button>
@@ -884,7 +945,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Not recommended for */}
                                 <div className="editor-field">
-                                    <label>Não recomendado para</label>
+                                    <label>Not recommended for</label>
                                     <div className="editor-tag-list">
                                         {form.notRecommendedFor.map((n, i) => (
                                             <span key={i} className="editor-tag editor-tag-red">
@@ -899,7 +960,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             value={newNotFor}
                                             onChange={e => setNewNotFor(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("notRecommendedFor", newNotFor, setNewNotFor))}
-                                            placeholder="Ex: Pessoas com mobilidade reduzida..."
+                                            placeholder="E.g., People with limited mobility..."
                                             className="editor-input"
                                         />
                                         <button className="editor-tag-add" onClick={() => addTag("notRecommendedFor", newNotFor, setNewNotFor)}>+</button>
@@ -908,7 +969,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
 
                                 {/* Important info */}
                                 <div className="editor-field">
-                                    <label>Informações importantes</label>
+                                    <label>Important information</label>
                                     <div className="editor-tag-list">
                                         {form.importantInfo.map((info, i) => (
                                             <span key={i} className="editor-tag">
@@ -923,7 +984,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             value={newImportant}
                                             onChange={e => setNewImportant(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addTag("importantInfo", newImportant, setNewImportant))}
-                                            placeholder="Ex: Necessário passaporte válido..."
+                                            placeholder="E.g., Valid passport required..."
                                             className="editor-input"
                                         />
                                         <button className="editor-tag-add" onClick={() => addTag("importantInfo", newImportant, setNewImportant)}>+</button>
@@ -937,15 +998,15 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.itinerary = el; }} className={`editor-section ${openSections.has("itinerary") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("itinerary")}>
                             <span className="editor-section-icon">7</span>
-                            <h2>Roteiro Dia a Dia</h2>
+                            <h2>Day-by-day Itinerary</h2>
                             <span className={`editor-section-badge ${isSectionComplete("itinerary") ? "complete" : "incomplete"}`}>
-                                {pkgDays.length > 0 ? `${pkgDays.length} dia(s)` : "Pendente"}
+                                {pkgDays.length > 0 ? `${pkgDays.length} dia(s)` : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("itinerary") ? "▲" : "▼"}</span>
                         </button>
                         {openSections.has("itinerary") && (
                             <div className="editor-section-body">
-                                <p className="editor-field-hint">Descreva o que o viajante fará em cada dia do pacote. Quanto mais detalhado, mais confiança você transmite.</p>
+                                <p className="editor-field-hint">Describe what travelers will do each day. More detail helps build trust.</p>
                                 {pkgDays.map((day, di) => (
                                     <div className="editor-day-card" key={di}>
                                         <div className="editor-day-header">
@@ -955,56 +1016,56 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                     className="editor-day-title-input"
                                                     value={day.title}
                                                     onChange={e => updatePkgDay(di, "title", e.target.value)}
-                                                    placeholder={`Título do Dia ${di + 1} — ex: Chegada em Paris`}
+                                                    placeholder={`Day ${di + 1} Title — e.g., Arrival in Paris`}
                                                 />
                                             </div>
                                             <button className="btn-remove" onClick={() => removePkgDay(di)}>🗑️</button>
                                         </div>
                                         <div className="editor-day-body">
                                             <div className="editor-field">
-                                                <label>Resumo do dia</label>
+                                                <label>Day summary</label>
                                                 <input
                                                     className="editor-input"
                                                     value={day.summary}
                                                     onChange={e => updatePkgDay(di, "summary", e.target.value)}
-                                                    placeholder="Ex: Chegada, city tour e jantar no Marais"
+                                                    placeholder="E.g., Arrival, city tour and dinner in Le Marais"
                                                 />
                                             </div>
                                             <div className="editor-field">
-                                                <label>Descrição completa do dia</label>
+                                                <label>Full day description</label>
                                                 <textarea
                                                     className="editor-textarea"
                                                     rows={3}
                                                     value={day.description}
                                                     onChange={e => updatePkgDay(di, "description", e.target.value)}
-                                                    placeholder="Descreva como o dia se desenrola, o que está incluso, dicas..."
+                                                    placeholder="Describe how the day unfolds, what's included and helpful tips..."
                                                 />
                                             </div>
                                             <div className="editor-activities">
-                                                <div className="editor-activities-label">Atividades / Pontos do dia ({day.activities.length})</div>
+                                                <div className="editor-activities-label">Activities / stops for the day ({day.activities.length})</div>
                                                 {day.activities.map((act, ai) => (
                                                     <div className="editor-activity-card" key={ai}>
                                                         <div className="editor-activity-row">
                                                             <TimeInput className="editor-act-time" value={act.time} onCommit={v => updatePkgActivity(di, ai, "time", v)} placeholder="9:00 AM" />
-                                                            <input className="editor-act-title" value={act.title} onChange={e => updatePkgActivity(di, ai, "title", e.target.value)} placeholder="Ex: Visita à Torre Eiffel" style={{ flex: 2 }} />
+                                                            <input className="editor-act-title" value={act.title} onChange={e => updatePkgActivity(di, ai, "title", e.target.value)} placeholder="E.g., Visit the Eiffel Tower" style={{ flex: 2 }} />
                                                             <input className="editor-act-dur" value={act.duration} onChange={e => updatePkgActivity(di, ai, "duration", e.target.value)} placeholder="2h" />
                                                             <button className="btn-remove" onClick={() => removePkgActivity(di, ai)}>✕</button>
                                                         </div>
                                                         <div className="editor-activity-row">
-                                                            <input className="editor-input" value={act.location} onChange={e => updatePkgActivity(di, ai, "location", e.target.value)} placeholder="📍 Local / Endereço" />
+                                                            <input className="editor-input" value={act.location} onChange={e => updatePkgActivity(di, ai, "location", e.target.value)} placeholder="📍 Location / Address" />
                                                         </div>
                                                         <div className="editor-activity-row">
-                                                            <textarea value={act.tips} onChange={e => updatePkgActivity(di, ai, "tips", e.target.value)} placeholder="💡 Dica sobre esse ponto..." style={{ minHeight: 40, width: "100%" }} className="editor-textarea" rows={2} />
+                                                            <textarea value={act.tips} onChange={e => updatePkgActivity(di, ai, "tips", e.target.value)} placeholder="💡 Tip about this stop..." style={{ minHeight: 40, width: "100%" }} className="editor-textarea" rows={2} />
                                                         </div>
                                                     </div>
                                                 ))}
-                                                <button className="btn-add-item" onClick={() => addPkgActivity(di)}>+ Atividade</button>
+                                                <button className="btn-add-item" onClick={() => addPkgActivity(di)}>+ Activity</button>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
-                                <button className="btn-add-item full-width" onClick={addPkgDay}>+ Adicionar Dia</button>
-                                {pkgDays.length === 0 && <p className="editor-field-hint" style={{ marginTop: 8 }}>💡 Opcional mas altamente recomendado — pacotes com roteiro detalhado convertem 3x mais.</p>}
+                                <button className="btn-add-item full-width" onClick={addPkgDay}>+ Add Day</button>
+                                {pkgDays.length === 0 && <p className="editor-field-hint" style={{ marginTop: 8 }}>💡 Optional but highly recommended — packages with detailed itineraries convert 3x better.</p>}
                             </div>
                         )}
                     </div>
@@ -1013,15 +1074,15 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                     <div ref={el => { sectionRefs.current.departures = el; }} className={`editor-section ${openSections.has("departures") ? "open" : ""}`}>
                         <button className="editor-section-header" onClick={() => toggleSection("departures")}>
                             <span className="editor-section-icon">8</span>
-                            <h2>Saídas e Disponibilidade</h2>
+                            <h2>Departures and Availability</h2>
                             <span className={`editor-section-badge ${isSectionComplete("departures") ? "complete" : "incomplete"}`}>
-                                {departures.length > 0 ? `${departures.length} saída(s)` : "Pendente"}
+                                {departures.length > 0 ? `${departures.length} departure(s)` : "Pending"}
                             </span>
                             <span className="editor-section-arrow">{openSections.has("departures") ? "▲" : "▼"}</span>
                         </button>
                         {openSections.has("departures") && (
                             <div className="editor-section-body">
-                                <p className="editor-field-hint">Defina as datas disponíveis da viagem, preço por pessoa e quantidade de vagas disponíveis.</p>
+                                <p className="editor-field-hint">Set available trip dates, price per person and available spots.</p>
 
                                 {departures.map((dep, di) => (
                                     <div key={di} className="editor-day-card" style={{ borderLeft: dep.status === 'ESGOTADO' ? '4px solid #e53e3e' : dep.status === 'QUASE_LOTADO' ? '4px solid #f6ad55' : '4px solid #38a169' }}>
@@ -1032,22 +1093,22 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                 </div>
                                                 <div style={{ flex: 1 }}>
                                                     <strong style={{ fontSize: 15 }}>
-                                                        {dep.startDate ? new Date(dep.startDate + 'T12:00:00').toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Nova Saída'}
+                                                        {dep.startDate ? new Date(dep.startDate + 'T12:00:00').toLocaleDateString('en-US', { day: '2-digit', month: 'long', year: 'numeric' }) : 'New Departure'}
                                                     </strong>
                                                     {!dep.editing && dep.startDate && (
                                                         <div style={{ fontSize: 13, color: '#718096', marginTop: 2 }}>
-                                                            {BASE_CURRENCY_SYMBOL}{dep.price.toLocaleString(BASE_LOCALE)} · Vagas VAMO: {dep.capacityVamoAvailable}/{dep.capacityVamo} · {dep.status}
+                                                            {BASE_CURRENCY_SYMBOL}{dep.price.toLocaleString(BASE_LOCALE)} · VAMO spots: {dep.capacityVamoAvailable}/{dep.capacityVamo} · {dep.status}
                                                         </div>
                                                     )}
                                                 </div>
                                             </div>
                                             <div style={{ display: 'flex', gap: 6 }}>
-                                                <button className="btn-add-item" onClick={() => toggleDepartureEdit(di)} title={dep.editing ? 'Salvar' : 'Editar'}>
+                                                <button className="btn-add-item" onClick={() => toggleDepartureEdit(di)} title={dep.editing ? 'Save' : 'Edit'}>
                                                     {dep.editing ? '💾' : '✏️'}
                                                 </button>
-                                                <button className="btn-add-item" onClick={() => duplicateDeparture(di)} title="Duplicar saída">📋</button>
+                                                <button className="btn-add-item" onClick={() => duplicateDeparture(di)} title="Duplicate departure">📋</button>
                                                 {dep.status !== 'ESGOTADO' && (
-                                                    <button className="btn-add-item" onClick={() => updateDeparture(di, 'status', 'ENCERRADA')} title="Encerrar vendas">🔒</button>
+                                                    <button className="btn-add-item" onClick={() => updateDeparture(di, 'status', 'ENCERRADA')} title="Close sales">🔒</button>
                                                 )}
                                                 <button className="btn-remove" onClick={() => removeDeparture(di)}>🗑️</button>
                                             </div>
@@ -1057,7 +1118,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                             <div className="editor-day-body">
                                                 <div className="editor-row">
                                                     <div className="editor-field">
-                                                        <label>Data de início da viagem *</label>
+                                                        <label>Trip start date *</label>
                                                         <input
                                                             type="date"
                                                             value={dep.startDate}
@@ -1066,7 +1127,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                         />
                                                     </div>
                                                     <div className="editor-field">
-                                                        <label>Preço por pessoa ({BASE_CURRENCY_SYMBOL}) *</label>
+                                                        <label>Price per person ({BASE_CURRENCY_SYMBOL}) *</label>
                                                         <input
                                                             type="number"
                                                             value={dep.price || ''}
@@ -1079,7 +1140,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                 </div>
                                                 <div className="editor-row">
                                                     <div className="editor-field">
-                                                        <label>Capacidade total do grupo</label>
+                                                        <label>Total group capacity</label>
                                                         <input
                                                             type="number"
                                                             value={dep.capacityTotal || ''}
@@ -1090,7 +1151,7 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                         />
                                                     </div>
                                                     <div className="editor-field">
-                                                        <label>Vagas destinadas ao VAMO *</label>
+                                                        <label>Spots available to VAMO *</label>
                                                         <input
                                                             type="number"
                                                             value={dep.capacityVamo || ''}
@@ -1104,33 +1165,33 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                                             min={1}
                                                             max={dep.capacityTotal}
                                                         />
-                                                        <span className="editor-field-hint" style={{ fontSize: 11 }}>Quantidade de vagas dessa saída que serão vendidas através do VAMO.</span>
+                                                        <span className="editor-field-hint" style={{ fontSize: 11 }}>Number of spots for this departure sold through VAMO.</span>
                                                     </div>
                                                 </div>
                                                 <div className="editor-row">
                                                     <div className="editor-field">
-                                                        <label>Mínimo de participantes</label>
+                                                        <label>Minimum participants</label>
                                                         <input
                                                             type="number"
                                                             value={dep.minPeople ?? ''}
                                                             onChange={e => updateDeparture(di, 'minPeople', e.target.value ? parseInt(e.target.value) : null)}
-                                                            placeholder="Ex: 10"
+                                                            placeholder="E.g., 10"
                                                             className="editor-input"
                                                             min={0}
                                                         />
-                                                        <span className="editor-field-hint" style={{ fontSize: 11 }}>Mínimo de pessoas necessárias para confirmar a viagem. Deixe vazio se não houver mínimo.</span>
+                                                        <span className="editor-field-hint" style={{ fontSize: 11 }}>Minimum people needed to confirm the trip. Leave blank if there is no minimum.</span>
                                                     </div>
                                                     <div className="editor-field">
-                                                        <label>Status da saída</label>
+                                                        <label>Departure status</label>
                                                         <select
                                                             value={dep.status}
                                                             onChange={e => updateDeparture(di, 'status', e.target.value)}
                                                             className="editor-input"
                                                         >
-                                                            <option value="ABERTA">🟢 Aberta</option>
-                                                            <option value="QUASE_LOTADO">🟡 Quase lotado</option>
-                                                            <option value="ESGOTADO">🔴 Esgotado</option>
-                                                            <option value="ENCERRADA">⚫ Encerrada</option>
+                                                            <option value="ABERTA">🟢 Open</option>
+                                                            <option value="QUASE_LOTADO">🟡 Almost full</option>
+                                                            <option value="ESGOTADO">🔴 Sold out</option>
+                                                            <option value="ENCERRADA">⚫ Closed</option>
                                                         </select>
                                                     </div>
                                                 </div>
@@ -1139,8 +1200,8 @@ export default function PackageEditorPage({ params }: { params: Promise<{ id: st
                                     </div>
                                 ))}
 
-                                <button className="btn-add-item full-width" onClick={addDeparture}>+ Adicionar saída</button>
-                                {departures.length === 0 && <p className="editor-field-hint" style={{ marginTop: 8 }}>📅 Adicione pelo menos uma data de saída para que viajantes possam reservar.</p>}
+                                <button className="btn-add-item full-width" onClick={addDeparture}>+ Add departure</button>
+                                {departures.length === 0 && <p className="editor-field-hint" style={{ marginTop: 8 }}>📅 Add at least one departure date so travelers can book.</p>}
                             </div>
                         )}
                     </div>

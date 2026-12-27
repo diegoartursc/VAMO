@@ -8,19 +8,19 @@ import { BASE_CURRENCY_SYMBOL, BASE_LOCALE } from "@vamo/shared/itinerary";
 
 /* ── Status config (SVG only, no emojis) ── */
 const STATUS_META: Record<string, { label: string; color: string; bg: string; dot: string }> = {
-    ACTIVE:         { label: "Publicado",  color: "#28C9BF", bg: "rgba(40,201,191,0.1)",   dot: "#28C9BF" },
-    active:         { label: "Publicado",  color: "#28C9BF", bg: "rgba(40,201,191,0.1)",   dot: "#28C9BF" },
-    APPROVED:       { label: "Aprovado",   color: "#16A34A", bg: "rgba(34,197,94,0.1)",    dot: "#16A34A" },
-    approved:       { label: "Aprovado",   color: "#16A34A", bg: "rgba(34,197,94,0.1)",    dot: "#16A34A" },
-    PENDING_REVIEW: { label: "Em análise", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
-    pending_review: { label: "Em análise", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
-    pending:        { label: "Em análise", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
-    DRAFT:          { label: "Rascunho",   color: "#64748B", bg: "rgba(100,116,139,0.1)", dot: "#94A3B8" },
-    draft:          { label: "Rascunho",   color: "#64748B", bg: "rgba(100,116,139,0.1)", dot: "#94A3B8" },
-    PAUSED:         { label: "Pausado",    color: "#F59E0B", bg: "rgba(245,158,11,0.08)",  dot: "#F59E0B" },
-    paused:         { label: "Pausado",    color: "#F59E0B", bg: "rgba(245,158,11,0.08)",  dot: "#F59E0B" },
-    REJECTED:       { label: "Rejeitado",  color: "#DC2626", bg: "rgba(239,68,68,0.1)",    dot: "#EF4444" },
-    rejected:       { label: "Rejeitado",  color: "#DC2626", bg: "rgba(239,68,68,0.1)",    dot: "#EF4444" },
+    ACTIVE:         { label: "Published",  color: "#28C9BF", bg: "rgba(40,201,191,0.1)",   dot: "#28C9BF" },
+    active:         { label: "Published",  color: "#28C9BF", bg: "rgba(40,201,191,0.1)",   dot: "#28C9BF" },
+    APPROVED:       { label: "Approved",   color: "#16A34A", bg: "rgba(34,197,94,0.1)",    dot: "#16A34A" },
+    approved:       { label: "Approved",   color: "#16A34A", bg: "rgba(34,197,94,0.1)",    dot: "#16A34A" },
+    PENDING_REVIEW: { label: "Pending review", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
+    pending_review: { label: "Pending review", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
+    pending:        { label: "Pending review", color: "#D97706", bg: "rgba(245,158,11,0.1)",   dot: "#F59E0B" },
+    DRAFT:          { label: "Draft",   color: "#64748B", bg: "rgba(100,116,139,0.1)", dot: "#94A3B8" },
+    draft:          { label: "Draft",   color: "#64748B", bg: "rgba(100,116,139,0.1)", dot: "#94A3B8" },
+    PAUSED:         { label: "Paused",    color: "#F59E0B", bg: "rgba(245,158,11,0.08)",  dot: "#F59E0B" },
+    paused:         { label: "Paused",    color: "#F59E0B", bg: "rgba(245,158,11,0.08)",  dot: "#F59E0B" },
+    REJECTED:       { label: "Rejected",  color: "#DC2626", bg: "rgba(239,68,68,0.1)",    dot: "#EF4444" },
+    rejected:       { label: "Rejected",  color: "#DC2626", bg: "rgba(239,68,68,0.1)",    dot: "#EF4444" },
 };
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -34,12 +34,12 @@ const STATUS_PRIORITY: Record<string, number> = {
 };
 
 const FILTER_OPTIONS = [
-    { key: "ALL",           label: "Todos"       },
-    { key: "ACTIVE",        label: "Publicados"  },
-    { key: "PENDING_REVIEW",label: "Em análise"  },
-    { key: "DRAFT",         label: "Rascunhos"   },
-    { key: "REJECTED",      label: "Rejeitados"  },
-    { key: "PAUSED",        label: "Pausados"    },
+    { key: "ALL",           label: "All"       },
+    { key: "ACTIVE",        label: "Published"  },
+    { key: "PENDING_REVIEW",label: "Pending review"  },
+    { key: "DRAFT",         label: "Drafts"   },
+    { key: "REJECTED",      label: "Rejected"  },
+    { key: "PAUSED",        label: "Paused"    },
 ];
 
 /* ── SVG Icons ── */
@@ -64,7 +64,7 @@ function formatCurrency(v: number) {
 }
 
 function formatDate(iso: string) {
-    return new Date(iso).toLocaleDateString("en-US", { day: "2-digit", month: "short" });
+    return new Date(iso).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" });
 }
 
 function matchesFilter(status: string, filter: string): boolean {
@@ -111,13 +111,13 @@ export default function RoteirosPage() {
     useEffect(() => { loadData(); }, []);
 
     const handleArchive = async (id: string, title: string) => {
-        if (!confirm(`Arquivar "${title}"?`)) return;
+        if (!confirm(`Archive "${title}"?`)) return;
         setArchiving(id);
         try {
             await deleteItinerary(id);
             loadData();
         } catch (e: any) {
-            alert(`Erro ao arquivar: ${e.message}`);
+            alert(`Unable to archive: ${e.message}`);
         } finally {
             setArchiving(null);
         }
@@ -135,7 +135,7 @@ export default function RoteirosPage() {
                 <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
                         <h1 style={{ fontSize: 28, fontWeight: 800, color: "#1A3263", letterSpacing: "-0.8px", margin: 0 }}>
-                            Meus Roteiros
+                            My Itineraries
                         </h1>
                         {!loading && (
                             <span style={{
@@ -148,7 +148,7 @@ export default function RoteirosPage() {
                         )}
                     </div>
                     <p style={{ fontSize: 14, color: "#64748B", fontWeight: 500, margin: 0 }}>
-                        Gerencie e acompanhe todos os seus itinerários
+                        Manage and track all your itineraries
                     </p>
                 </div>
                 <Link href="/dashboard/roteiro/novo" style={{
@@ -159,7 +159,7 @@ export default function RoteirosPage() {
                     boxShadow: "0 4px 14px rgba(40,201,191,0.35)",
                     flexShrink: 0,
                 }}>
-                    {Ic.plus} Novo Roteiro
+                    {Ic.plus} New Itinerary
                 </Link>
             </div>
 
@@ -172,9 +172,9 @@ export default function RoteirosPage() {
                     boxShadow: "0 1px 4px rgba(26,50,99,0.04)",
                 }}>
                     {[
-                        { icon: Ic.map,    label: "Publicados",   value: String(itineraries.filter(i => ["ACTIVE","active","APPROVED","approved"].includes(i.status)).length), color: "#28C9BF" },
-                        { icon: Ic.bag,    label: "Vendas",        value: totalSales.toLocaleString(BASE_LOCALE),  color: "#6366F1" },
-                        { icon: Ic.dollar, label: "Receita",       value: formatCurrency(totalRevenue),        color: "#10B981" },
+                        { icon: Ic.map,    label: "Published",   value: String(itineraries.filter(i => ["ACTIVE","active","APPROVED","approved"].includes(i.status)).length), color: "#28C9BF" },
+                        { icon: Ic.bag,    label: "Sales",        value: totalSales.toLocaleString(BASE_LOCALE),  color: "#6366F1" },
+                        { icon: Ic.dollar, label: "Revenue",       value: formatCurrency(totalRevenue),        color: "#10B981" },
                     ].map((s, i) => (
                         <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 10, paddingRight: 24, borderRight: i < 2 ? "1px solid rgba(226,232,240,0.6)" : "none" }}>
                             <div style={{ color: s.color }}>{s.icon}</div>
@@ -230,14 +230,14 @@ export default function RoteirosPage() {
                     border: "1px solid rgba(239,68,68,0.2)", textAlign: "center",
                 }}>
                     <div style={{ color: "#DC2626", marginBottom: 8 }}>{Ic.alert}</div>
-                    <div style={{ fontSize: 14, color: "#DC2626", fontWeight: 600 }}>Erro ao carregar roteiros</div>
+                    <div style={{ fontSize: 14, color: "#DC2626", fontWeight: 600 }}>Unable to load itineraries</div>
                     <div style={{ fontSize: 13, color: "#94A3B8", marginTop: 4 }}>{error}</div>
                     <button onClick={loadData} style={{
                         marginTop: 16, padding: "9px 18px", borderRadius: 10,
                         background: "linear-gradient(135deg, #28C9BF, #1FA89F)",
                         color: "#fff", fontWeight: 700, fontSize: 13, border: "none", cursor: "pointer",
                     }}>
-                        Tentar novamente
+                        Try again
                     </button>
                 </div>
             ) : visible.length === 0 ? (
@@ -256,12 +256,12 @@ export default function RoteirosPage() {
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z M8 2v16 M16 6v16"/></svg>
                     </div>
                     <div style={{ fontSize: 16, fontWeight: 800, color: "#1A3263", marginBottom: 6 }}>
-                        {filter === "ALL" ? "Nenhum roteiro ainda" : `Nenhum roteiro ${FILTER_OPTIONS.find(f=>f.key===filter)?.label?.toLowerCase()}`}
+                        {filter === "ALL" ? "No itineraries yet" : `No ${FILTER_OPTIONS.find(f=>f.key===filter)?.label?.toLowerCase()} itineraries`}
                     </div>
                     <div style={{ fontSize: 14, color: "#94A3B8", marginBottom: 24, lineHeight: 1.6 }}>
                         {filter === "ALL"
-                            ? "Crie seu primeiro roteiro e comece a vender experiências de viagem."
-                            : "Tente outro filtro ou crie um novo roteiro."}
+                            ? "Create your first itinerary and start selling travel experiences."
+                            : "Try another filter or create a new itinerary."}
                     </div>
                     <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                         <Link href="/dashboard/roteiro/novo" style={{
@@ -270,7 +270,7 @@ export default function RoteirosPage() {
                             background: "linear-gradient(135deg, #28C9BF, #1FA89F)",
                             color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none",
                         }}>
-                            {Ic.plus} Criar Roteiro
+                            {Ic.plus} Create Itinerary
                         </Link>
                         {filter !== "ALL" && (
                             <button onClick={() => setFilter("ALL")} style={{
@@ -278,7 +278,7 @@ export default function RoteirosPage() {
                                 border: "1.5px solid rgba(226,232,240,0.8)", background: "#fff",
                                 color: "#64748B", fontWeight: 600, fontSize: 14, cursor: "pointer",
                             }}>
-                                Ver todos
+                                View all
                             </button>
                         )}
                     </div>
@@ -289,7 +289,7 @@ export default function RoteirosPage() {
                         const meta = STATUS_META[it.status] ?? { label: it.status, color: "#64748B", bg: "rgba(100,116,139,0.1)", dot: "#94A3B8" };
                         const isArchiving = archiving === it.id;
                         return (
-                            <div key={it.id} style={{
+                            <div key={it.id} className="creator-itinerary-row" style={{
                                 background: "#fff", borderRadius: 16,
                                 border: "1px solid rgba(226,232,240,0.7)",
                                 boxShadow: "0 1px 4px rgba(26,50,99,0.04)",
@@ -363,13 +363,13 @@ export default function RoteirosPage() {
                                         <div style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", lineHeight: 1 }}>
                                             {it.sales > 0 ? it.sales.toLocaleString(BASE_LOCALE) : "—"}
                                         </div>
-                                        <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600, marginTop: 3 }}>Vendas</div>
+                                        <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600, marginTop: 3 }}>Sales</div>
                                     </div>
                                     <div style={{ textAlign: "center" }}>
                                         <div style={{ fontSize: 15, fontWeight: 800, color: it.revenue > 0 ? "#10B981" : "#1A3263", lineHeight: 1 }}>
                                             {it.revenue > 0 ? formatCurrency(it.revenue) : "—"}
                                         </div>
-                                        <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600, marginTop: 3 }}>Receita</div>
+                                        <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600, marginTop: 3 }}>Revenue</div>
                                     </div>
                                     <div style={{ textAlign: "center" }}>
                                         <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1, display: "flex", alignItems: "center", gap: 4, justifyContent: "center", color: it.rating ? "#F59E0B" : "#1A3263" }}>
@@ -378,7 +378,7 @@ export default function RoteirosPage() {
                                             ) : "—"}
                                         </div>
                                         <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600, marginTop: 3 }}>
-                                            {it.reviewCount > 0 ? `${it.reviewCount} av.` : "Nota"}
+                                            {it.reviewCount > 0 ? `${it.reviewCount} reviews` : "Rating"}
                                         </div>
                                     </div>
                                 </div>
@@ -389,9 +389,9 @@ export default function RoteirosPage() {
                                 {/* Actions */}
                                 <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                                     {[
-                                        { href: `/dashboard/roteiro/${it.id}`, icon: Ic.edit,  title: "Editar",          color: "#1A3263", hover: "rgba(40,201,191,0.1)"  },
-                                        { href: `http://localhost:8081/itinerary/${it.id}`,          icon: Ic.eye,   title: "Ver público",     color: "#6366F1", hover: "rgba(99,102,241,0.1)", external: true },
-                                        { href: `http://localhost:8081/purchased-itinerary/${it.id}`, icon: Ic.book, title: "Ver como comprador", color: "#28C9BF", hover: "rgba(40,201,191,0.1)", external: true },
+                                        { href: `/dashboard/roteiro/${it.id}`, icon: Ic.edit,  title: "Edit",          color: "#1A3263", hover: "rgba(40,201,191,0.1)"  },
+                                        { href: `http://localhost:8081/itinerary/${it.id}`,          icon: Ic.eye,   title: "View public page",     color: "#6366F1", hover: "rgba(99,102,241,0.1)", external: true },
+                                        { href: `http://localhost:8081/purchased-itinerary/${it.id}`, icon: Ic.book, title: "View as buyer", color: "#28C9BF", hover: "rgba(40,201,191,0.1)", external: true },
                                     ].map(({ href, icon, title, color, hover, external }) => (
                                         <a key={title} href={href} title={title}
                                             target={external ? "_blank" : undefined}
@@ -410,7 +410,7 @@ export default function RoteirosPage() {
                                             {icon}
                                         </a>
                                     ))}
-                                    <button title="Arquivar" onClick={() => handleArchive(it.id, it.title)}
+                                    <button title="Archive" onClick={() => handleArchive(it.id, it.title)}
                                         disabled={isArchiving}
                                         style={{
                                             width: 32, height: 32, borderRadius: 8,

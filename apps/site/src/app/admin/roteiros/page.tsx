@@ -45,11 +45,11 @@ function ItinerariesContent() {
             });
             if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
-                throw new Error(body?.error || "Erro ao executar ação");
+                throw new Error(body?.error || "Unable to complete action");
             }
-            showToast(modal.type === "approve" ? "Aprovado! O roteirista recebeu um e-mail." : "Rejeitado. O motivo foi enviado ao roteirista.", "success");
+            showToast(modal.type === "approve" ? "Approved! The creator received an email." : "Rejected. The reason was sent to the creator.", "success");
             setModal(null); refetch();
-        } catch (e: any) { showToast(e?.message || "Erro ao executar ação", "error"); }
+        } catch (e: any) { showToast(e?.message || "Unable to complete action", "error"); }
         finally { setActionLoading(false); }
     };
 
@@ -57,8 +57,8 @@ function ItinerariesContent() {
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Roteiros</h1>
-                    <p className="dash-subtitle">Modere os roteiros dos criadores de conteúdo</p>
+                    <h1 className="dash-title">Itineraries</h1>
+                    <p className="dash-subtitle">Moderate creator itineraries</p>
                 </div>
             </header>
             <FilterBar current={filter} onChange={chooseFilter} counts={{
@@ -74,7 +74,7 @@ function ItinerariesContent() {
                 onApprove={handleApprove}
                 onReject={handleReject}
                 onCostProofs={(id) => setCostProofsItineraryId(id)}
-                emptyMsg="Nenhum roteiro neste filtro"
+                emptyMsg="No itineraries match this filter"
                 showStatus
             />
             <ApproveRejectModal modal={modal} onClose={() => setModal(null)} onConfirm={confirmAction} loading={actionLoading} />

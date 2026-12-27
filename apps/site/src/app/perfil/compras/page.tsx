@@ -19,13 +19,13 @@ export default function ComprasPage() {
     useEffect(() => {
         const token = localStorage.getItem("vamo_access_token");
         if (!token) {
-            setError("Entre para ver suas compras.");
+            setError("Sign in to view your purchases.");
             setItems([]);
             return;
         }
         fetch(`${API_BASE_URL}/my-trips`, { headers: { Authorization: `Bearer ${token}` } })
             .then(async (res) => {
-                if (!res.ok) throw new Error("Não foi possível carregar suas compras.");
+                if (!res.ok) throw new Error("Unable to load your purchases.");
                 return res.json();
             })
             .then((data) => {
@@ -38,29 +38,29 @@ export default function ComprasPage() {
                 })));
             })
             .catch((cause) => {
-                setError(cause instanceof Error ? cause.message : "Não foi possível carregar suas compras.");
+                setError(cause instanceof Error ? cause.message : "Unable to load your purchases.");
                 setItems([]);
             });
     }, []);
 
-    if (items === null) return <p style={{ color: "#6b7280" }}>Carregando compras…</p>;
+    if (items === null) return <p style={{ color: "#6b7280" }}>Loading purchases…</p>;
     if (error) return <p style={{ color: "#b91c1c" }}>{error}</p>;
     if (items.length === 0) {
         return (
             <EmptyState
-                title="Minhas compras"
-                subtitle="Roteiros e pacotes que você adquiriu aparecem aqui."
+                title="My purchases"
+                subtitle="Your purchased itineraries and packages appear here."
                 emoji="🧳"
                 ctaHref="/criadores"
-                ctaLabel="Explorar roteiros"
-                description="Depois da compra, você acessa o material completo no aplicativo VAMO."
+                ctaLabel="Explore itineraries"
+                description="After purchasing, access the full content in the VAMO app."
             />
         );
     }
 
     return (
         <div>
-            <h1 style={{ fontSize: 32, fontWeight: 700, margin: "16px 0 24px" }}>Minhas compras</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 700, margin: "16px 0 24px" }}>My purchases</h1>
             <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
                 {items.map((item) => (
                     <li key={item.id} style={{ background: "#fff", borderRadius: 16, padding: 16, border: "1px solid rgba(0,0,0,0.06)" }}>
@@ -71,7 +71,7 @@ export default function ComprasPage() {
                     </li>
                 ))}
             </ul>
-            <p style={{ color: "#6b7280", marginTop: 16 }}>O roteiro completo abre no aplicativo VAMO, em Meus roteiros.</p>
+            <p style={{ color: "#6b7280", marginTop: 16 }}>Open the full itinerary in the VAMO app under My itineraries.</p>
         </div>
     );
 }

@@ -71,8 +71,8 @@ interface Stats { pendingPackages: number; pendingItineraries: number; totalPend
 interface PendingCreator { id: string; traveler: { name: string; email: string; avatar?: string }; bio: string; createdAt: string; }
 
 const STATUS_LABEL: Record<Status, string> = {
-    DRAFT: "Rascunho", PENDING_REVIEW: "Em Revisão", APPROVED: "Aprovado",
-    REJECTED: "Rejeitado", ACTIVE: "Ativo", PAUSED: "Pausado", ARCHIVED: "Arquivado",
+    DRAFT: "Draft", PENDING_REVIEW: "Pending review", APPROVED: "Approved",
+    REJECTED: "Rejected", ACTIVE: "Active", PAUSED: "Paused", ARCHIVED: "Archived",
 };
 const STATUS_COLOR: Record<Status, string> = {
     DRAFT: "#64748B", PENDING_REVIEW: "#D97706", APPROVED: "#16A34A",
@@ -84,26 +84,26 @@ const STATUS_COLOR: Record<Status, string> = {
    ═══════════════════════════════════════════════════ */
 const SIDEBAR_SECTIONS = [
     {
-        label: "MODERAÇÃO",
+        label: "MODERATION",
         items: [
-            { key: "overview", label: "Visão Geral", icon: Icon.home },
-            { key: "packages", label: "Pacotes", icon: Icon.package },
-            { key: "itineraries", label: "Roteiros", icon: Icon.map },
+            { key: "overview", label: "Overview", icon: Icon.home },
+            { key: "packages", label: "Packages", icon: Icon.package },
+            { key: "itineraries", label: "Itineraries", icon: Icon.map },
         ],
     },
     {
-        label: "GESTÃO",
+        label: "MANAGEMENT",
         items: [
-            { key: "agencies", label: "Agências", icon: Icon.building },
-            { key: "creators", label: "Roteiristas", icon: Icon.compass },
-            { key: "clients", label: "Clientes", icon: Icon.users },
+            { key: "agencies", label: "Agencies", icon: Icon.building },
+            { key: "creators", label: "Creators", icon: Icon.compass },
+            { key: "clients", label: "Travelers", icon: Icon.users },
         ],
     },
     {
         label: "SISTEMA",
         items: [
-            { key: "financial", label: "Financeiro", icon: Icon.wallet },
-            { key: "history", label: "Histórico", icon: Icon.clock },
+            { key: "financial", label: "Finances", icon: Icon.wallet },
+            { key: "history", label: "History", icon: Icon.clock },
         ],
     },
 ];
@@ -157,7 +157,7 @@ export default function AdminDashboardPage() {
             console.log('[dashboard/admin] /all', histData);
             setHistory(histData);
         } catch {
-            showToast("Erro ao carregar dados", "error");
+            showToast("Unable to load data", "error");
         } finally { setLoading(false); }
     }, [router]);
 
@@ -176,10 +176,10 @@ export default function AdminDashboardPage() {
         const token = getToken();
         try {
             const res = await fetch(`${API}/admin/creators/${id}/approve`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-            if (!res.ok) throw new Error("Erro ao aprovar");
-            showToast("Roteirista aprovado com sucesso!", "success");
+            if (!res.ok) throw new Error("Unable to approve");
+            showToast("Creator approved!", "success");
             fetchData();
-        } catch { showToast("Erro ao aprovar roteirista", "error"); }
+        } catch { showToast("Unable to approve creator", "error"); }
     };
 
     const handleCreateAgency = async (e: React.FormEvent) => {
@@ -192,8 +192,8 @@ export default function AdminDashboardPage() {
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
                 body: JSON.stringify(newAgency),
             });
-            if (!res.ok) { const err = await res.json(); throw new Error(err.error || "Erro ao criar agência"); }
-            showToast("Agência criada com sucesso!", "success");
+            if (!res.ok) { const err = await res.json(); throw new Error(err.error || "Unable to create agency"); }
+            showToast("Agency created!", "success");
             setNewAgency({ name: "", cnpj: "", employeeName: "", email: "", password: "" });
         } catch (e: any) { showToast(e.message, "error"); }
         finally { setActionLoading(false); }
@@ -211,8 +211,8 @@ export default function AdminDashboardPage() {
                 headers: { Authorization: `Bearer ${getToken()}`, "Content-Type": "application/json" },
                 body: JSON.stringify(modal.type === "reject" ? { note: rejectNote } : {}),
             });
-            if (!res.ok) throw new Error("Erro ao executar ação");
-            showToast(modal.type === "approve" ? "Aprovado com sucesso!" : "Rejeitado com nota.", "success");
+            if (!res.ok) throw new Error("Unable to complete action");
+            showToast(modal.type === "approve" ? "Approved successfully!" : "Rejected with a note.", "success");
             setModal(null);
             fetchData();
         } catch (e: any) { showToast(e.message, "error"); }
@@ -240,7 +240,7 @@ export default function AdminDashboardPage() {
 
     if (loading) return (
         <div style={{ minHeight: "100vh", background: "#F0F4F8", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Inter', sans-serif" }}>
-            <div style={{ fontSize: "16px", color: "#64748B" }}>Carregando…</div>
+            <div style={{ fontSize: "16px", color: "#64748B" }}>Loading…</div>
         </div>
     );
 
@@ -262,24 +262,24 @@ export default function AdminDashboardPage() {
                 <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
                     <div style={{ background: "#fff", borderRadius: "24px", padding: "32px", width: "100%", maxWidth: "480px", margin: "0 16px", boxShadow: "0 24px 60px rgba(0,0,0,0.2)" }}>
                         <h2 style={{ margin: "0 0 8px", fontSize: "18px", fontWeight: "800", color: "#1E293B", display: "flex", alignItems: "center", gap: "8px" }}>
-                            {modal.type === "approve" ? <>{Icon.checkCircle({ color: "#16A34A", size: 22 })} Aprovar</> : <>{Icon.x({ color: "#DC2626", size: 22 })} Rejeitar</>}
+                            {modal.type === "approve" ? <>{Icon.checkCircle({ color: "#16A34A", size: 22 })} Approve</> : <>{Icon.x({ color: "#DC2626", size: 22 })} Reject</>}
                         </h2>
                         <p style={{ margin: "0 0 20px", color: "#64748B", fontSize: "14px" }}>
-                            {modal.type === "approve" ? `Aprovar "${modal.title}"? Ele ficará visível no app.` : `Rejeitar "${modal.title}"? Informe o motivo.`}
+                            {modal.type === "approve" ? `Approve "${modal.title}"? It will be visible in the app.` : `Reject "${modal.title}"? Enter the reason.`}
                         </p>
                         {modal.type === "reject" && (
                             <textarea value={rejectNote} onChange={e => setRejectNote(e.target.value)}
-                                placeholder="Motivo da rejeição (ex: imagens de baixa qualidade, preço inválido...)"
+                                placeholder="Reason for rejection (e.g., low-quality images, invalid price...)"
                                 style={{ width: "100%", minHeight: "100px", padding: "12px 14px", borderRadius: "12px", border: "1.5px solid #E2E8F0", fontSize: "14px", fontFamily: "inherit", resize: "none", outline: "none", boxSizing: "border-box", background: "#F8FAFC", color: "#1E293B" }}
                             />
                         )}
                         <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
-                            <button onClick={() => setModal(null)} style={{ flex: 1, padding: "12px", borderRadius: "12px", border: "1.5px solid #E2E8F0", background: "#fff", cursor: "pointer", fontWeight: "600", fontSize: "14px", color: "#64748B" }}>Cancelar</button>
+                            <button onClick={() => setModal(null)} style={{ flex: 1, padding: "12px", borderRadius: "12px", border: "1.5px solid #E2E8F0", background: "#fff", cursor: "pointer", fontWeight: "600", fontSize: "14px", color: "#64748B" }}>Cancel</button>
                             <button onClick={confirmAction} disabled={actionLoading} style={{
                                 flex: 1, padding: "12px", borderRadius: "12px", border: "none",
                                 background: modal.type === "approve" ? "linear-gradient(135deg, #28C9BF, #1FA89F)" : "linear-gradient(135deg, #EF4444, #DC2626)",
                                 color: "#fff", cursor: "pointer", fontWeight: "700", fontSize: "14px",
-                            }}>{actionLoading ? "..." : modal.type === "approve" ? "Aprovar" : "Rejeitar"}</button>
+                            }}>{actionLoading ? "..." : modal.type === "approve" ? "Approve" : "Reject"}</button>
                         </div>
                     </div>
                 </div>
@@ -301,7 +301,7 @@ export default function AdminDashboardPage() {
                         }}>{Icon.shield({ size: 16, color: "#fff" })}</div>
                         <span style={{ fontSize: "18px", fontWeight: "800", color: "#F1F5F9" }}>VAM<span style={{ color: "#28C9BF" }}>O</span></span>
                     </div>
-                    <span style={{ fontSize: "11px", color: "#64748B", fontWeight: "500" }}>Painel Administrativo</span>
+                    <span style={{ fontSize: "11px", color: "#64748B", fontWeight: "500" }}>Admin Dashboard</span>
                 </div>
 
                 {/* User */}
@@ -366,13 +366,13 @@ export default function AdminDashboardPage() {
                         padding: "9px 12px", borderRadius: "10px", border: "none",
                         background: "transparent", color: "#64748B", cursor: "not-allowed", opacity: 0.5,
                         fontSize: "13px", fontWeight: "500", textAlign: "left", marginBottom: "2px",
-                    }} title="Configurações em desenvolvimento">{Icon.settings({ size: 17, color: "#475569" })}<span>Configurações</span></button>
+                    }} title="Settings in development">{Icon.settings({ size: 17, color: "#475569" })}<span>Settings</span></button>
                     <button onClick={logout} style={{
                         display: "flex", alignItems: "center", gap: "10px", width: "100%",
                         padding: "9px 12px", borderRadius: "10px", border: "none",
                         background: "transparent", color: "#EF4444", cursor: "pointer",
                         fontSize: "13px", fontWeight: "500", textAlign: "left",
-                    }}>{Icon.logout({ size: 17, color: "#EF4444" })}<span>Sair</span></button>
+                    }}>{Icon.logout({ size: 17, color: "#EF4444" })}<span>Sign out</span></button>
                 </div>
             </aside>
 
@@ -386,14 +386,14 @@ export default function AdminDashboardPage() {
                     boxShadow: "0 1px 4px rgba(26,50,99,0.04)",
                 }}>
                     <div style={{ fontSize: "15px", fontWeight: "700", color: "#1E293B" }}>
-                        {tab === "overview" && "Visão Geral"}
-                        {tab === "packages" && "Pacotes Pendentes"}
-                        {tab === "itineraries" && "Roteiros Pendentes"}
-                        {tab === "agencies" && "Agências"}
-                        {tab === "creators" && "Roteiristas"}
-                        {tab === "clients" && "Clientes"}
-                        {tab === "financial" && "Financeiro"}
-                        {tab === "history" && "Histórico"}
+                        {tab === "overview" && "Overview"}
+                        {tab === "packages" && "Pending Packages"}
+                        {tab === "itineraries" && "Pending Itineraries"}
+                        {tab === "agencies" && "Agencies"}
+                        {tab === "creators" && "Creators"}
+                        {tab === "clients" && "Travelers"}
+                        {tab === "financial" && "Finances"}
+                        {tab === "history" && "History"}
                     </div>
                     <div style={{ fontSize: "12px", color: "#94A3B8" }}>
                         {new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
@@ -409,10 +409,10 @@ export default function AdminDashboardPage() {
                             {stats && (
                                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "14px", marginBottom: "24px" }}>
                                     {[
-                                        { label: "Total Pendente", value: stats.totalPending + creators.length, icon: Icon.hourglass, color: "#D97706", bg: "rgba(217,119,6,0.08)" },
-                                        { label: "Pacotes Pendentes", value: stats.pendingPackages, icon: Icon.package, color: "#1FA89F", bg: "rgba(31,168,159,0.08)" },
-                                        { label: "Roteiros Pendentes", value: stats.pendingItineraries, icon: Icon.map, color: "#6366F1", bg: "rgba(99,102,241,0.08)" },
-                                        { label: "Aprovados Hoje", value: stats.approvedToday, icon: Icon.checkCircle, color: "#16A34A", bg: "rgba(22,163,74,0.08)" },
+                                        { label: "Total Pending", value: stats.totalPending + creators.length, icon: Icon.hourglass, color: "#D97706", bg: "rgba(217,119,6,0.08)" },
+                                        { label: "Pending Packages", value: stats.pendingPackages, icon: Icon.package, color: "#1FA89F", bg: "rgba(31,168,159,0.08)" },
+                                        { label: "Pending Itineraries", value: stats.pendingItineraries, icon: Icon.map, color: "#6366F1", bg: "rgba(99,102,241,0.08)" },
+                                        { label: "Approved Today", value: stats.approvedToday, icon: Icon.checkCircle, color: "#16A34A", bg: "rgba(22,163,74,0.08)" },
                                     ].map(stat => (
                                         <div key={stat.label} style={{
                                             background: "#fff", borderRadius: "18px", padding: "18px 20px",
@@ -437,7 +437,7 @@ export default function AdminDashboardPage() {
                                 <div style={{ background: "#fff", borderRadius: "18px", padding: "20px", border: "1px solid rgba(226,232,240,0.7)" }}>
                                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
                                         {Icon.package({ size: 16, color: "#1FA89F" })}
-                                        <span style={{ fontSize: "13px", fontWeight: "700", color: "#1E293B" }}>Pacotes pendentes</span>
+                                        <span style={{ fontSize: "13px", fontWeight: "700", color: "#1E293B" }}>Pending packages</span>
                                         <span style={{ marginLeft: "auto", fontSize: "11px", fontWeight: "700", color: "#1FA89F", background: "rgba(31,168,159,0.1)", padding: "2px 8px", borderRadius: "8px" }}>{packages.length}</span>
                                     </div>
                                     {packages.slice(0, 3).map(p => (
@@ -445,15 +445,15 @@ export default function AdminDashboardPage() {
                                             {p.title} <span style={{ color: "#94A3B8" }}>· {p.agency?.name}</span>
                                         </div>
                                     ))}
-                                    {packages.length === 0 && <div style={{ fontSize: "13px", color: "#94A3B8" }}>Nenhum pacote pendente</div>}
-                                    {packages.length > 3 && <button onClick={() => setTab("packages")} style={{ marginTop: "8px", fontSize: "12px", color: "#28C9BF", fontWeight: "600", background: "none", border: "none", cursor: "pointer" }}>Ver todos →</button>}
+                                    {packages.length === 0 && <div style={{ fontSize: "13px", color: "#94A3B8" }}>No pending packages</div>}
+                                    {packages.length > 3 && <button onClick={() => setTab("packages")} style={{ marginTop: "8px", fontSize: "12px", color: "#28C9BF", fontWeight: "600", background: "none", border: "none", cursor: "pointer" }}>View all →</button>}
                                 </div>
 
                                 {/* Pending creators */}
                                 <div style={{ background: "#fff", borderRadius: "18px", padding: "20px", border: "1px solid rgba(226,232,240,0.7)" }}>
                                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
                                         {Icon.compass({ size: 16, color: "#6366F1" })}
-                                        <span style={{ fontSize: "13px", fontWeight: "700", color: "#1E293B" }}>Roteiristas pendentes</span>
+                                        <span style={{ fontSize: "13px", fontWeight: "700", color: "#1E293B" }}>Pending creators</span>
                                         <span style={{ marginLeft: "auto", fontSize: "11px", fontWeight: "700", color: "#6366F1", background: "rgba(99,102,241,0.1)", padding: "2px 8px", borderRadius: "8px" }}>{creators.length}</span>
                                     </div>
                                     {creators.slice(0, 3).map(c => (
@@ -461,8 +461,8 @@ export default function AdminDashboardPage() {
                                             {c.traveler.name} <span style={{ color: "#94A3B8" }}>· {c.traveler.email}</span>
                                         </div>
                                     ))}
-                                    {creators.length === 0 && <div style={{ fontSize: "13px", color: "#94A3B8" }}>Nenhum roteirista pendente</div>}
-                                    {creators.length > 3 && <button onClick={() => setTab("creators")} style={{ marginTop: "8px", fontSize: "12px", color: "#28C9BF", fontWeight: "600", background: "none", border: "none", cursor: "pointer" }}>Ver todos →</button>}
+                                    {creators.length === 0 && <div style={{ fontSize: "13px", color: "#94A3B8" }}>No pending creators</div>}
+                                    {creators.length > 3 && <button onClick={() => setTab("creators")} style={{ marginTop: "8px", fontSize: "12px", color: "#28C9BF", fontWeight: "600", background: "none", border: "none", cursor: "pointer" }}>View all →</button>}
                                 </div>
                             </div>
 
@@ -471,7 +471,7 @@ export default function AdminDashboardPage() {
                                 <div style={{ marginTop: "16px", background: "rgba(217,119,6,0.06)", border: "1px solid rgba(217,119,6,0.15)", borderRadius: "14px", padding: "14px 18px", display: "flex", alignItems: "center", gap: "10px" }}>
                                     {Icon.alertTriangle({ size: 18, color: "#D97706" })}
                                     <span style={{ fontSize: "13px", color: "#92400E", fontWeight: "600" }}>
-                                        Existem {stats.totalPending + creators.length} itens aguardando sua revisão.
+                                        There are {stats.totalPending + creators.length} items awaiting your review.
                                     </span>
                                 </div>
                             )}
@@ -480,12 +480,12 @@ export default function AdminDashboardPage() {
 
                     {/* ═══ PACKAGES TAB ═══ */}
                     {tab === "packages" && (
-                        <ItemList items={packages} type="packages" onApprove={handleApprove} onReject={handleReject} emptyMsg="Nenhum pacote aguardando revisão" />
+                        <ItemList items={packages} type="packages" onApprove={handleApprove} onReject={handleReject} emptyMsg="No packages pending review" />
                     )}
 
                     {/* ═══ ITINERARIES TAB ═══ */}
                     {tab === "itineraries" && (
-                        <ItemList items={itineraries} type="itineraries" onApprove={handleApprove} onReject={handleReject} emptyMsg="Nenhum roteiro aguardando revisão" />
+                        <ItemList items={itineraries} type="itineraries" onApprove={handleApprove} onReject={handleReject} emptyMsg="No itineraries pending review" />
                     )}
 
                     {/* ═══ CREATORS TAB ═══ */}
@@ -500,11 +500,11 @@ export default function AdminDashboardPage() {
                                         <div style={{ fontSize: "12px", color: "#94A3B8", marginTop: "4px", fontStyle: "italic" }}>&quot;{c.bio}&quot;</div>
                                     </div>
                                     <button onClick={() => handleApproveCreator(c.id)} style={{ padding: "9px 18px", borderRadius: "10px", border: "none", background: "linear-gradient(135deg, #28C9BF, #1FA89F)", color: "#fff", fontWeight: "700", fontSize: "13px", cursor: "pointer" }}>
-                                        Aprovar Roteirista
+                                        Approve Creator
                                     </button>
                                 </div>
                             ))}
-                            {creators.length === 0 && <EmptyState msg="Nenhum roteirista aguardando aprovação" />}
+                            {creators.length === 0 && <EmptyState msg="No creators pending approval" />}
                         </div>
                     )}
 
@@ -512,32 +512,32 @@ export default function AdminDashboardPage() {
                     {tab === "agencies" && (
                         <div style={{ background: "#fff", borderRadius: "20px", padding: "32px", border: "1px solid rgba(226,232,240,0.7)", maxWidth: "600px" }}>
                             <h3 style={{ margin: "0 0 20px", fontSize: "18px", fontWeight: "800", display: "flex", alignItems: "center", gap: "8px" }}>
-                                {Icon.building({ size: 20, color: "#1FA89F" })} Registrar Nova Agência
+                                {Icon.building({ size: 20, color: "#1FA89F" })} Register New Agency
                             </h3>
                             <form onSubmit={handleCreateAgency} style={{ display: "grid", gap: "16px" }}>
                                 <div style={{ display: "grid", gap: "6px" }}>
-                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Nome da Agência</label>
+                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Agency Name</label>
                                     <input type="text" value={newAgency.name} onChange={e => setNewAgency({ ...newAgency, name: e.target.value })} required style={{ padding: "12px", borderRadius: "10px", border: "1.5px solid #E2E8F0", outline: "none", fontFamily: "inherit", fontSize: "14px" }} />
                                 </div>
                                 <div style={{ display: "grid", gap: "6px" }}>
-                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Identificação fiscal (opcional)</label>
+                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Tax ID (optional)</label>
                                     <input type="text" value={newAgency.cnpj} onChange={e => setNewAgency({ ...newAgency, cnpj: e.target.value })} required style={{ padding: "12px", borderRadius: "10px", border: "1.5px solid #E2E8F0", outline: "none", fontFamily: "inherit", fontSize: "14px" }} />
                                 </div>
                                 <hr style={{ border: "0", borderTop: "1px solid #E2E8F0", margin: "4px 0" }} />
                                 <div style={{ display: "grid", gap: "6px" }}>
-                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Nome do Gestor</label>
+                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Manager Name</label>
                                     <input type="text" value={newAgency.employeeName} onChange={e => setNewAgency({ ...newAgency, employeeName: e.target.value })} required style={{ padding: "12px", borderRadius: "10px", border: "1.5px solid #E2E8F0", outline: "none", fontFamily: "inherit", fontSize: "14px" }} />
                                 </div>
                                 <div style={{ display: "grid", gap: "6px" }}>
-                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>E-mail</label>
+                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Email</label>
                                     <input type="email" value={newAgency.email} onChange={e => setNewAgency({ ...newAgency, email: e.target.value })} required style={{ padding: "12px", borderRadius: "10px", border: "1.5px solid #E2E8F0", outline: "none", fontFamily: "inherit", fontSize: "14px" }} />
                                 </div>
                                 <div style={{ display: "grid", gap: "6px" }}>
-                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Senha Temporária</label>
+                                    <label style={{ fontSize: "12px", fontWeight: "700", color: "#64748B" }}>Temporary Password</label>
                                     <input type="password" value={newAgency.password} onChange={e => setNewAgency({ ...newAgency, password: e.target.value })} required style={{ padding: "12px", borderRadius: "10px", border: "1.5px solid #E2E8F0", outline: "none", fontFamily: "inherit", fontSize: "14px" }} />
                                 </div>
                                 <button type="submit" disabled={actionLoading} style={{ marginTop: "10px", padding: "14px", borderRadius: "12px", border: "none", background: "linear-gradient(135deg, #28C9BF, #1FA89F)", color: "#fff", fontWeight: "700", cursor: "pointer", fontFamily: "inherit", fontSize: "14px" }}>
-                                    {actionLoading ? "Criando..." : "Criar Agência e Gestor"}
+                                    {actionLoading ? "Creating..." : "Create Agency and Manager"}
                                 </button>
                             </form>
                         </div>
@@ -545,12 +545,12 @@ export default function AdminDashboardPage() {
 
                     {/* ═══ CLIENTS TAB ═══ */}
                     {tab === "clients" && (
-                        <ComingSoon title="Clientes" description="Gerencie viajantes cadastrados, histórico de compras e feedbacks." icon={Icon.users} />
+                        <ComingSoon title="Travelers" description="Manage registered travelers, purchase history and feedback." icon={Icon.users} />
                     )}
 
                     {/* ═══ FINANCIAL TAB ═══ */}
                     {tab === "financial" && (
-                        <ComingSoon title="Financeiro" description="Acompanhe receitas, comissões de roteiristas e repasses para agências." icon={Icon.wallet} />
+                        <ComingSoon title="Finances" description="Track revenue, creator commissions and agency payouts." icon={Icon.wallet} />
                     )}
 
                     {/* ═══ HISTORY TAB ═══ */}
@@ -578,7 +578,7 @@ export default function AdminDashboardPage() {
                                     </div>
                                 ))}
                             {history.packages.length === 0 && history.itineraries.length === 0 && (
-                                <EmptyState msg="Nenhum item no histórico" />
+                                <EmptyState msg="No history items" />
                             )}
                         </div>
                     )}
@@ -624,7 +624,7 @@ function ItemList({ items, type, onApprove, onReject, emptyMsg }: {
                             {item.qualityScore !== undefined && (
                                 <span style={{ fontSize: "11px", fontWeight: "700", color: item.qualityScore >= 70 ? "#16A34A" : item.qualityScore >= 40 ? "#D97706" : "#DC2626" }}>Score: {item.qualityScore}%</span>
                             )}
-                            <span style={{ fontSize: "11px", color: "#94A3B8" }}>{new Date(item.createdAt).toLocaleDateString("en-US")}</span>
+                            <span style={{ fontSize: "11px", color: "#94A3B8" }}>{new Date(item.createdAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}</span>
                         </div>
                     </div>
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
@@ -639,14 +639,14 @@ function ItemList({ items, type, onApprove, onReject, emptyMsg }: {
                             color: "#fff", fontWeight: "700", fontSize: "13px", cursor: "pointer",
                             boxShadow: "0 2px 8px rgba(40,201,191,0.25)",
                             display: "flex", alignItems: "center", gap: "6px",
-                        }}>{Icon.check({ size: 14, color: "#fff" })} Aprovar</button>
+                        }}>{Icon.check({ size: 14, color: "#fff" })} Approve</button>
                         <button onClick={() => onReject(type, item.id, item.title)} style={{
                             padding: "9px 16px", borderRadius: "10px",
                             border: "1.5px solid rgba(239,68,68,0.2)",
                             background: "rgba(239,68,68,0.06)",
                             color: "#DC2626", fontWeight: "700", fontSize: "13px", cursor: "pointer",
                             display: "flex", alignItems: "center", gap: "6px",
-                        }}>{Icon.x({ size: 14, color: "#DC2626" })} Rejeitar</button>
+                        }}>{Icon.x({ size: 14, color: "#DC2626" })} Reject</button>
                     </div>
                 </div>
             ))}
@@ -662,7 +662,7 @@ function EmptyState({ msg }: { msg: string }) {
         }}>
             <div style={{ marginBottom: "12px" }}>{Icon.checkCircle({ size: 48, color: "#28C9BF" })}</div>
             <div style={{ fontSize: "16px", fontWeight: "700", color: "#1E293B", marginBottom: "6px" }}>{msg}</div>
-            <div style={{ fontSize: "14px", color: "#94A3B8" }}>Tudo em dia por aqui.</div>
+            <div style={{ fontSize: "14px", color: "#94A3B8" }}>You're all caught up.</div>
         </div>
     );
 }
@@ -680,7 +680,7 @@ function ComingSoon({ title, description, icon }: { title: string; description: 
                 marginTop: "20px", display: "inline-block", padding: "8px 20px",
                 borderRadius: "10px", background: "rgba(40,201,191,0.08)",
                 color: "#1FA89F", fontSize: "13px", fontWeight: "700",
-            }}>Em breve</div>
+            }}>Coming soon</div>
         </div>
     );
 }

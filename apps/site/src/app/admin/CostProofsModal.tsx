@@ -60,19 +60,19 @@ const STATUS_COLOR: Record<string, string> = {
     none:            "#94A3B8",
 };
 const STATUS_LABEL: Record<string, string> = {
-    uploaded:        "Enviado",
-    pending_review:  "Em análise",
-    approved:        "Aprovado pela VAMO",
-    rejected:        "Rejeitado",
-    none:            "Sem comprovante",
+    uploaded:        "Submitted",
+    pending_review:  "Pending review",
+    approved:        "Approved by VAMO",
+    rejected:        "Rejected",
+    none:            "No proof",
 };
 const MODULE_LABEL: Record<string, string> = {
-    accommodation: "🏨 Hospedagem",
-    transport:     "🚌 Transporte",
-    attraction:    "🎫 Passeio/atração",
-    restaurant:    "🍽️ Restaurante",
-    flight:        "✈️ Voo",
-    extra:         "➕ Gasto extra",
+    accommodation: "🏨 Accommodation",
+    transport:     "🚌 Transportation",
+    attraction:    "🎫 Tour/attraction",
+    restaurant:    "🍽️ Restaurant",
+    flight:        "✈️ Flight",
+    extra:         "➕ Extra expense",
 };
 
 export default function CostProofsModal({ itineraryId, getToken, onClose, onToast }: CostProofsModalProps) {
@@ -100,7 +100,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
             const json: CostProofsResponse = await res.json();
             setData(json);
         } catch (e: any) {
-            onToastRef.current?.(`Erro ao carregar: ${e?.message || "desconhecido"}`, "error");
+            onToastRef.current?.(`Unable to load: ${e?.message || "unknown error"}`, "error");
         } finally {
             setLoading(false);
         }
@@ -126,7 +126,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                 }),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            onToastRef.current?.(decision === "approved" ? "Comprovante aprovado" : decision === "rejected" ? "Comprovante rejeitado" : "Status atualizado", "success");
+            onToastRef.current?.(decision === "approved" ? "Proof approved" : decision === "rejected" ? "Proof rejected" : "Status updated", "success");
             await load();
         } catch (e: any) {
             onToastRef.current?.(`Erro: ${e?.message || "falha"}`, "error");
@@ -164,7 +164,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
                     <div>
                         <h2 style={{ fontSize: 18, fontWeight: 800, color: "#1A3263", margin: 0 }}>
-                            Comprovantes de custo
+                            Cost proofs
                         </h2>
                         {data && (
                             <p style={{ fontSize: 13, color: "#64748B", margin: "4px 0 0" }}>
@@ -179,7 +179,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                             border: "none", background: "transparent", cursor: "pointer",
                             fontSize: 20, color: "#94A3B8", padding: 4,
                         }}
-                        aria-label="Fechar"
+                        aria-label="Close"
                     >
                         ✕
                     </button>
@@ -191,14 +191,13 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                     borderRadius: 12, padding: 10, marginBottom: 16,
                     fontSize: 12, color: "#92400E", lineHeight: 1.4,
                 }}>
-                    🔒 <strong>Visualização restrita ao admin.</strong> Os arquivos abaixo podem
-                    conter dados pessoais do criador. Não compartilhe URLs externamente.
+                    🔒 <strong>Admin access only.</strong> The files below may contain personal creator information. Do not share URLs externally.
                 </div>
 
                 {/* Loading */}
                 {loading && (
                     <div style={{ padding: 24, textAlign: "center", color: "#94A3B8" }}>
-                        Carregando comprovantes…
+                        Loading proofs…
                     </div>
                 )}
 
@@ -206,10 +205,10 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                 {!loading && summary && (
                     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
                         <Stat label="Total" value={summary.total} color="#1A3263" />
-                        <Stat label="Enviados" value={summary.uploaded} color={STATUS_COLOR.uploaded} />
-                        <Stat label="Em análise" value={summary.pending_review} color={STATUS_COLOR.pending_review} />
-                        <Stat label="Aprovados" value={summary.approved} color={STATUS_COLOR.approved} />
-                        <Stat label="Rejeitados" value={summary.rejected} color={STATUS_COLOR.rejected} />
+                        <Stat label="Submitted" value={summary.uploaded} color={STATUS_COLOR.uploaded} />
+                        <Stat label="Pending review" value={summary.pending_review} color={STATUS_COLOR.pending_review} />
+                        <Stat label="Approved" value={summary.approved} color={STATUS_COLOR.approved} />
+                        <Stat label="Rejected" value={summary.rejected} color={STATUS_COLOR.rejected} />
                     </div>
                 )}
 
@@ -220,9 +219,9 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                         textAlign: "center", color: "#64748B",
                     }}>
                         <div style={{ fontSize: 32, marginBottom: 8 }}>📭</div>
-                        <strong style={{ color: "#1A3263" }}>Nenhum comprovante anexado</strong>
+                        <strong style={{ color: "#1A3263" }}>No proofs attached</strong>
                         <p style={{ fontSize: 13, margin: "6px 0 0" }}>
-                            Este roteiro não tem itens com <code>disclosureType=verified</code> + arquivo.
+                            This itinerary has no items with <code>disclosureType=verified</code> and an attached file.
                         </p>
                     </div>
                 )}
@@ -267,13 +266,13 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                     <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12, color: "#475569" }}>
                                         {row.amount != null && row.amount !== "" && (
                                             <div>
-                                                <strong>Valor:</strong>{" "}
+                                                <strong>Amount:</strong>{" "}
                                                 {row.amount} {row.currency || ""}
                                             </div>
                                         )}
                                         {row.notes && (
                                             <div style={{ flex: 1, minWidth: 200 }}>
-                                                <strong>Obs.:</strong> {row.notes}
+                                                <strong>Note:</strong> {row.notes}
                                             </div>
                                         )}
                                     </div>
@@ -319,7 +318,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                             {f.name || `Arquivo ${i + 1}`}
                                                         </div>
                                                         <div style={{ fontSize: 10, color: "#64748B" }}>
-                                                            Abrir em nova aba →
+                                                            Open in new tab →
                                                         </div>
                                                     </div>
                                                 </a>
@@ -333,7 +332,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                             <textarea
                                                 value={rejectNote!.note}
                                                 onChange={e => setRejectNote({ ref: row.itemRef, note: e.target.value })}
-                                                placeholder="Motivo da rejeição (opcional, visível no log de auditoria)"
+                                                placeholder="Rejection reason (optional, visible in the audit log)"
                                                 rows={2}
                                                 style={{
                                                     flex: 1, padding: 8, border: "1px solid #E2E8F0",
@@ -351,7 +350,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                     opacity: isDeciding ? 0.6 : 1,
                                                 }}
                                             >
-                                                Confirmar rejeição
+                                                Confirm rejection
                                             </button>
                                             <button
                                                 onClick={() => setRejectNote(null)}
@@ -361,7 +360,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                     color: "#64748B", fontSize: 12, cursor: "pointer",
                                                 }}
                                             >
-                                                Cancelar
+                                                Cancel
                                             </button>
                                         </div>
                                     )}
@@ -380,7 +379,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                     opacity: row.proofStatus === "approved" ? 0.5 : isDeciding ? 0.6 : 1,
                                                 }}
                                             >
-                                                ✓ Aprovar
+                                                ✓ Approve
                                             </button>
                                             <button
                                                 onClick={() => setRejectNote({ ref: row.itemRef, note: "" })}
@@ -393,7 +392,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                     opacity: row.proofStatus === "rejected" ? 0.5 : isDeciding ? 0.6 : 1,
                                                 }}
                                             >
-                                                ✕ Rejeitar
+                                                ✕ Reject
                                             </button>
                                             {row.proofStatus !== "pending_review" && (
                                                 <button
@@ -405,7 +404,7 @@ export default function CostProofsModal({ itineraryId, getToken, onClose, onToas
                                                         color: "#64748B", fontSize: 12, cursor: "pointer",
                                                     }}
                                                 >
-                                                    Marcar em análise
+                                                    Mark as pending review
                                                 </button>
                                             )}
                                         </div>

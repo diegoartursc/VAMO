@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
                 body: JSON.stringify({ email, password }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Erro ao fazer login");
+            if (!res.ok) throw new Error(data.error || "Unable to sign in");
             localStorage.setItem("adminToken", data.token);
             localStorage.setItem("adminUser", JSON.stringify(data.admin));
             router.push("/dashboard/admin");
@@ -57,7 +57,7 @@ export default function AdminLoginPage() {
                         }}>🛡️</div>
                         <span style={{ fontSize: "22px", fontWeight: "800", color: "#fff" }}>VAMO Admin</span>
                     </div>
-                    <p style={{ color: "#64748B", fontSize: "14px" }}>Painel de Moderação</p>
+                    <p style={{ color: "#64748B", fontSize: "14px" }}>Moderation Dashboard</p>
                 </div>
 
                 {/* Card */}
@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
                     padding: "32px",
                 }}>
                     <h1 style={{ color: "#F1F5F9", fontSize: "20px", fontWeight: "700", margin: "0 0 24px" }}>
-                        Entrar como Admin
+                        Sign in as Admin
                     </h1>
 
                     {error && (
@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
                             />
                         </div>
                         <div>
-                            <label style={{ display: "block", color: "#94A3B8", fontSize: "12px", fontWeight: "600", marginBottom: "6px" }}>SENHA</label>
+                            <label style={{ display: "block", color: "#94A3B8", fontSize: "12px", fontWeight: "600", marginBottom: "6px" }}>PASSWORD</label>
                             <input
                                 type="password" value={password} onChange={e => setPassword(e.target.value)}
                                 placeholder="••••••••" required
@@ -121,12 +121,12 @@ export default function AdminLoginPage() {
                                 fontFamily: "inherit",
                             }}
                         >
-                            {loading ? "Entrando..." : "Entrar"}
+                            {loading ? "Signing in..." : "Sign in"}
                         </button>
                     </form>
 
                     <p style={{ color: "#475569", fontSize: "12px", textAlign: "center", marginTop: "20px", lineHeight: 1.5 }}>
-                        Primeiro acesso? Use o endpoint <code style={{ color: "#28C9BF" }}>/api/admin/seed</code> para criar o primeiro admin.
+                        First time? Use the endpoint <code style={{ color: "#28C9BF" }}>/api/admin/seed</code> to create the first admin.
                     </p>
                 </div>
             </div>

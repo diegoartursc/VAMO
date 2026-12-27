@@ -11,7 +11,7 @@ type ReviewRow = {
 };
 
 const REASONS: Record<string, string> = {
-    spam: "Spam", offensive: "Ofensiva", fake: "Falsa", irrelevant: "Fora do assunto", other: "Outro",
+    spam: "Spam", offensive: "Offensive", fake: "False", irrelevant: "Off-topic", other: "Other",
 };
 
 function ReviewsContent() {
@@ -32,10 +32,10 @@ function ReviewsContent() {
     const act = async (row: ReviewRow, action: "hide" | "unhide") => {
         let body: string | undefined;
         if (action === "hide") {
-            const reason = window.prompt("Motivo para esconder esta avaliação (fica registrado):");
+            const reason = window.prompt("Reason for hiding this review (recorded):");
             if (!reason || !reason.trim()) return;
             body = JSON.stringify({ reason: reason.trim() });
-        } else if (!window.confirm("Voltar a exibir esta avaliação?")) return;
+        } else if (!window.confirm("Restore this review?")) return;
         setBusy(row.id);
         try {
             const res = await fetch(`${API}/admin/reviews/${row.id}/${action}`, {
@@ -44,10 +44,10 @@ function ReviewsContent() {
                 body,
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data?.error || "Erro");
-            showToast(action === "hide" ? "Avaliação escondida; notas recalculadas." : "Avaliação restaurada; notas recalculadas.", "success");
+            if (!res.ok) throw new Error(data?.error || "Error");
+            showToast(action === "hide" ? "Review hidden. Ratings recalculated." : "Review restored. Ratings recalculated.", "success");
             load(filter);
-        } catch (e: any) { showToast(e?.message || "Erro", "error"); }
+        } catch (e: any) { showToast(e?.message || "Error", "error"); }
         finally { setBusy(null); }
     };
 
@@ -62,16 +62,16 @@ function ReviewsContent() {
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Avaliações</h1>
-                    <p className="dash-subtitle">Avaliações denunciadas pelos usuários. Esconder não apaga: a avaliação sai da página do roteiro e da nota média, e pode ser restaurada.</p>
+                    <h1 className="dash-title">Reviews</h1>
+                    <p className="dash-subtitle">Reviews reported by users. Hidden reviews are removed from the itinerary page and average rating and can be restored.</p>
                 </div>
             </header>
             <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-                {tab("reported", "Denunciadas")}{tab("hidden", "Escondidas")}{tab("all", "Todas")}
+                {tab("reported", "Reported")}{tab("hidden", "Hidden")}{tab("all", "All")}
             </div>
-            {!rows ? <div style={{ color: "#5A6B8C", fontSize: 13 }}>Carregando…</div> : rows.length === 0 ? (
+            {!rows ? <div style={{ color: "#5A6B8C", fontSize: 13 }}>Loading…</div> : rows.length === 0 ? (
                 <div style={{ background: "#fff", borderRadius: 18, padding: "40px 24px", border: "1px solid rgba(226,232,240,0.7)", textAlign: "center", color: "#98989D" }}>
-                    Nenhuma avaliação neste filtro.
+                    No reviews match this filter.
                 </div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -80,17 +80,17 @@ function ReviewsContent() {
                             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
                                 <div>
                                     <div style={{ fontWeight: 700, color: "#1A3263", fontSize: 14 }}>{r.itineraryTitle}</div>
-                                    <div style={{ fontSize: 12, color: "#5A6B8C" }}>{r.userName || "Viajante"} · {"★".repeat(Math.round(r.rating))} ({r.rating}) · {new Date(r.createdAt).toLocaleDateString("en-US")}</div>
+                                    <div style={{ fontSize: 12, color: "#5A6B8C" }}>{r.userName || "Traveler"} · {"★".repeat(Math.round(r.rating))} ({r.rating}) · {new Date(r.createdAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}</div>
                                 </div>
                                 {r.hidden
-                                    ? <button disabled={busy === r.id} onClick={() => act(r, "unhide")} style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid #28C9BF", background: "#fff", color: "#1FA89F", fontWeight: 700, cursor: "pointer" }}>Restaurar</button>
-                                    : <button disabled={busy === r.id} onClick={() => act(r, "hide")} style={{ padding: "8px 14px", borderRadius: 10, border: "none", background: "#DC2626", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Esconder</button>}
+                                    ? <button disabled={busy === r.id} onClick={() => act(r, "unhide")} style={{ padding: "8px 14px", borderRadius: 10, border: "1px solid #28C9BF", background: "#fff", color: "#1FA89F", fontWeight: 700, cursor: "pointer" }}>Restore</button>
+                                    : <button disabled={busy === r.id} onClick={() => act(r, "hide")} style={{ padding: "8px 14px", borderRadius: 10, border: "none", background: "#DC2626", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Hide</button>}
                             </div>
-                            <p style={{ margin: "10px 0", fontSize: 14, color: "#1A3263", whiteSpace: "pre-wrap" }}>{r.comment || "(sem texto)"}</p>
-                            {r.hidden && <div style={{ fontSize: 12, color: "#DC2626" }}>Escondida: {r.hiddenReason}</div>}
+                            <p style={{ margin: "10px 0", fontSize: 14, color: "#1A3263", whiteSpace: "pre-wrap" }}>{r.comment || "(no text)"}</p>
+                            {r.hidden && <div style={{ fontSize: 12, color: "#DC2626" }}>Hidden: {r.hiddenReason}</div>}
                             {r.reports.length > 0 && (
                                 <div style={{ fontSize: 12, color: "#5A6B8C", marginTop: 6 }}>
-                                    {r.reports.length} denúncia(s): {r.reports.map(x => `${REASONS[x.reason] || x.reason}${x.details ? ` — “${x.details}”` : ""}`).join("; ")}
+                                    {r.reports.length} report(s): {r.reports.map(x => `${REASONS[x.reason] || x.reason}${x.details ? ` — “${x.details}”` : ""}`).join("; ")}
                                 </div>
                             )}
                         </div>

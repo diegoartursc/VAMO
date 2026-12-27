@@ -51,135 +51,136 @@ function normalizeDayForSubmit(day: any, index: number) {
 
 /* ─── Constants ─── */
 const CITIES_BY_COUNTRY: Record<string, string[]> = {
-    "Brasil": ["São Paulo","Rio de Janeiro","Brasília","Salvador","Fortaleza","Belo Horizonte","Manaus","Curitiba","Recife","Porto Alegre","Belém","Goiânia","Florianópolis","Natal","Maceió","São Luís","Campo Grande","Teresina","João Pessoa","Aracaju","Porto Velho","Cuiabá","Macapá","Rio Branco","Boa Vista","Foz do Iguaçu","Gramado","Búzios","Bonito","Lençóis Maranhenses","Chapada Diamantina","Fernando de Noronha","Ouro Preto","Paraty","Trancoso","Jericoacoara","Arraial do Cabo"],
+    "Brazil": ["São Paulo","Rio de Janeiro","Brasília","Salvador","Fortaleza","Belo Horizonte","Manaus","Curitiba","Recife","Porto Alegre","Belém","Goiânia","Florianópolis","Natal","Maceió","São Luís","Campo Grande","Teresina","João Pessoa","Aracaju","Porto Velho","Cuiabá","Macapá","Rio Branco","Boa Vista","Foz do Iguaçu","Gramado","Búzios","Bonito","Lençóis Maranhenses","Chapada Diamantina","Fernando de Noronha","Ouro Preto","Paraty","Trancoso","Jericoacoara","Arraial do Cabo"],
     "Argentina": ["Buenos Aires","Córdoba","Rosario","Mendoza","La Plata","Mar del Plata","San Miguel de Tucumán","Salta","Santa Fe","Bariloche","El Calafate","Ushuaia","Puerto Iguazú","Jujuy"],
     "Chile": ["Santiago","Valparaíso","Concepción","Antofagasta","Viña del Mar","Temuco","Puerto Montt","San Pedro de Atacama","Punta Arenas","Puerto Natales","Torres del Paine"],
-    "Colômbia": ["Bogotá","Medellín","Cali","Barranquilla","Cartagena","Santa Marta","Bucaramanga","Manizales","Pereira","Armenia","Leticia","San Andrés"],
+    "Colombia": ["Bogotá","Medellín","Cali","Barranquilla","Cartagena","Santa Marta","Bucaramanga","Manizales","Pereira","Armenia","Leticia","San Andrés"],
     "Peru": ["Lima","Cusco","Arequipa","Trujillo","Chiclayo","Iquitos","Puno","Huancayo","Machu Picchu","Nazca"],
-    "México": ["Cidade do México","Guadalajara","Monterrey","Cancún","Puebla","Tijuana","Mérida","Oaxaca","San Cristóbal de las Casas","Playa del Carmen","Tulum","Los Cabos","Puerto Vallarta","Guanajuato","Querétaro"],
-    "Estados Unidos": ["Nova York","Los Angeles","Chicago","Houston","Phoenix","Filadélfia","San Antonio","San Diego","Dallas","São Francisco","Seattle","Boston","Miami","Washington D.C.","Las Vegas","Denver","Atlanta","Orlando","Nashville","Nova Orleans","Portland","Minneapolis","Detroit","Honolulu","Anchorage"],
-    "Canadá": ["Toronto","Vancouver","Montreal","Calgary","Ottawa","Edmonton","Quebec","Winnipeg","Halifax","Victoria","Banff","Whistler"],
+    "Mexico": ["Cidade do México","Guadalajara","Monterrey","Cancún","Puebla","Tijuana","Mérida","Oaxaca","San Cristóbal de las Casas","Playa del Carmen","Tulum","Los Cabos","Puerto Vallarta","Guanajuato","Querétaro"],
+    "United States": ["Nova York","Los Angeles","Chicago","Houston","Phoenix","Filadélfia","San Antonio","San Diego","Dallas","São Francisco","Seattle","Boston","Miami","Washington D.C.","Las Vegas","Denver","Atlanta","Orlando","Nashville","Nova Orleans","Portland","Minneapolis","Detroit","Honolulu","Anchorage"],
+    "Canada": ["Toronto","Vancouver","Montreal","Calgary","Ottawa","Edmonton","Quebec","Winnipeg","Halifax","Victoria","Banff","Whistler"],
     "Portugal": ["Lisboa","Porto","Faro","Braga","Coimbra","Évora","Sintra","Albufeira","Lagos","Funchal","Ponta Delgada","Óbidos","Aveiro","Setúbal"],
-    "Espanha": ["Madrid","Barcelona","Sevilha","Valencia","Málaga","Bilbao","Granada","Toledo","Santiago de Compostela","San Sebastián","Córdoba","Palma de Mallorca","Ibiza","Tenerife","Las Palmas","Salamanca","Segóvia","Burgos","Pamplona","Alicante"],
-    "França": ["Paris","Marselha","Lyon","Toulouse","Nice","Nantes","Bordeaux","Strasbourg","Montpellier","Lille","Rennes","Tours","Cannes","Monaco","Versalhes","Mont-Saint-Michel","Annecy"],
-    "Itália": ["Roma","Milão","Nápoles","Turim","Palermo","Gênova","Bolonha","Florença","Bari","Veneza","Verona","Catânia","Amalfi","Positano","Cinque Terre","Siena","Pisa","Pompeia","Ravena","Assis"],
-    "Alemanha": ["Berlim","Hamburgo","Munique","Colônia","Frankfurt","Stuttgart","Düsseldorf","Leipzig","Dortmund","Essen","Bremen","Dresden","Heidelberg","Nuremberg","Rothenburg ob der Tauber"],
-    "Reino Unido": ["Londres","Birmingham","Manchester","Leeds","Glasgow","Liverpool","Edinburgh","Bristol","Cardiff","Belfast","Oxford","Cambridge","Bath","York","Brighton","Stonehenge"],
-    "Grécia": ["Atenas","Tessalônica","Patras","Heraklion","Larissa","Santorini","Mykonos","Rhodes","Corfu","Zakynthos","Delphi","Meteora","Olympia"],
-    "Turquia": ["Istambul","Ancara","Izmir","Bursa","Antalya","Adana","Capadócia","Pamukkale","Éfeso","Bodrum","Marmaris","Fethiye"],
-    "Japão": ["Tóquio","Osaka","Nagoya","Sapporo","Fukuoka","Kobe","Kioto","Kawasaki","Saitama","Hiroshima","Sendai","Nara","Nikko","Hakone","Kamakura"],
-    "Tailândia": ["Bangkok","Chiang Mai","Phuket","Pattaya","Hat Yai","Koh Samui","Krabi","Ayutthaya","Chiang Rai","Kanchanaburi"],
-    "Indonésia": ["Jacarta","Surabaya","Bandung","Medan","Semarang","Bali","Yogyakarta","Lombok","Komodo","Raja Ampat"],
-    "Austrália": ["Sydney","Melbourne","Brisbane","Perth","Adelaide","Gold Coast","Canberra","Hobart","Darwin","Cairns","Byron Bay","Uluru","Great Barrier Reef"],
-    "Egito": ["Cairo","Alexandria","Luxor","Aswan","Hurghada","Sharm el-Sheikh","Giza"],
-    "Marrocos": ["Casablanca","Rabat","Marrakech","Fes","Tânger","Agadir","Essaouira","Chefchaouen","Meknes","Ouarzazate"],
-    "África do Sul": ["Joanesburgo","Cidade do Cabo","Durban","Pretória","Port Elizabeth","Bloemfontein","Knysna","Stellenbosch","Kruger"],
+    "Spain": ["Madrid","Barcelona","Sevilha","Valencia","Málaga","Bilbao","Granada","Toledo","Santiago de Compostela","San Sebastián","Córdoba","Palma de Mallorca","Ibiza","Tenerife","Las Palmas","Salamanca","Segóvia","Burgos","Pamplona","Alicante"],
+    "France": ["Paris","Marselha","Lyon","Toulouse","Nice","Nantes","Bordeaux","Strasbourg","Montpellier","Lille","Rennes","Tours","Cannes","Monaco","Versalhes","Mont-Saint-Michel","Annecy"],
+    "Italy": ["Roma","Milão","Nápoles","Turim","Palermo","Gênova","Bolonha","Florença","Bari","Veneza","Verona","Catânia","Amalfi","Positano","Cinque Terre","Siena","Pisa","Pompeia","Ravena","Assis"],
+    "Germany": ["Berlim","Hamburgo","Munique","Colônia","Frankfurt","Stuttgart","Düsseldorf","Leipzig","Dortmund","Essen","Bremen","Dresden","Heidelberg","Nuremberg","Rothenburg ob der Tauber"],
+    "United Kingdom": ["Londres","Birmingham","Manchester","Leeds","Glasgow","Liverpool","Edinburgh","Bristol","Cardiff","Belfast","Oxford","Cambridge","Bath","York","Brighton","Stonehenge"],
+    "Greece": ["Atenas","Tessalônica","Patras","Heraklion","Larissa","Santorini","Mykonos","Rhodes","Corfu","Zakynthos","Delphi","Meteora","Olympia"],
+    "Turkey": ["Istambul","Ancara","Izmir","Bursa","Antalya","Adana","Capadócia","Pamukkale","Éfeso","Bodrum","Marmaris","Fethiye"],
+    "Japan": ["Tóquio","Osaka","Nagoya","Sapporo","Fukuoka","Kobe","Kioto","Kawasaki","Saitama","Hiroshima","Sendai","Nara","Nikko","Hakone","Kamakura"],
+    "Thailand": ["Bangkok","Chiang Mai","Phuket","Pattaya","Hat Yai","Koh Samui","Krabi","Ayutthaya","Chiang Rai","Kanchanaburi"],
+    "Indonesia": ["Jacarta","Surabaya","Bandung","Medan","Semarang","Bali","Yogyakarta","Lombok","Komodo","Raja Ampat"],
+    "Australia": ["Sydney","Melbourne","Brisbane","Perth","Adelaide","Gold Coast","Canberra","Hobart","Darwin","Cairns","Byron Bay","Uluru","Great Barrier Reef"],
+    "Egypt": ["Cairo","Alexandria","Luxor","Aswan","Hurghada","Sharm el-Sheikh","Giza"],
+    "Morocco": ["Casablanca","Rabat","Marrakech","Fes","Tânger","Agadir","Essaouira","Chefchaouen","Meknes","Ouarzazate"],
+    "South Africa": ["Joanesburgo","Cidade do Cabo","Durban","Pretória","Port Elizabeth","Bloemfontein","Knysna","Stellenbosch","Kruger"],
     "China": ["Pequim","Xangai","Guangzhou","Shenzhen","Chengdu","Xian","Hangzhou","Suzhou","Guilin","Lhasa","Hong Kong","Macau"],
-    "Índia": ["Mumbai","Delhi","Bangalore","Hyderabad","Chennai","Kolkata","Jaipur","Agra","Varanasi","Goa","Kerala","Udaipur","Jodhpur","Amritsar","Rishikesh"],
-    "Emirados Árabes Unidos": ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras al-Khaimah"],
+    "India": ["Mumbai","Delhi","Bangalore","Hyderabad","Chennai","Kolkata","Jaipur","Agra","Varanasi","Goa","Kerala","Udaipur","Jodhpur","Amritsar","Rishikesh"],
+    "United Arab Emirates": ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras al-Khaimah"],
     "Cuba": ["Havana","Santiago de Cuba","Trinidad","Varadero","Viñales","Cienfuegos"],
-    "Rússia": ["Moscou","São Petersburgo","Novosibirsk","Ecaterimburgo","Kazan","Nijni Novgorod","Vladivostok","Sochi"],
-    "Vietnã": ["Ho Chi Minh","Hanói","Da Nang","Hội An","Huế","Nha Trang","Sapa","Halong Bay","Phú Quốc"],
-    "Singapura": ["Singapura"],
-    "Nova Zelândia": ["Auckland","Wellington","Christchurch","Queenstown","Rotorua","Dunedin","Milford Sound"],
-    "Irlanda": ["Dublin","Cork","Galway","Limerick","Waterford","Killarney","Dingle"],
-    "Países Baixos": ["Amsterdã","Rotterdam","Haia","Utrecht","Eindhoven","Groningen","Delft","Haarlem"],
-    "Suíça": ["Zurique","Genebra","Basileia","Berna","Lausanne","Lucerna","Interlaken","Zermatt"],
-    "Áustria": ["Viena","Salzburgo","Innsbruck","Graz","Linz","Hallstatt"],
-    "República Checa": ["Praga","Brno","Ostrava","Cesky Krumlov","Karlovy Vary"],
-    "Hungria": ["Budapeste","Debrecen","Miskolc","Pécs","Győr","Eger"],
-    "Polônia": ["Varsóvia","Cracóvia","Gdansk","Wroclaw","Poznań","Lodz","Auschwitz"],
-    "Suécia": ["Estocolmo","Gotemburgo","Malmö","Uppsala","Kiruna","Abisko"],
-    "Noruega": ["Oslo","Bergen","Trondheim","Stavanger","Tromsø","Flam","Geiranger"],
-    "Dinamarca": ["Copenhague","Aarhus","Odense","Aalborg","Roskilde"],
-    "Finlândia": ["Helsinque","Tampere","Turku","Oulu","Rovaniemi","Levi"],
-    "Islândia": ["Reykjavik","Akureyri","Vik","Selfoss","Husavik"],
+    "Russia": ["Moscou","São Petersburgo","Novosibirsk","Ecaterimburgo","Kazan","Nijni Novgorod","Vladivostok","Sochi"],
+    "Vietnam": ["Ho Chi Minh","Hanói","Da Nang","Hội An","Huế","Nha Trang","Sapa","Halong Bay","Phú Quốc"],
+    "Singapore": ["Singapore"],
+    "New Zealand": ["Auckland","Wellington","Christchurch","Queenstown","Rotorua","Dunedin","Milford Sound"],
+    "Ireland": ["Dublin","Cork","Galway","Limerick","Waterford","Killarney","Dingle"],
+    "Netherlands": ["Amsterdã","Rotterdam","Haia","Utrecht","Eindhoven","Groningen","Delft","Haarlem"],
+    "Switzerland": ["Zurique","Genebra","Basileia","Berna","Lausanne","Lucerna","Interlaken","Zermatt"],
+    "Austria": ["Viena","Salzburgo","Innsbruck","Graz","Linz","Hallstatt"],
+    "Czech Republic": ["Praga","Brno","Ostrava","Cesky Krumlov","Karlovy Vary"],
+    "Hungary": ["Budapeste","Debrecen","Miskolc","Pécs","Győr","Eger"],
+    "Poland": ["Varsóvia","Cracóvia","Gdansk","Wroclaw","Poznań","Lodz","Auschwitz"],
+    "Sweden": ["Estocolmo","Gotemburgo","Malmö","Uppsala","Kiruna","Abisko"],
+    "Norway": ["Oslo","Bergen","Trondheim","Stavanger","Tromsø","Flam","Geiranger"],
+    "Denmark": ["Copenhague","Aarhus","Odense","Aalborg","Roskilde"],
+    "Finland": ["Helsinque","Tampere","Turku","Oulu","Rovaniemi","Levi"],
+    "Iceland": ["Reykjavik","Akureyri","Vik","Selfoss","Husavik"],
     "Israel": ["Tel Aviv","Jerusalém","Haifa","Eilat","Nazaré","Mar Morto"],
-    "Jordânia": ["Amã","Petra","Wadi Rum","Aqaba","Jerash","Madaba"],
-    "Arábia Saudita": ["Riade","Jeddah","Meca","Medina","AlUla","Diriyah"],
+    "Jordan": ["Amã","Petra","Wadi Rum","Aqaba","Jerash","Madaba"],
+    "Saudi Arabia": ["Riade","Jeddah","Meca","Medina","AlUla","Diriyah"],
     "Sri Lanka": ["Colombo","Kandy","Galle","Sigiriya","Ella","Mirissa","Anuradhapura"],
     "Nepal": ["Katmandu","Pokhara","Chitwan","Bhaktapur","Patan","Lukla","Namche Bazaar"],
-    "Camboja": ["Phnom Penh","Siem Reap","Angkor Wat","Sihanoukville","Battambang"],
-    "Malásia": ["Kuala Lumpur","Penang","Langkawi","Kota Kinabalu","Malacca","Cameron Highlands"],
-    "Filipinas": ["Manila","Cebu","Davao","Boracay","El Nido","Palawan","Siargao"],
+    "Cambodia": ["Phnom Penh","Siem Reap","Angkor Wat","Sihanoukville","Battambang"],
+    "Malaysia": ["Kuala Lumpur","Penang","Langkawi","Kota Kinabalu","Malacca","Cameron Highlands"],
+    "Philippines": ["Manila","Cebu","Davao","Boracay","El Nido","Palawan","Siargao"],
     "Laos": ["Vientiane","Luang Prabang","Vang Vieng","Pakse","Si Phan Don"],
-    "Mianmar": ["Yangon","Mandalay","Bagan","Inle Lake","Ngapali"],
+    "Myanmar": ["Yangon","Mandalay","Bagan","Inle Lake","Ngapali"],
     "Costa Rica": ["San José","Liberia","La Fortuna","Manuel Antonio","Monteverde","Guanacaste","Tortuguero"],
-    "Panamá": ["Cidade do Panamá","Bocas del Toro","Boquete","San Blas"],
+    "Panama": ["Cidade do Panamá","Bocas del Toro","Boquete","San Blas"],
     "Guatemala": ["Cidade da Guatemala","Antígua","Flores","Lago Atitlán","Chichicastenango"],
-    "República Dominicana": ["Santo Domingo","Punta Cana","Puerto Plata","La Romana","Samaná","Jarabacoa"],
+    "Dominican Republic": ["Santo Domingo","Punta Cana","Puerto Plata","La Romana","Samaná","Jarabacoa"],
     "Jamaica": ["Kingston","Montego Bay","Negril","Ocho Rios","Port Antonio"],
-    "Tanzânia": ["Dar es Salaam","Zanzibar","Arusha","Moshi","Serengeti","Ngorongoro"],
-    "Quênia": ["Nairóbi","Mombasa","Nakuru","Kisumu","Masai Mara","Amboseli"],
-    "Etiópia": ["Adis Abeba","Lalibela","Axum","Gondar","Bahir Dar"],
-    "Gana": ["Acra","Kumasi","Cape Coast","Tamale"],
+    "Tanzania": ["Dar es Salaam","Zanzibar","Arusha","Moshi","Serengeti","Ngorongoro"],
+    "Kenya": ["Nairóbi","Mombasa","Nakuru","Kisumu","Masai Mara","Amboseli"],
+    "Ethiopia": ["Adis Abeba","Lalibela","Axum","Gondar","Bahir Dar"],
+    "Ghana": ["Acra","Kumasi","Cape Coast","Tamale"],
     "Senegal": ["Dakar","Saint-Louis","Ziguinchor","Touba"],
-    "Nigéria": ["Lagos","Abuja","Kano","Ibadan","Port Harcourt"],
+    "Nigeria": ["Lagos","Abuja","Kano","Ibadan","Port Harcourt"],
 };
 
 const STYLE_OPTIONS = [
-    { key: "economico", Icon: Wallet,    label: "Econômico" },
-    { key: "moderado",  Icon: BarChart3, label: "Moderado" },
-    { key: "luxo",      Icon: Crown,     label: "Luxo" },
+    { key: "economico", Icon: Wallet,    label: "Budget" },
+    { key: "moderado",  Icon: BarChart3, label: "Moderate" },
+    { key: "luxo",      Icon: Crown,     label: "Luxury" },
 ];
 const CATEGORY_OPTIONS = [
-    { key: "cultura",     Icon: Landmark, label: "Cultura" },
-    { key: "gastronomia", Icon: ChefHat,  label: "Gastronomia" },
-    { key: "natureza",    Icon: Leaf,     label: "Natureza" },
-    { key: "esportes",    Icon: Dumbbell, label: "Esportes" },
-    { key: "cruzeiros",   Icon: Ship,     label: "Cruzeiros" },
+    { key: "cultura",     Icon: Landmark, label: "Culture" },
+    { key: "gastronomia", Icon: ChefHat,  label: "Food and Dining" },
+    { key: "natureza",    Icon: Leaf,     label: "Nature" },
+    { key: "esportes",    Icon: Dumbbell, label: "Sports" },
+    { key: "cruzeiros",   Icon: Ship,     label: "Cruises" },
     { key: "eurotrip",    Icon: Globe,    label: "Eurotrip" },
     { key: "relax",       Icon: Sparkles, label: "Relax" },
-    { key: "praia",       Icon: Sun,      label: "Praia" },
-    { key: "historico",   Icon: BookOpen, label: "Histórico" },
-    { key: "festivais",   Icon: Music,    label: "Festivais" },
-    { key: "mochilao",   Icon: Backpack,  label: "Mochilão" },
-    { key: "familia",    Icon: Users,     label: "Família" },
-    { key: "romantico",  Icon: Heart,     label: "Romântico" },
-    { key: "aventura",   Icon: Mountain,  label: "Aventura" },
+    { key: "praia",       Icon: Sun,      label: "Beach" },
+    { key: "historico",   Icon: BookOpen, label: "History" },
+    { key: "festivais",   Icon: Music,    label: "Festivals" },
+    { key: "mochilao",   Icon: Backpack,  label: "Backpacking" },
+    { key: "familia",    Icon: Users,     label: "Family" },
+    { key: "romantico",  Icon: Heart,     label: "Romantic" },
+    { key: "aventura",   Icon: Mountain,  label: "Adventure" },
 ];
 const MODULE_OPTIONS = [
-    { key: "itinerario",   Icon: CalendarDays, label: "Itinerário por dia",   desc: "Roteiro dia a dia completo" },
-    { key: "voo",          Icon: Plane,        label: "Meu voo",              desc: "Sugestões de voo" },
-    { key: "hospedagem",   Icon: Building2,    label: "Hospedagens",          desc: "Hotéis e hospedagens sugeridas" },
-    { key: "passeios",     Icon: Ticket,       label: "Passeios & Atrações",  desc: "Atrações e passeios imperdíveis" },
-    { key: "transporte",   Icon: Bus,          label: "Transporte",           desc: "Dicas de locomoção" },
-    { key: "dicas",        Icon: Lightbulb,    label: "Dicas exclusivas",     desc: "Dicas do criador" },
-    { key: "restaurantes", Icon: Utensils,     label: "Restaurantes",         desc: "Onde comer" },
-    { key: "checklist",    Icon: ListChecks,   label: "Checklist interativo", desc: "O que levar e preparar" },
-    { key: "gasto",        Icon: CreditCard,   label: "Estimativa de gastos por pessoa",  desc: "Quanto você vai gastar" },
+    { key: "itinerario",   Icon: CalendarDays, label: "Day-by-day itinerary",   desc: "Complete day-by-day itinerary" },
+    { key: "voo",          Icon: Plane,        label: "My flight",              desc: "Flight suggestions" },
+    { key: "hospedagem",   Icon: Building2,    label: "Accommodations",          desc: "Suggested hotels and accommodations" },
+    { key: "passeios",     Icon: Ticket,       label: "Tours & Attractions",  desc: "Must-see attractions and tours" },
+    { key: "transporte",   Icon: Bus,          label: "Transportation",           desc: "Getting around tips" },
+    { key: "dicas",        Icon: Lightbulb,    label: "Insider tips",     desc: "Creator tips" },
+    { key: "restaurantes", Icon: Utensils,     label: "Restaurants",         desc: "Where to eat" },
+    { key: "checklist",    Icon: ListChecks,   label: "Interactive checklist", desc: "What to pack and prepare" },
+    { key: "gasto",        Icon: CreditCard,   label: "Estimated expenses per person",  desc: "How much you'll spend" },
 ];
+const CHECKLIST_LABELS: Record<string, string> = { documentos: "Documents", mala: "Packing", "pre-viagem": "Before travel", "finanças": "Finances", "apps úteis": "Useful apps", outros: "Other" };
 const CHECKLIST_CATS = ["documentos", "mala", "pre-viagem", "finanças", "apps úteis", "outros"];
 type SectionKey = "identity" | "commerce" | "modules" | "highlights" | "itinerary" | "spending" | "flight" | "accommodations" | "attractions" | "transport" | "tips" | "restaurants" | "checklist" | "postpurchase" | "media";
 interface SectionDef { key: SectionKey; icon: string; title: string; subtitle?: string; required?: boolean; }
 const SECTIONS: SectionDef[] = [
-    { key: "identity",      icon: "🎯", title: "Identidade e Indexação",    subtitle: "Título, destino e categorias — o que o viajante vê primeiro na vitrine",            required: true },
-    { key: "commerce",      icon: "💰", title: "Estrutura Comercial",        subtitle: "Defina o preço do seu roteiro",                                                        required: true },
-    { key: "modules",       icon: "📦", title: "Módulos do Roteiro",         subtitle: "O que está incluído — o comprador decide com base nos módulos ativos",               required: true },
-    { key: "highlights",    icon: "⭐", title: "Destaques da Viagem",        subtitle: "Os momentos únicos que diferenciam seu roteiro dos demais",                          required: false },
-    { key: "itinerary",     icon: "🗓️", title: "Itinerário Estruturado",    subtitle: "O coração do roteiro — dia a dia detalhado que o viajante vai seguir",              required: true },
-    { key: "spending",      icon: "💳", title: "Estimativa de Gastos por Pessoa", subtitle: "Preenchida manualmente para apresentar os custos reais de cada módulo aos viajantes - aumenta a conversão" },
-    { key: "flight",        icon: "✈️", title: "Meu Voo",                   subtitle: "Sugestões de voo para o destino — aumenta a confiança do comprador" },
-    { key: "accommodations",icon: "🏨", title: "Hospedagens",                subtitle: "Hotéis e hospedagens recomendadas — item mais consultado antes da compra" },
-    { key: "attractions",   icon: "🎫", title: "Passeios & Atrações",        subtitle: "Passeios imperdíveis com horários, preços e dicas de experiência" },
-    { key: "transport",     icon: "🚌", title: "Transporte",                 subtitle: "Como se locomover no destino — metrô, passes e dicas de mobilidade" },
-    { key: "tips",          icon: "💡", title: "Dicas Exclusivas",           subtitle: "Segredos e dicas práticas que só quem foi sabe — seu grande diferencial" },
-    { key: "restaurants",   icon: "🍴", title: "Restaurantes & Gastronomia", subtitle: "Onde comer bem — experiências gastronômicas autênticas e locais" },
-    { key: "checklist",     icon: "✅", title: "Checklist",                  subtitle: "Lista de preparação que o viajante usa antes e durante a viagem" },
-    { key: "media",         icon: "📸", title: "Fotos e Vídeos",             subtitle: "Imagens reais da sua viagem — fotos autênticas aumentam a conversão" },
+    { key: "identity",      icon: "🎯", title: "Identity and Discoverability",    subtitle: "Title, destination and categories travelers see first in the marketplace",            required: true },
+    { key: "commerce",      icon: "💰", title: "Pricing",        subtitle: "Set your itinerary price",                                                        required: true },
+    { key: "modules",       icon: "📦", title: "Itinerary Modules",         subtitle: "What's included — buyers decide based on the active modules",               required: true },
+    { key: "highlights",    icon: "⭐", title: "Trip Highlights",        subtitle: "Unique moments that set your itinerary apart",                          required: false },
+    { key: "itinerary",     icon: "🗓️", title: "Structured Itinerary",    subtitle: "The heart of the itinerary — detailed daily plans travelers can follow",              required: true },
+    { key: "spending",      icon: "💳", title: "Estimated Expenses per Person", subtitle: "Enter the actual cost of each module to help travelers and improve conversion" },
+    { key: "flight",        icon: "✈️", title: "My Flight",                   subtitle: "Flight suggestions for the destination help build buyer confidence" },
+    { key: "accommodations",icon: "🏨", title: "Accommodations",                subtitle: "Recommended hotels and accommodations — the most viewed information before purchase" },
+    { key: "attractions",   icon: "🎫", title: "Tours & Attractions",        subtitle: "Must-see tours with hours, prices and experience tips" },
+    { key: "transport",     icon: "🚌", title: "Transportation",                 subtitle: "How to get around — subway, passes and transportation tips" },
+    { key: "tips",          icon: "💡", title: "Insider Tips",           subtitle: "Insider secrets and practical tips from first-hand experience" },
+    { key: "restaurants",   icon: "🍴", title: "Restaurants & Dining", subtitle: "Where to eat — authentic local dining experiences" },
+    { key: "checklist",     icon: "✅", title: "Checklist",                  subtitle: "Preparation list travelers use before and during their trip" },
+    { key: "media",         icon: "📸", title: "Photos and Videos",             subtitle: "Real trip images — authentic photos improve conversion" },
 ];
 /* ─── Empty state definitions per section ─── */
 const EMPTY_STATES: Partial<Record<SectionKey, { icon: string; title: string; desc: string; cta: string }>> = {
-    highlights:     { icon: "⭐", title: "Quais foram os momentos inesquecíveis?", desc: "Liste as experiências únicas que só seu roteiro oferece — é o que chama atenção na vitrine.", cta: "+ Adicionar destaque" },
-    itinerary:      { icon: "🗓️", title: "Construa o roteiro dia a dia", desc: "Um itinerário detalhado é o principal argumento de venda. Viajantes decidem com base nisso.", cta: "+ Adicionar primeiro dia" },
-    flight:         { icon: "✈️", title: "Como foi o voo para esse destino?", desc: "Sugestões de voo com preços reais ajudam o viajante a planejar o orçamento completo.", cta: "+ Informar voo" },
-    accommodations: { icon: "🏨", title: "Que hospedagem você recomendaria a um amigo?", desc: "Hospedagens bem descritas aumentam 3x a confiança de compra. Fale o que só quem esteve lá sabe.", cta: "+ Adicionar hospedagem" },
-    attractions:    { icon: "🎫", title: "Quais atrações são absolutamente imperdíveis?", desc: "Passeios com preços, horários e dicas exclusivas são os mais valorizados pelos compradores.", cta: "+ Adicionar atração" },
-    transport:      { icon: "🚌", title: "Como você se locomoveu no destino?", desc: "Dicas de transporte real economizam horas de pesquisa — e justificam o preço do seu roteiro.", cta: "+ Adicionar transporte" },
-    tips:           { icon: "💡", title: "Quais segredos só você sabe?", desc: "Dicas exclusivas são seu maior diferencial. Viajantes pagam mais por roteiros com insights locais reais. Mínimo de 2 dicas exclusivas.", cta: "+ Adicionar dica" },
-    restaurants:    { icon: "🍴", title: "Onde você comeu melhor nessa viagem?", desc: "Restaurantes autênticos e fora do circuito turístico são o que viajantes mais buscam.", cta: "+ Adicionar restaurante" },
-    checklist:      { icon: "✅", title: "O que o viajante precisa levar e preparar?", desc: "Um checklist completo aumenta a satisfação pós-compra e reduz dúvidas de suporte. Adicione no mínimo 5 itens.", cta: "+ Adicionar item" },
-    media:          { icon: "📸", title: "Mostre como foi essa viagem de verdade", desc: "Fotos reais e autênticas transmitem confiança. Roteiros com imagens convertem muito mais.", cta: "+ Adicionar foto" },
+    highlights:     { icon: "⭐", title: "What were the unforgettable moments?", desc: "List the unique experiences your itinerary offers to stand out in the marketplace.", cta: "+ Add highlight" },
+    itinerary:      { icon: "🗓️", title: "Build the day-by-day itinerary", desc: "A detailed itinerary is your main selling point. Travelers use it to decide.", cta: "+ Add first day" },
+    flight:         { icon: "✈️", title: "How was your flight to this destination?", desc: "Flight suggestions with real prices help travelers plan their budget.", cta: "+ Add flight" },
+    accommodations: { icon: "🏨", title: "Where would you recommend a friend stay?", desc: "Detailed accommodations increase buyer confidence 3x. Share your first-hand knowledge.", cta: "+ Add accommodation" },
+    attractions:    { icon: "🎫", title: "Which attractions are absolute must-sees?", desc: "Buyers value tours with prices, hours and insider tips most.", cta: "+ Add attraction" },
+    transport:      { icon: "🚌", title: "How did you get around at your destination?", desc: "Real transportation tips save hours of research and add value to your itinerary.", cta: "+ Add transportation" },
+    tips:           { icon: "💡", title: "What insider secrets do you know?", desc: "Insider tips set you apart. Travelers pay more for genuine local insights. Add at least 2 tips.", cta: "+ Add tip" },
+    restaurants:    { icon: "🍴", title: "Where did you have the best meals on this trip?", desc: "Travelers look for authentic restaurants away from tourist hotspots.", cta: "+ Add restaurant" },
+    checklist:      { icon: "✅", title: "What should travelers pack and prepare?", desc: "A complete checklist improves satisfaction and reduces support questions. Add at least 5 items.", cta: "+ Add item" },
+    media:          { icon: "📸", title: "Show what this trip was really like", desc: "Authentic photos build trust. Itineraries with photos convert much better.", cta: "+ Add photo" },
 };
 
 /* Map: which module key activates which editor section */
@@ -222,61 +223,62 @@ interface AttractionItem { name: string; type: string; location: string; mapLink
 interface ExtraSpendingItem { id: string; category: string; title: string; description: string; value: string; currency: string; cost?: ModuleCostInfo; }
 interface SpendingEntry { moduleKey: string; label: string; icon: string; priceValue: string; priceCurrency: string; receiptUrl: string; originCity?: string; }
 const SPENDING_MODULE_MAP: Record<string, { label: string; icon: string }> = {
-    voo: { label: "Passagem Aérea", icon: "✈️" },
-    hospedagem: { label: "Hospedagem", icon: "🏨" },
-    passeios: { label: "Passeios & Atrações", icon: "🎫" },
-    transporte: { label: "Transporte Local", icon: "🚌" },
-    restaurantes: { label: "Alimentação", icon: "🍽️" },
+    voo: { label: "Airfare", icon: "✈️" },
+    hospedagem: { label: "Accommodation", icon: "🏨" },
+    passeios: { label: "Tours & Attractions", icon: "🎫" },
+    transporte: { label: "Local Transportation", icon: "🚌" },
+    restaurantes: { label: "Food", icon: "🍽️" },
 };
 interface FlightLeg { airline: string; originCity: string; originAirport: string; destinationAirport: string; departureDate: string; arrivalDate: string; stops: number; }
 const EMPTY_FLIGHT_LEG: FlightLeg = { airline: "", originCity: "", originAirport: "", destinationAirport: "", departureDate: "", arrivalDate: "", stops: 0 };
+const CUISINE_LABELS: Record<string, string> = { Italiana: "Italian", Francesa: "French", Brasileira: "Brazilian", Mexicana: "Mexican", Indiana: "Indian", Tailandesa: "Thai", "Café": "Cafe", Padaria: "Bakery", "Bistrô": "Bistro", Vegetariana: "Vegetarian", "Frutos do Mar": "Seafood", Outro: "Other" };
 const CUISINE_OPTIONS = ["Ramen", "Sushi", "Tempura", "Izakaya", "Yakitori", "Italiana", "Francesa", "Brasileira", "Mexicana", "Indiana", "Tailandesa", "Fast Food", "Café", "Padaria", "Bistrô", "Fine Dining", "Street Food", "Vegetariana", "Frutos do Mar", "Outro"];
 
 const SPENDING_CATS = ["🏨 Hospedagem", "🍽️ Alimentação", "🚌 Transporte", "🎫 Atrações", "🎁 Extras"];
 const CURRENCIES = [
-    { code: "AED", symbol: "د.إ", name: "Dirham dos Emirados", emoji: "🇦🇪" },
-    { code: "ARS", symbol: "$", name: "Peso Argentino", emoji: "🇦🇷" },
-    { code: "AUD", symbol: "A$", name: "Dólar Australiano", emoji: "🇦🇺" },
+    { code: "AED", symbol: "د.إ", name: "UAE Dirham", emoji: "🇦🇪" },
+    { code: "ARS", symbol: "$", name: "Argentine Peso", emoji: "🇦🇷" },
+    { code: "AUD", symbol: "A$", name: "Australian Dollar", emoji: "🇦🇺" },
     { code: "BOB", symbol: "Bs", name: "Boliviano", emoji: "🇧🇴" },
-    { code: "BRL", symbol: "R$", name: "Real Brasileiro", emoji: "🇧🇷" },
-    { code: "CAD", symbol: "C$", name: "Dólar Canadense", emoji: "🇨🇦" },
-    { code: "CHF", symbol: "Fr", name: "Franco Suíço", emoji: "🇨🇭" },
-    { code: "CLP", symbol: "$", name: "Peso Chileno", emoji: "🇨🇱" },
-    { code: "CNY", symbol: "¥", name: "Yuan Chinês", emoji: "🇨🇳" },
-    { code: "COP", symbol: "$", name: "Peso Colombiano", emoji: "🇨🇴" },
-    { code: "CRC", symbol: "₡", name: "Colón Costarriquenho", emoji: "🇨🇷" },
-    { code: "CUP", symbol: "$", name: "Peso Cubano", emoji: "🇨🇺" },
-    { code: "DOP", symbol: "RD$", name: "Peso Dominicano", emoji: "🇩🇴" },
-    { code: "EGP", symbol: "£", name: "Libra Egípcia", emoji: "🇪🇬" },
+    { code: "BRL", symbol: "R$", name: "Brazilian Real", emoji: "🇧🇷" },
+    { code: "CAD", symbol: "C$", name: "Canadian Dollar", emoji: "🇨🇦" },
+    { code: "CHF", symbol: "Fr", name: "Swiss Franc", emoji: "🇨🇭" },
+    { code: "CLP", symbol: "$", name: "Chilean Peso", emoji: "🇨🇱" },
+    { code: "CNY", symbol: "¥", name: "Chinese Yuan", emoji: "🇨🇳" },
+    { code: "COP", symbol: "$", name: "Colombian Peso", emoji: "🇨🇴" },
+    { code: "CRC", symbol: "₡", name: "Costa Rican Colón", emoji: "🇨🇷" },
+    { code: "CUP", symbol: "$", name: "Cuban Peso", emoji: "🇨🇺" },
+    { code: "DOP", symbol: "RD$", name: "Dominican Peso", emoji: "🇩🇴" },
+    { code: "EGP", symbol: "£", name: "Egyptian Pound", emoji: "🇪🇬" },
     { code: "EUR", symbol: "€", name: "Euro", emoji: "🇪🇺" },
-    { code: "GBP", symbol: "£", name: "Libra Esterlina", emoji: "🇬🇧" },
-    { code: "GTQ", symbol: "Q", name: "Quetzal Guatemalteco", emoji: "🇬🇹" },
-    { code: "IDR", symbol: "Rp", name: "Rúpia Indonésia", emoji: "🇮🇩" },
-    { code: "INR", symbol: "₹", name: "Rúpia Indiana", emoji: "🇮🇳" },
-    { code: "JPY", symbol: "¥", name: "Iene Japonês", emoji: "🇯🇵" },
-    { code: "KES", symbol: "KSh", name: "Xelim Queniano", emoji: "🇰🇪" },
-    { code: "MAD", symbol: "د.م.", name: "Dirham Marroquino", emoji: "🇲🇦" },
-    { code: "MXN", symbol: "$", name: "Peso Mexicano", emoji: "🇲🇽" },
-    { code: "MYR", symbol: "RM", name: "Ringgit Malaio", emoji: "🇲🇾" },
-    { code: "NZD", symbol: "NZ$", name: "Dólar Neozelandês", emoji: "🇳🇿" },
-    { code: "NOK", symbol: "kr", name: "Coroa Norueguesa", emoji: "🇳🇴" },
-    { code: "PEN", symbol: "S/", name: "Sol Peruano", emoji: "🇵🇪" },
-    { code: "PHP", symbol: "₱", name: "Peso Filipino", emoji: "🇵🇭" },
-    { code: "PYG", symbol: "Gs", name: "Guarani Paraguaio", emoji: "🇵🇾" },
-    { code: "SGD", symbol: "S$", name: "Dólar de Singapura", emoji: "🇸🇬" },
-    { code: "THB", symbol: "฿", name: "Baht Tailandês", emoji: "🇹🇭" },
-    { code: "TRY", symbol: "₺", name: "Lira Turca", emoji: "🇹🇷" },
-    { code: "USD", symbol: "$", name: "Dólar Americano", emoji: "🇺🇸" },
-    { code: "UYU", symbol: "$U", name: "Peso Uruguaio", emoji: "🇺🇾" },
-    { code: "VND", symbol: "₫", name: "Dong Vietnamita", emoji: "🇻🇳" },
-    { code: "ZAR", symbol: "R", name: "Rand Sul-africano", emoji: "🇿🇦" },
+    { code: "GBP", symbol: "£", name: "British Pound", emoji: "🇬🇧" },
+    { code: "GTQ", symbol: "Q", name: "Guatemalan Quetzal", emoji: "🇬🇹" },
+    { code: "IDR", symbol: "Rp", name: "Indonesian Rupiah", emoji: "🇮🇩" },
+    { code: "INR", symbol: "₹", name: "Indian Rupee", emoji: "🇮🇳" },
+    { code: "JPY", symbol: "¥", name: "Japanese Yen", emoji: "🇯🇵" },
+    { code: "KES", symbol: "KSh", name: "Kenyan Shilling", emoji: "🇰🇪" },
+    { code: "MAD", symbol: "د.م.", name: "Moroccan Dirham", emoji: "🇲🇦" },
+    { code: "MXN", symbol: "$", name: "Mexican Peso", emoji: "🇲🇽" },
+    { code: "MYR", symbol: "RM", name: "Malaysian Ringgit", emoji: "🇲🇾" },
+    { code: "NZD", symbol: "NZ$", name: "New Zealand Dollar", emoji: "🇳🇿" },
+    { code: "NOK", symbol: "kr", name: "Norwegian Krone", emoji: "🇳🇴" },
+    { code: "PEN", symbol: "S/", name: "Peruvian Sol", emoji: "🇵🇪" },
+    { code: "PHP", symbol: "₱", name: "Philippine Peso", emoji: "🇵🇭" },
+    { code: "PYG", symbol: "Gs", name: "Paraguayan Guaraní", emoji: "🇵🇾" },
+    { code: "SGD", symbol: "S$", name: "Singapore Dollar", emoji: "🇸🇬" },
+    { code: "THB", symbol: "฿", name: "Thai Baht", emoji: "🇹🇭" },
+    { code: "TRY", symbol: "₺", name: "Turkish Lira", emoji: "🇹🇷" },
+    { code: "USD", symbol: "$", name: "US Dollar", emoji: "🇺🇸" },
+    { code: "UYU", symbol: "$U", name: "Uruguayan Peso", emoji: "🇺🇾" },
+    { code: "VND", symbol: "₫", name: "Vietnamese Dong", emoji: "🇻🇳" },
+    { code: "ZAR", symbol: "R", name: "South African Rand", emoji: "🇿🇦" },
 ];
 
 function getDurationLabel(d: number) {
-    if (d <= 3) return "Fim de semana";
+    if (d <= 3) return "Weekend";
     if (d <= 7) return "1 semana";
-    if (d <= 15) return "15 dias";
-    return "+20 dias";
+    if (d <= 15) return "15 days";
+    return "20+ days";
 }
 
 /** Extrai número e unidade de uma string de duração ("2h", "30min", "1.5h" etc.) */
@@ -315,13 +317,13 @@ function calcQualityBlocks(data: any): { label: string; earned: number; max: num
     const country = (loc0?.country     || data.country     || "").trim();
 
     const b1Criteria = [
-        { text: "Título do roteiro preenchido",        done: !!(data.title?.trim()),                                pts: 5 },
-        { text: "Cidade de destino informada",         done: !!city,                                               pts: 3 },
-        { text: "País de destino informado",           done: !!country,                                            pts: 2 },
-        { text: "Descrição preenchida",                done: !!(data.description?.trim()),                         pts: 2 },
-        { text: "Descrição com 150+ caracteres",       done: (data.description?.trim().length ?? 0) >= 150,       pts: 2 },
-        { text: "Estilo de viagem selecionado (1+)",   done: (data.travelStyles?.length ?? 0) >= 1,               pts: 3 },
-        { text: "Categoria temática selecionada (1+)", done: (data.categories?.length ?? 0) >= 1,                 pts: 3 },
+        { text: "Itinerary title completed",        done: !!(data.title?.trim()),                                pts: 5 },
+        { text: "Destination city provided",         done: !!city,                                               pts: 3 },
+        { text: "Destination country provided",           done: !!country,                                            pts: 2 },
+        { text: "Description completed",                done: !!(data.description?.trim()),                         pts: 2 },
+        { text: "Description with 150+ characters",       done: (data.description?.trim().length ?? 0) >= 150,       pts: 2 },
+        { text: "Travel style selected (1+)",   done: (data.travelStyles?.length ?? 0) >= 1,               pts: 3 },
+        { text: "Thematic category selected (1+)", done: (data.categories?.length ?? 0) >= 1,                 pts: 3 },
     ];
     const b1 = b1Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
 
@@ -329,7 +331,7 @@ function calcQualityBlocks(data: any): { label: string; earned: number; max: num
     // Binário: preço definido = 10/10. Sem critérios legados.
     const priceOk = (data.price ?? 0) > 0;
     const b2Criteria = [
-        { text: "Preço de venda definido", done: priceOk, pts: 10 },
+        { text: "Sale price set", done: priceOk, pts: 10 },
     ];
     const b2 = priceOk ? 10 : 0;
 
@@ -338,7 +340,7 @@ function calcQualityBlocks(data: any): { label: string; earned: number; max: num
     const galleryImgs = (data.images ?? []).filter(Boolean);
     const totalImgs   = new Set([...coverPhotos, ...galleryImgs]).size;
     const b3Criteria = [
-        { text: "Pelo menos 1 foto de capa adicionada", done: totalImgs >= 1, pts: 5 },
+        { text: "At least 1 cover photo added", done: totalImgs >= 1, pts: 5 },
         { text: "3 fotos de capa (ideal)",              done: totalImgs >= 3, pts: 3 },
     ];
     const b3 = b3Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
@@ -358,47 +360,47 @@ function calcQualityBlocks(data: any): { label: string; earned: number; max: num
         : `${daysCreated}/${duration} dias preenchidos`;
 
     const b4Criteria = [
-        { text: "Ao menos 1 dia de roteiro criado",                                    done: daysCreated >= 1,             pts: 4 },
+        { text: "At least 1 itinerary day created",                                    done: daysCreated >= 1,             pts: 4 },
         { text: daysLabel,                                                              done: allDaysDone,                  pts: 6 },
-        { text: "Todos os dias com descrição",                                         done: daysCreated > 0 && daysWithDesc === daysCreated, pts: 4 },
-        { text: "Ao menos 1 atividade por dia (média)",                               done: avgActs >= 1,                  pts: 4 },
-        { text: "Horários definidos nas atividades",                                   done: actsWithTime,                  pts: 2 },
+        { text: "All days have descriptions",                                         done: daysCreated > 0 && daysWithDesc === daysCreated, pts: 4 },
+        { text: "At least 1 activity per day (average)",                               done: avgActs >= 1,                  pts: 4 },
+        { text: "Activity times set",                                   done: actsWithTime,                  pts: 2 },
     ];
     const b4 = b4Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
 
     // ─── Bloco 5: Módulos de conteúdo (15 pts) ───
     const b5Criteria = [
-        { text: "Hospedagem recomendada adicionada",   done: (data.accommodations?.length ?? 0) >= 1,                      pts: 3 },
-        { text: "Passeio/atração adicionado",          done: (data.attractions?.length ?? 0) >= 1,                         pts: 3 },
-        { text: "Restaurante recomendado adicionado",  done: (data.restaurants?.length ?? 0) >= 1,                         pts: 3 },
-        { text: "Dicas de transporte local",           done: (data.transports?.length ?? 0) >= 1,                          pts: 3 },
-        { text: "Dicas gerais de viagem (1+)",         done: (data.generalTips ?? []).filter((t: string) => t?.trim()).length >= 1, pts: 2 },
-        { text: "Checklist de viagem adicionado",      done: (data.checklistItems?.length ?? 0) >= 1,                      pts: 1 },
+        { text: "Recommended accommodation added",   done: (data.accommodations?.length ?? 0) >= 1,                      pts: 3 },
+        { text: "Tour/attraction added",          done: (data.attractions?.length ?? 0) >= 1,                         pts: 3 },
+        { text: "Recommended restaurant added",  done: (data.restaurants?.length ?? 0) >= 1,                         pts: 3 },
+        { text: "Local transportation tips",           done: (data.transports?.length ?? 0) >= 1,                          pts: 3 },
+        { text: "General travel tips (1+)",         done: (data.generalTips ?? []).filter((t: string) => t?.trim()).length >= 1, pts: 2 },
+        { text: "Travel checklist added",      done: (data.checklistItems?.length ?? 0) >= 1,                      pts: 1 },
     ];
     const b5 = b5Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
 
     // ─── Bloco 6: Estimativa de gastos por pessoa (5 pts) ───
     const b6Criteria = [
-        { text: "Estimativa de gastos preenchida", done: !!(data.hasSpending), pts: 5 },
+        { text: "Expense estimate completed", done: !!(data.hasSpending), pts: 5 },
     ];
     const b6 = b6Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
 
     // ─── Bloco 7: Confiança & Qualidade (12 pts) ───
     // Ajuste: total geral = 20+10+8+20+15+5+12 = 90 → com cap de 100 é seguro
     const b7Criteria = [
-        { text: "Comprovante de viagem enviado",        done: !!(data.travelProofUrl?.trim()),                       pts: 7 },
-        { text: "Destaques do roteiro preenchidos (2+)", done: (data.highlights ?? []).filter(Boolean).length >= 2,  pts: 5 },
+        { text: "Proof of travel submitted",        done: !!(data.travelProofUrl?.trim()),                       pts: 7 },
+        { text: "Itinerary highlights completed (2+)", done: (data.highlights ?? []).filter(Boolean).length >= 2,  pts: 5 },
     ];
     const b7 = b7Criteria.reduce((s, c) => s + (c.done ? c.pts : 0), 0);
 
     return [
-        { label: "Identidade & Indexação",          earned: b1, max: 20, criteria: b1Criteria },
-        { label: "Preço & Comercial",               earned: b2, max: 10, criteria: b2Criteria },
-        { label: "Fotos de capa",                   earned: b3, max: 8,  criteria: b3Criteria },
-        { label: "Roteiro dia a dia",               earned: b4, max: 20, criteria: b4Criteria },
-        { label: "Módulos de conteúdo",             earned: b5, max: 15, criteria: b5Criteria },
-        { label: "Estimativa de gastos por pessoa", earned: b6, max: 5,  criteria: b6Criteria },
-        { label: "Confiança & Qualidade",           earned: b7, max: 12, criteria: b7Criteria },
+        { label: "Identity & Discoverability",          earned: b1, max: 20, criteria: b1Criteria },
+        { label: "Pricing & Sales",               earned: b2, max: 10, criteria: b2Criteria },
+        { label: "Cover photos",                   earned: b3, max: 8,  criteria: b3Criteria },
+        { label: "Day-by-day itinerary",               earned: b4, max: 20, criteria: b4Criteria },
+        { label: "Content modules",             earned: b5, max: 15, criteria: b5Criteria },
+        { label: "Estimated expenses per person", earned: b6, max: 5,  criteria: b6Criteria },
+        { label: "Trust & Quality",           earned: b7, max: 12, criteria: b7Criteria },
     ];
 }
 function calcQuality(data: any): number {
@@ -445,13 +447,13 @@ const EMPTY_STATE_ICONS: Partial<Record<SectionKey, React.ReactNode>> = {
 
 /* ─── Quality block icon map (Lucide SVG) ─── */
 const QUALITY_ICONS: Record<string, React.ReactNode> = {
-    "Identidade & Indexação": <Tag size={12} strokeWidth={2} />,
-    "Preço & Comercial":      <DollarSign size={12} strokeWidth={2} />,
-    "Fotos de capa":          <ImageIcon size={12} strokeWidth={2} />,
-    "Roteiro dia a dia":      <CalendarCheck size={12} strokeWidth={2} />,
-    "Módulos de conteúdo":    <Layers size={12} strokeWidth={2} />,
-    "Estimativa de gastos por pessoa":    <Receipt size={12} strokeWidth={2} />,
-    "Confiança & Qualidade":  <ShieldCheck size={12} strokeWidth={2} />,
+    "Identity & Discoverability": <Tag size={12} strokeWidth={2} />,
+    "Pricing & Sales":      <DollarSign size={12} strokeWidth={2} />,
+    "Cover photos":          <ImageIcon size={12} strokeWidth={2} />,
+    "Day-by-day itinerary":      <CalendarCheck size={12} strokeWidth={2} />,
+    "Content modules":    <Layers size={12} strokeWidth={2} />,
+    "Estimated expenses per person":    <Receipt size={12} strokeWidth={2} />,
+    "Trust & Quality":  <ShieldCheck size={12} strokeWidth={2} />,
 };
 
 /* ═══════════════════════════════════════════ */
@@ -583,21 +585,21 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
     const previewInclusions = useMemo(() => {
         const list: string[] = [];
         if (days.length > 0)
-            list.push(`📅 Roteiro dia a dia · ${days.length} dia${days.length > 1 ? "s" : ""}`);
+            list.push(`📅 Day-by-day itinerary · ${days.length} day${days.length > 1 ? "s" : ""}`);
         if (accommodations.length > 0)
-            list.push(`🏨 ${accommodations.length} hospedagem${accommodations.length > 1 ? "s" : ""} recomendada${accommodations.length > 1 ? "s" : ""}`);
+            list.push(`🏨 ${accommodations.length} recommended accommodation${accommodations.length > 1 ? "s" : ""}`);
         if (attractions.length > 0)
-            list.push(`🎫 ${attractions.length} passeio${attractions.length > 1 ? "s" : ""} e atração${attractions.length > 1 ? "ões" : ""}`);
+            list.push(`🎫 ${attractions.length} tour${attractions.length > 1 ? "s" : ""} and attraction${attractions.length > 1 ? "s" : ""}`);
         if (restaurants.length > 0)
-            list.push(`🍽️ ${restaurants.length} restaurante${restaurants.length > 1 ? "s" : ""} recomendado${restaurants.length > 1 ? "s" : ""}`);
+            list.push(`🍽️ ${restaurants.length} recommended restaurant${restaurants.length > 1 ? "s" : ""}`);
         if (transports.length > 0)
-            list.push(`🚌 Dicas de transporte local`);
+            list.push(`🚌 Local transportation tips`);
         if (generalTips.some(t => t.trim()))
-            list.push(`💡 Dicas exclusivas de viagem`);
+            list.push(`💡 Insider travel tips`);
         if (flightOutbound.airline)
-            list.push(`✈️ Informações de voo`);
+            list.push(`✈️ Flight information`);
         if (checklistItems.length > 0)
-            list.push(`✅ Checklist interativo de viagem`);
+            list.push(`✅ Interactive travel checklist`);
         // Inclusions manuais adicionadas pelo criador
         inclusionItems.filter(Boolean).forEach(inc => { if (!list.some(l => l.includes(inc))) list.push(inc); });
         return list;
@@ -616,7 +618,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
     };
     const qualityScore = calcQuality(_scoreData);
     const qualityBlocks = calcQualityBlocks(_scoreData);
-    const qualityLabel = qualityScore >= 80 ? "Pronto para publicar" : qualityScore >= 60 ? "Quase lá" : qualityScore >= 30 ? "Em construção" : "Rascunho inicial";
+    const qualityLabel = qualityScore >= 80 ? "Ready to publish" : qualityScore >= 60 ? "Almost there" : qualityScore >= 30 ? "In progress" : "Initial draft";
     const qualityColor = qualityScore >= 80 ? "#22c55e" : qualityScore >= 60 ? "#f59e0b" : qualityScore >= 30 ? "#f97316" : "#94a3b8";
 
     /* ─── Toast auto-dismiss ─── */
@@ -791,7 +793,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 setMediaUrls(data.mediaUrls || []);
                 setHighlightPhotos(data.highlightPhotos && data.highlightPhotos.length === 3 ? data.highlightPhotos : ['', '', '']);
             })
-            .catch((err) => setToast({ msg: `Erro ao carregar: ${err.message}`, type: "error" }))
+            .catch((err) => setToast({ msg: `Unable to load: ${err.message}`, type: "error" }))
             .finally(() => setLoading(false));
     }, [id, isNew]);
 
@@ -846,14 +848,14 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
 
         // Validation
         if (!title.trim() || !effectiveDestination || !effectiveCountry) {
-            setToast({ msg: "Preencha título, destino (cidade) e país", type: "error" });
+            setToast({ msg: "Enter title, destination (city) and country", type: "error" });
             return;
         }
-        if (price <= 0) { setToast({ msg: "Defina um preço válido", type: "error" }); return; }
-        if (categories.length < 1) { setToast({ msg: "Selecione pelo menos 1 categoria", type: "error" }); return; }
-        if (!travelProofUrl) { setToast({ msg: "Anexe o arquivo de Comprovação de Viagem", type: "error" }); return; }
-        if (days.length < Math.max(1, duration)) { setToast({ msg: `Cadastre ${Math.max(1, duration)} dia${duration > 1 ? "s" : ""} de roteiro`, type: "error" }); return; }
-        if (activeModules.length < 1) { setToast({ msg: "Ative pelo menos 1 módulo", type: "error" }); return; }
+        if (price <= 0) { setToast({ msg: "Set a valid price", type: "error" }); return; }
+        if (categories.length < 1) { setToast({ msg: "Select at least 1 category", type: "error" }); return; }
+        if (!travelProofUrl) { setToast({ msg: "Attach your proof of travel file", type: "error" }); return; }
+        if (days.length < Math.max(1, duration)) { setToast({ msg: `Add ${Math.max(1, duration)} itinerary day${duration > 1 ? "s" : ""}`, type: "error" }); return; }
+        if (activeModules.length < 1) { setToast({ msg: "Enable at least 1 module", type: "error" }); return; }
 
         // Módulos ativos devem ter conteúdo preenchido
         // REGRA: mesma lógica usada em isSectionComplete e no score — single source of truth
@@ -874,9 +876,9 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             }),
         };
         const MODULE_LABELS: Record<string, string> = {
-            itinerario: "Itinerário por dia", voo: "Meu voo", hospedagem: "Hospedagens",
-            passeios: "Passeios & Atrações", transporte: "Transporte", dicas: "Dicas exclusivas",
-            restaurantes: "Restaurantes", checklist: "Checklist interativo", gasto: "Estimativa de gastos por pessoa",
+            itinerario: "Day-by-day itinerary", voo: "My flight", hospedagem: "Accommodations",
+            passeios: "Tours & Attractions", transporte: "Transportation", dicas: "Insider tips",
+            restaurantes: "Restaurants", checklist: "Interactive checklist", gasto: "Estimated expenses per person",
         };
 
         // Debug: loga o estado de cada módulo ativo para facilitar diagnóstico
@@ -892,7 +894,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
 
         const moduloVazio = activeModules.find(m => MODULE_CONTENT[m] === false);
         if (moduloVazio) {
-            setToast({ msg: `Preencha pelo menos 1 item em "${MODULE_LABELS[moduloVazio] || moduloVazio}"`, type: "error" });
+            setToast({ msg: `Complete at least 1 item in "${MODULE_LABELS[moduloVazio] || moduloVazio}"`, type: "error" });
             return;
         }
 
@@ -904,7 +906,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             console.log("[Save] Submitting itinerary payload:", payload);
             if (isNew) {
                 const created = await createItinerary(payload);
-                setToast({ msg: "✅ Roteiro enviado para aprovação! A equipe VAMO irá analisar em até 48h.", type: "success" });
+                setToast({ msg: "✅ Itinerary submitted for approval! The VAMO team will review it within 48 hours.", type: "success" });
                 window.location.href = `/dashboard/roteiro/${created.id}`;
             } else {
                 await updateItinerary(id, payload);
@@ -913,19 +915,19 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     setItineraryStatus("PENDING_REVIEW");
                     setApprovalNote(null);
                 }
-                setToast({ msg: "✅ Roteiro re-enviado para aprovação!", type: "success" });
+                setToast({ msg: "✅ Itinerary resubmitted for approval!", type: "success" });
                 setDirty(false);
             }
         } catch (err: any) {
             // eslint-disable-next-line no-console
             console.error("[Save] Failed to submit itinerary:", err);
-            const raw = err?.message || "Erro desconhecido";
+            const raw = err?.message || "Unknown error";
             // Tradução de mensagens comuns do backend para algo mais útil ao usuário
             const friendly =
-                raw.includes("token") ? "Não foi possível enviar (auth). Reinicie o backend para aplicar as últimas mudanças e tente novamente."
-                : raw.toLowerCase().includes("missing required fields") ? `Faltam campos obrigatórios: ${raw.replace(/.*Missing required fields[:]?\s*/i, "")}`
-                : raw.toLowerCase().includes("creator") ? "Nenhuma conta de roteirista disponível no banco. Rode o seed do backend (npm run db:seed)."
-                : raw.toLowerCase().includes("failed to fetch") ? "Não foi possível conectar ao backend. Verifique se ele está rodando em http://localhost:3333."
+                raw.includes("token") ? "Unable to submit due to authentication. Restart the backend to apply the latest changes and try again."
+                : raw.toLowerCase().includes("missing required fields") ? `Missing required fields: ${raw.replace(/.*Missing required fields[:]?\s*/i, "")}`
+                : raw.toLowerCase().includes("creator") ? "No creator account is available. Contact support to resolve your account."
+                : raw.toLowerCase().includes("failed to fetch") ? "Unable to connect to the server. Please try again."
                 : raw;
             setToast({ msg: friendly, type: "error" });
         } finally { setSaving(false); }
@@ -1027,8 +1029,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             /* ═══ BLOCO 1: IDENTIDADE ═══ */
             case "identity": return (<>
                 <div className="form-group">
-                    <label className="form-label">Título do Roteiro *</label>
-                    <input className="form-input" value={title} onChange={e => { setTitle(e.target.value); markDirty(); }} placeholder='Ex: "Japão Autêntico: 15 dias de gastronomia, templos e cultura viva"' />
+                    <label className="form-label">Itinerary Title *</label>
+                    <input className="form-input" value={title} onChange={e => { setTitle(e.target.value); markDirty(); }} placeholder='E.g., "Authentic Japan: 15 days of food, temples and living culture"' />
                 </div>
 
                 <div className="form-row" style={{ display: "none" }}>
@@ -1042,7 +1044,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         <div style={{ display: "flex", alignItems: "flex-end", gap: 8, marginBottom: 10 }}>
                             <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
                                 <label className="form-label" style={{ marginBottom: 4 }}>
-                                    {locIdx === 0 ? "País *" : `País ${locIdx + 1}`}
+                                    {locIdx === 0 ? "Country *" : `Country ${locIdx + 1}`}
                                 </label>
                                 <input
                                     className="form-input"
@@ -1051,7 +1053,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                         const u = locations.map((l, i) => i === locIdx ? { ...l, country: e.target.value } : l);
                                         setLocations(u); markDirty();
                                     }}
-                                    placeholder={locIdx === 0 ? "Digite ou selecione o país..." : "Digite o país..."}
+                                    placeholder={locIdx === 0 ? "Enter or select country..." : "Enter country..."}
                                     autoComplete="off"
                                 />
                             </div>
@@ -1076,7 +1078,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                                 : l);
                                             setLocations(u); markDirty();
                                         }}
-                                        placeholder={locIdx === 0 && cityIdx === 0 ? "Cidade *" : "Cidade..."}
+                                        placeholder={locIdx === 0 && cityIdx === 0 ? "City *" : "City..."}
                                         autoComplete="off"
                                     />
                                     {!(locIdx === 0 && loc.cities.length === 1) && (
@@ -1099,32 +1101,32 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     const u = locations.map((l, i) => i === locIdx ? { ...l, cities: [...l.cities, ""] } : l);
                                     setLocations(u); markDirty();
                                 }}
-                            >+ Cidade</button>
+                            >+ City</button>
                         </div>
                     </div>
                 ))}
 
                 <div style={{ marginBottom: 16 }}>
-                    <button className="btn-add-item" onClick={() => { setLocations([...locations, { country: "", cities: [] }]); markDirty(); }}>+ Adicionar País</button>
+                    <button className="btn-add-item" onClick={() => { setLocations([...locations, { country: "", cities: [] }]); markDirty(); }}>+ Add Country</button>
                 </div>
 
                 <div className="form-group" style={{ maxWidth: 200 }}>
-                    <label className="form-label">Duração (dias) *</label>
+                    <label className="form-label">Duration (days) *</label>
                     <input className="form-input" type="number" value={duration} onChange={e => { setDuration(parseInt(e.target.value) || 1); markDirty(); }} min={1} />
                 </div>
                 <div className="form-group">
-                    <label className="form-label">Sobre o Roteiro</label>
-                    <textarea className="form-input" style={{ minHeight: 120 }} value={description} onChange={e => { setDescription(e.target.value); markDirty(); }} placeholder="Venda seu roteiro: que experiência única você viveu? Que dor você resolve para o viajante? Por que esse roteiro é diferente de tudo que ele encontra no Google?" />
-                    <span className="form-helper">{description.length} caracteres</span>
+                    <label className="form-label">About the Itinerary</label>
+                    <textarea className="form-input" style={{ minHeight: 120 }} value={description} onChange={e => { setDescription(e.target.value); markDirty(); }} placeholder="Sell your itinerary: what unique experience did you have? What problem does it solve for travelers? What makes it different from what they find on Google?" />
+                    <span className="form-helper">{description.length} characters</span>
                 </div>
                 <div className="form-group">
                     <label className="form-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        Qual é o estilo de orçamento deste roteiro?
+                        What is the budget style for this itinerary?
                         <button
                             type="button"
                             onClick={() => setBudgetHelpOpen(v => !v)}
-                            aria-label="Ver critérios da VAMO"
-                            title="Ver critérios da VAMO"
+                            aria-label="View VAMO criteria"
+                            title="View VAMO criteria"
                             style={{ display: "inline-flex", background: "none", border: "none", cursor: "pointer", padding: 0, color: "var(--primary, #28C9BF)" }}
                         >
                             <HelpCircle size={16} strokeWidth={2} />
@@ -1175,7 +1177,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     })()}
                 </div>
                 <div className="form-group">
-                    <label className="form-label">Categorias Temáticas (mín 1, máx 5) — {categories.length}/5</label>
+                    <label className="form-label">Thematic Categories (min 1, max 5) — {categories.length}/5</label>
                     <div className="editor-chip-grid">{CATEGORY_OPTIONS.map(c => (
                         <button key={c.key} className={`editor-chip ${categories.includes(c.key) ? "active" : ""}`} onClick={() => toggleChip(categories, setCategories, c.key, 5)}>
                             <c.Icon size={13} strokeWidth={2} /> {c.label}
@@ -1185,16 +1187,16 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 <div className="form-group" style={{ marginTop: 20 }}>
                     <div className="form-helper" style={{ display: "flex", gap: 10, padding: "12px 14px", background: "rgba(249,115,22,0.08)", borderRadius: 10, borderLeft: "3px solid #f97316", marginBottom: 12, color: "var(--text-primary)" }}>
                         <AlertTriangle size={16} style={{ color: "#f97316", flexShrink: 0, marginTop: 2 }} />
-                        <div><strong style={{ color: "#f97316" }}>Comprovação de Viagem</strong><br/>
-                        Para garantir a autenticidade dos roteiros na plataforma VAMO, solicitamos o envio de pelo menos um comprovante que você esteve no destino (Ex: Bilhete aéreo em seu nome, recibo de hotel, fatura, passaporte carimbado). Este documento é mantido em <strong>sigilo pela moderação</strong> e <strong>não</strong> aparecerá publicamente.</div>
+                        <div><strong style={{ color: "#f97316" }}>Proof of Travel</strong><br/>
+                        To verify that itineraries are authentic, VAMO asks for at least one document showing you visited the destination (e.g., a flight ticket in your name, hotel receipt, invoice or stamped passport). This document is kept <strong>confidential by the moderation team</strong> and will <strong>not</strong> be publicly visible.</div>
                     </div>
                     <label className="form-label">
-                        Arquivo de Comprovação <span style={{ color: "#ef4444" }}>*</span>
+                        Proof File <span style={{ color: "#ef4444" }}>*</span>
                         <span style={{
                             marginLeft: 8, fontSize: 10, fontWeight: 700, textTransform: "uppercase",
                             letterSpacing: 0.6, color: "#ef4444", background: "#fff1f2",
                             border: "1px solid #fecaca", borderRadius: 4, padding: "1px 6px",
-                        }}>Obrigatório</span>
+                        }}>Required</span>
                     </label>
                     <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                         <label style={{
@@ -1206,8 +1208,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                             transition: "all 0.2s",
                         }}>
                             {travelProofUrl
-                                ? <><FileCheck size={14} strokeWidth={2} /> Arquivo Recebido</>
-                                : <><Upload size={14} strokeWidth={2} /> Selecionar Arquivo</>}
+                                ? <><FileCheck size={14} strokeWidth={2} /> File Received</>
+                                : <><Upload size={14} strokeWidth={2} /> Select File</>}
                             <input
                                 type="file"
                                 accept={acceptAttributeFor('travelProof')}
@@ -1235,7 +1237,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         {travelProofUrl && (
                             <button
                                 onClick={() => { setTravelProofUrl(""); markDirty(); }}
-                                title="Remover comprovante"
+                                title="Remove proof"
                                 style={{
                                     display: "inline-flex", alignItems: "center", justifyContent: "center",
                                     width: 30, height: 30, padding: 0, borderRadius: 6,
@@ -1252,14 +1254,14 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             case "commerce": return (<>
                 <div className="form-row">
                     <div className="form-group" style={{ flex: 1 }}>
-                        <label className="form-label">Preço *</label>
+                        <label className="form-label">Price *</label>
                         <MoneyInput className="form-input" value={price || ""} onChangeNumber={n => { setPrice(Math.max(0, n)); markDirty(); }} />
                     </div>
                 </div>
-                <div className="editor-legal-notice" style={{ display: "flex", alignItems: "center", gap: 6 }}><AlertTriangle size={13} strokeWidth={2} /> Aviso automático: &quot;Produto digital. Não inclui serviços turísticos.&quot;</div>
+                <div className="editor-legal-notice" style={{ display: "flex", alignItems: "center", gap: 6 }}><AlertTriangle size={13} strokeWidth={2} /> Automatic notice: “Digital product. Travel services are not included.”</div>
                 <div className="form-helper" style={{ display: "flex", gap: 8, padding: "10px 14px", background: "rgba(40,201,191,0.06)", borderRadius: 8, borderLeft: "3px solid var(--primary)", marginTop: 8 }}>
                     <Wifi size={14} style={{ color: "var(--primary)", flexShrink: 0, marginTop: 1 }} />
-                    <div style={{ fontSize: 12 }}><strong style={{ color: "var(--primary)" }}>Acesso Offline:</strong> Após a compra, o viajante poderá consultar o roteiro completo mesmo sem conexão com a internet.</div>
+                    <div style={{ fontSize: 12 }}><strong style={{ color: "var(--primary)" }}>Offline Access:</strong> After purchase, travelers can access the full itinerary even without an internet connection.</div>
                 </div>
             </>);
 
@@ -1278,7 +1280,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     gasto:      spendingEntries.some(e => parseFloat(e.priceValue) > 0),
                 };
                 return (<>
-                    <span className="form-helper">Ative os módulos que serão incluídos no roteiro. Módulos ativos precisam ter ao menos 1 item preenchido.</span>
+                    <span className="form-helper">Enable the modules included in your itinerary. Active modules need at least 1 completed item.</span>
                     <div className="editor-module-grid">{MODULE_OPTIONS.map(m => {
                         const isActive = activeModules.includes(m.key);
                         const isEmpty = isActive && MODULE_CONTENT_MAP[m.key] === false;
@@ -1288,7 +1290,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 <div className="editor-module-info">
                                     <span className="editor-module-label">{m.label}</span>
                                     <span className="editor-module-desc" style={isEmpty ? { display: "flex", alignItems: "center", gap: 4, color: "#f97316" } : {}}>
-                                        {isEmpty ? <><AlertTriangle size={11} strokeWidth={2} /> Nenhum item preenchido</> : m.desc}
+                                        {isEmpty ? <><AlertTriangle size={11} strokeWidth={2} /> No completed items</> : m.desc}
                                     </span>
                                 </div>
                                 <div className="editor-toggle" style={{ pointerEvents: "none" }}><input type="checkbox" checked={isActive} readOnly /><span className="editor-toggle-track" /><span className="editor-toggle-thumb" /></div>
@@ -1310,7 +1312,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     ))}
                 </div>
                 <div className="editor-tag-input-row">
-                    <input className="form-input" value={newHighlight} onChange={e => setNewHighlight(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newHighlight.trim()) { setHighlightItems([...highlightItems, newHighlight.trim()]); setNewHighlight(""); markDirty(); } }} placeholder="Ex: Jantar em restaurante com vista para o Monte Fuji ao entardecer..." />
+                    <input className="form-input" value={newHighlight} onChange={e => setNewHighlight(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newHighlight.trim()) { setHighlightItems([...highlightItems, newHighlight.trim()]); setNewHighlight(""); markDirty(); } }} placeholder="E.g., Dinner overlooking Mount Fuji at sunset..." />
                     <button className="btn-add-item" onClick={() => { if (newHighlight.trim()) { setHighlightItems([...highlightItems, newHighlight.trim()]); setNewHighlight(""); markDirty(); } }}>+</button>
                 </div>
             </>);
@@ -1323,29 +1325,29 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         <div className="editor-day-header">
                             <div className="editor-day-number">
                                 <div className="editor-day-badge">{di + 1}</div>
-                                <span style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: 16 }}>Dia {di + 1} — </span>
+                                <span style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: 16 }}>Day {di + 1} — </span>
                                 <input 
                                     className="editor-day-title-input" 
                                     value={day.title.replace(new RegExp(`^Dia ${di + 1}\\s*(?:-|—)?\\s*`, 'i'), '')} 
                                     onChange={e => updateDay(di, "title", e.target.value)} 
-                                    placeholder="Coloque o título do dia aqui. Ex: Torre Eiffel e Trocadério" 
+                                    placeholder="Enter the day title here. E.g., Eiffel Tower and Trocadéro"
                                     style={{ flex: 1 }}
                                 />
                             </div>
-                            <button className="btn-remove" onClick={() => removeDay(di)} title="Remover dia" style={{ display: "flex", alignItems: "center", gap: 4 }}><Trash2 size={13} strokeWidth={2} /></button>
+                            <button className="btn-remove" onClick={() => removeDay(di)} title="Remove day" style={{ display: "flex", alignItems: "center", gap: 4 }}><Trash2 size={13} strokeWidth={2} /></button>
                         </div>
                         <div className="editor-day-body">
                             <div className="form-group">
-                                <label className="form-label" style={{ fontSize: 11 }}>O que esperar nesse dia... *</label>
-                                <textarea className="form-input" style={{ minHeight: 60 }} value={day.description} onChange={e => updateDay(di, "description", e.target.value)} placeholder="Ex: Manhã de passeios no centro e tarde livre" />
+                                <label className="form-label" style={{ fontSize: 11 }}>What to expect on this day... *</label>
+                                <textarea className="form-input" style={{ minHeight: 60 }} value={day.description} onChange={e => updateDay(di, "description", e.target.value)} placeholder="E.g., Morning downtown sightseeing and free afternoon" />
                             </div>
                             <div className="editor-activities">
-                                <div className="editor-activities-label">Atividades ({day.activities.length})</div>
+                                <div className="editor-activities-label">Activities ({day.activities.length})</div>
                                 {day.activities.map((act, ai) => (
                                     <div className="editor-activity-card" key={ai}>
                                         <div className="editor-activity-row" style={{ width: '100%', display: 'flex' }}>
                                             <div className="form-group" style={{ margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11 }}>Horário</label>
+                                                <label className="form-label" style={{ fontSize: 11 }}>Time</label>
                                                 <TimeInput
                                                     className="editor-act-time"
                                                     value={act.time}
@@ -1354,8 +1356,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                                 />
                                             </div>
                                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11 }}>O que fazer *</label>
-                                                <input className="editor-act-title form-input" value={act.title} onChange={e => updateActivity(di, ai, "title", e.target.value)} placeholder="Ex: Visita ao Museu do Louvre" />
+                                                <label className="form-label" style={{ fontSize: 11 }}>What to do *</label>
+                                                <input className="editor-act-title form-input" value={act.title} onChange={e => updateActivity(di, ai, "title", e.target.value)} placeholder="E.g., Visit the Louvre Museum" />
                                             </div>
                                             {(() => {
                                                 const { num, unit } = parseDuration(act.duration);
@@ -1372,7 +1374,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                                         <button
                                                             className="editor-act-dur-unit"
                                                             type="button"
-                                                            title="Clique para alternar horas / minutos / dias"
+                                                            title="Click to switch hours / minutes / days"
                                                             onClick={() => updateActivity(di, ai, "duration", `${num}${unit === "min" ? "h" : unit === "h" ? "d" : "min"}`)}
                                                         >
                                                             {unit}
@@ -1384,31 +1386,31 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                         </div>
                                         <div className="editor-activity-row" style={{ width: '100%', display: 'flex' }}>
                                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11 }}>Nome do local ou endereço</label>
-                                                <input className="form-input" value={act.location} onChange={e => updateActivity(di, ai, "location", e.target.value)} placeholder="Ex: Rua Direita, 250" />
+                                                <label className="form-label" style={{ fontSize: 11 }}>Place name or address</label>
+                                                <input className="form-input" value={act.location} onChange={e => updateActivity(di, ai, "location", e.target.value)} placeholder="E.g., Rua Direita, 250" />
                                             </div>
                                         </div>
                                         <div className="editor-activity-row" style={{ width: '100%', display: 'flex' }}>
                                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11 }}>Link da localização (Google Maps)</label>
-                                                <input className="form-input" value={act.mapLink || ""} onChange={e => updateActivity(di, ai, "mapLink", e.target.value)} placeholder="Ex: https://goo.gl/maps/..." />
+                                                <label className="form-label" style={{ fontSize: 11 }}>Location link (Google Maps)</label>
+                                                <input className="form-input" value={act.mapLink || ""} onChange={e => updateActivity(di, ai, "mapLink", e.target.value)} placeholder="E.g., https://goo.gl/maps/..." />
                                             </div>
                                         </div>
                                         <div className="editor-activity-row" style={{ width: '100%', display: 'flex' }}>
                                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11 }}>Dica opcional</label>
-                                                <textarea className="form-input" value={act.tips} onChange={e => updateActivity(di, ai, "tips", e.target.value)} placeholder="Ex: Tente chegar 20 minutos antes para evitar filas" style={{ minHeight: 40 }} rows={2} />
+                                                <label className="form-label" style={{ fontSize: 11 }}>Optional tip</label>
+                                                <textarea className="form-input" value={act.tips} onChange={e => updateActivity(di, ai, "tips", e.target.value)} placeholder="E.g., Arrive 20 minutes early to avoid lines" style={{ minHeight: 40 }} rows={2} />
                                             </div>
                                         </div>
                                     </div>
                                 ))}
-                                <button className="btn-add-item" onClick={() => addActivity(di)}>+ Atividade</button>
+                                <button className="btn-add-item" onClick={() => addActivity(di)}>+ Activity</button>
                             </div>
                         </div>
                     </div>
                 ))}
-                <button className="btn-add-item full-width" onClick={addDay}>+ Adicionar Dia</button>
-                {days.length < 3 && <div className="editor-validation-alert" style={{ display: "flex", alignItems: "center", gap: 6 }}><AlertTriangle size={13} strokeWidth={2} /> Mínimo de 3 dias necessários para publicar ({days.length}/3)</div>}
+                <button className="btn-add-item full-width" onClick={addDay}>+ Add Day</button>
+                {days.length < 3 && <div className="editor-validation-alert" style={{ display: "flex", alignItems: "center", gap: 6 }}><AlertTriangle size={13} strokeWidth={2} /> At least 3 days required to publish ({days.length}/3)</div>}
             </>);
 
             /* ═══ HOSPEDAGENS ═══ */
@@ -1418,13 +1420,13 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     <div className="editor-activity-card" key={i} style={{ marginBottom: 10 }}>
                         <div className="editor-activity-row" style={{ alignItems: "flex-end" }}>
                             <div className="form-group" style={{ flex: 2, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Nome do hotel / hostel *</label>
-                                <input className="form-input" value={acc.name} onChange={e => { const u = [...accommodations]; u[i].name = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: Waldorf Astoria" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Hotel / hostel name *</label>
+                                <input className="form-input" value={acc.name} onChange={e => { const u = [...accommodations]; u[i].name = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., Waldorf Astoria" />
                             </div>
                             <div className="form-group" style={{ width: 150, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Estrelas</label>
+                                <label className="form-label" style={{ fontSize: 11 }}>Stars</label>
                                 <select className="form-input" value={String(toHotelStars(acc.rating))} onChange={e => { const u = [...accommodations]; u[i].rating = e.target.value === "0" ? "" : e.target.value; setAccommodations(u); markDirty(); }}>
-                                    <option value="0">Sem estrelas</option>
+                                    <option value="0">No stars</option>
                                     {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}
                                 </select>
                             </div>
@@ -1432,20 +1434,20 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Nome do local ou endereço</label>
-                                <input className="form-input" value={acc.address} onChange={e => { const u = [...accommodations]; u[i].address = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: Rue de Rivoli, 228" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Place name or address</label>
+                                <input className="form-input" value={acc.address} onChange={e => { const u = [...accommodations]; u[i].address = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., Rue de Rivoli, 228" />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link da localização (Google Maps)</label>
-                                <input className="form-input" value={acc.mapLink} onChange={e => { const u = [...accommodations]; u[i].mapLink = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: https://goo.gl/maps/..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>Location link (Google Maps)</label>
+                                <input className="form-input" value={acc.mapLink} onChange={e => { const u = [...accommodations]; u[i].mapLink = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., https://goo.gl/maps/..." />
                             </div>
                         </div>
                         {/* Noites */}
                         <div className="editor-activity-row" style={{ flexWrap: "wrap", gap: 6 }}>
                             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Noites <span style={{ color: "#ef4444" }}>*</span></label>
+                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Nights <span style={{ color: "#ef4444" }}>*</span></label>
                                 <input
                                     className="form-input"
                                     type="number"
@@ -1463,8 +1465,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>O que torna essa hospedagem especial?</label>
-                                <textarea className="form-input" value={acc.description} onChange={e => { const u = [...accommodations]; u[i].description = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: A localização é excelente ao lado do metrô principal e o café da manhã..." style={{ minHeight: 50 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>What makes this accommodation special?</label>
+                                <textarea className="form-input" value={acc.description} onChange={e => { const u = [...accommodations]; u[i].description = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., Great location next to the main subway station and breakfast..." style={{ minHeight: 50 }} rows={2} />
                             </div>
                         </div>
                         <div className="editor-activity-row" style={{ gap: 6 }}>
@@ -1479,19 +1481,19 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link externo (Booking, Hostelworld...)</label>
-                                <input className="form-input" value={acc.externalLink} onChange={e => { const u = [...accommodations]; u[i].externalLink = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: https://booking.com/hotel/..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>External link (Booking, Hostelworld...)</label>
+                                <input className="form-input" value={acc.externalLink} onChange={e => { const u = [...accommodations]; u[i].externalLink = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., https://booking.com/hotel/..." />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Dica extra</label>
-                                <textarea className="form-input" value={acc.tips} onChange={e => { const u = [...accommodations]; u[i].tips = e.target.value; setAccommodations(u); markDirty(); }} placeholder="Ex: Peça o quarto no último andar para ter vista..." style={{ minHeight: 40 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Extra tip</label>
+                                <textarea className="form-input" value={acc.tips} onChange={e => { const u = [...accommodations]; u[i].tips = e.target.value; setAccommodations(u); markDirty(); }} placeholder="E.g., Ask for a top-floor room for the view..." style={{ minHeight: 40 }} rows={2} />
                             </div>
                         </div>
                     </div>
                 ))}
-                <button className="btn-add-item" onClick={addAccommodation}>+ Hospedagem</button>
+                <button className="btn-add-item" onClick={addAccommodation}>+ Accommodation</button>
             </>);
 
             /* ═══ PASSEIOS & ATRAÇÕES ═══ */
@@ -1501,36 +1503,36 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     <div className="editor-activity-card" key={i} style={{ marginBottom: 12 }}>
                         <div className="editor-activity-row" style={{ alignItems: "flex-end" }}>
                             <div className="form-group" style={{ flex: 2, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Nome da atração *</label>
-                                <input className="form-input" value={att.name} onChange={e => { const u = [...attractions]; u[i].name = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: Torre Eiffel" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Attraction name *</label>
+                                <input className="form-input" value={att.name} onChange={e => { const u = [...attractions]; u[i].name = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., Eiffel Tower" />
                             </div>
                             <button className="btn-remove" style={{ marginBottom: 6 }} onClick={() => { setAttractions(attractions.filter((_, idx) => idx !== i)); markDirty(); }}>✕</button>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Nome do local ou endereço</label>
-                                <input className="form-input" value={att.location} onChange={e => { const u = [...attractions]; u[i].location = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: Champ de Mars, 5 Ave..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>Place name or address</label>
+                                <input className="form-input" value={att.location} onChange={e => { const u = [...attractions]; u[i].location = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., Champ de Mars, 5 Ave..." />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link do Google Maps</label>
-                                <input className="form-input" value={att.mapLink} onChange={e => { const u = [...attractions]; u[i].mapLink = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: https://goo.gl/maps/..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>Google Maps link</label>
+                                <input className="form-input" value={att.mapLink} onChange={e => { const u = [...attractions]; u[i].mapLink = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., https://goo.gl/maps/..." />
                             </div>
                         </div>
                         {/* Datas do passeio + Duração */}
                         <div className="editor-activity-row" style={{ gap: 6, alignItems: "flex-end", flexWrap: "wrap" }}>
                             <div className="form-group" style={{ flex: 1, margin: 0, minWidth: 120 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Data de Início</label>
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Start Date</label>
                                 <input className="form-input" type="date" value={att.startDate} onChange={e => { const u = [...attractions]; u[i].startDate = e.target.value; setAttractions(u); markDirty(); }} />
                             </div>
                             <div className="form-group" style={{ flex: 1, margin: 0, minWidth: 120 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Data de Fim</label>
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> End Date</label>
                                 <input className="form-input" type="date" value={att.endDate} onChange={e => { const u = [...attractions]; u[i].endDate = e.target.value; setAttractions(u); markDirty(); }} />
                             </div>
                             {/* Tempo recomendado: número + h/min */}
                             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Duração</label>
+                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Duration</label>
                                 {(() => {
                                     const { num, unit } = parseDuration(att.duration);
                                     return (
@@ -1546,7 +1548,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                             <button
                                                 className="editor-act-dur-unit"
                                                 type="button"
-                                                title="Clique para alternar horas / minutos / dias"
+                                                title="Click to switch hours / minutes / days"
                                                 onClick={() => { const u = [...attractions]; u[i].duration = `${num}${unit === "min" ? "h" : unit === "h" ? "d" : "min"}`; setAttractions(u); markDirty(); }}
                                             >
                                                 {unit}
@@ -1558,29 +1560,29 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Descrição / Por que recomendar *</label>
-                                <textarea className="form-input" value={att.description} onChange={e => { const u = [...attractions]; u[i].description = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: Uma vista imperdível..." style={{ minHeight: 50 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Description / Why recommend it *</label>
+                                <textarea className="form-input" value={att.description} onChange={e => { const u = [...attractions]; u[i].description = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., An unmissable view..." style={{ minHeight: 50 }} rows={2} />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link externo</label>
-                                <input className="form-input" value={att.externalLink} onChange={e => { const u = [...attractions]; u[i].externalLink = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: www.toureiffel.paris" />
+                                <label className="form-label" style={{ fontSize: 11 }}>External link</label>
+                                <input className="form-input" value={att.externalLink} onChange={e => { const u = [...attractions]; u[i].externalLink = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., www.toureiffel.paris" />
                             </div>
                             <div className="form-group" style={{ margin: 0, width: 140 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><DollarSign size={11} strokeWidth={2} /> Preço (opcional — mesma moeda da estimativa de gastos)</label>
-                                <MoneyInput className="form-input" value={att.price || ""} onChangeText={s => { const u = [...attractions]; u[i].price = s; setAttractions(u); markDirty(); }} placeholder="Ex: 35,00" />
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><DollarSign size={11} strokeWidth={2} /> Price (optional — same currency as estimated expenses)</label>
+                                <MoneyInput className="form-input" value={att.price || ""} onChangeText={s => { const u = [...attractions]; u[i].price = s; setAttractions(u); markDirty(); }} placeholder="E.g., 35.00" />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Dica de experiência</label>
-                                <textarea className="form-input" value={att.tips} onChange={e => { const u = [...attractions]; u[i].tips = e.target.value; setAttractions(u); markDirty(); }} placeholder="Ex: Vá próximo ao pôr do sol..." style={{ minHeight: 40 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Experience tip</label>
+                                <textarea className="form-input" value={att.tips} onChange={e => { const u = [...attractions]; u[i].tips = e.target.value; setAttractions(u); markDirty(); }} placeholder="E.g., Go around sunset..." style={{ minHeight: 40 }} rows={2} />
                             </div>
                         </div>
                     </div>
                 ))}
-                <button className="btn-add-item" onClick={() => { setAttractions([...attractions, { name: "", type: "", location: "", mapLink: "", description: "", hours: "", duration: "", externalLink: "", tips: "", startDate: "", endDate: "" }]); markDirty(); }}>+ Passeio / Atração</button>
+                <button className="btn-add-item" onClick={() => { setAttractions([...attractions, { name: "", type: "", location: "", mapLink: "", description: "", hours: "", duration: "", externalLink: "", tips: "", startDate: "", endDate: "" }]); markDirty(); }}>+ Tour / Attraction</button>
             </>);
 
             /* ═══ TRANSPORTE ═══ */
@@ -1590,41 +1592,41 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     <div className="editor-activity-card" key={i} style={{ marginBottom: 10 }}>
                         <div className="editor-activity-row" style={{ alignItems: "flex-end" }}>
                             <div className="form-group" style={{ flex: 2, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Descrição do transporte / Passe *</label>
-                                <input className="form-input" value={t.description} onChange={e => { const u = [...transports]; u[i].description = e.target.value; setTransports(u); markDirty(); }} placeholder="Ex: JR Pass (Japan Rail Pass)" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Transportation / Pass description *</label>
+                                <input className="form-input" value={t.description} onChange={e => { const u = [...transports]; u[i].description = e.target.value; setTransports(u); markDirty(); }} placeholder="E.g., JR Pass (Japan Rail Pass)" />
                             </div>
                             <button className="btn-remove" style={{ marginBottom: 6 }} onClick={() => { setTransports(transports.filter((_, idx) => idx !== i)); markDirty(); }}>✕</button>
                         </div>
                         <div className="editor-activity-row" style={{ flexWrap: "wrap", gap: 6 }}>
                             <div className="form-group" style={{ flex: 2, minWidth: 120, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Tipo de passe / bilhete *</label>
-                                <input className="form-input" value={t.passTypes} onChange={e => { const u = [...transports]; u[i].passTypes = e.target.value; setTransports(u); markDirty(); }} placeholder="Ex: Passe Semanal Nacional (7 dias)" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Pass / ticket type *</label>
+                                <input className="form-input" value={t.passTypes} onChange={e => { const u = [...transports]; u[i].passTypes = e.target.value; setTransports(u); markDirty(); }} placeholder="E.g., National weekly pass (7 days)" />
                             </div>
                         </div>
                         <div className="editor-activity-row" style={{ gap: 6 }}>
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Data</label>
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Date</label>
                                 <input className="form-input" type="date" value={t.startDate} onChange={e => { const u = [...transports]; u[i].startDate = e.target.value; setTransports(u); markDirty(); }} />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Notas e dicas adicionais</label>
-                                <textarea className="form-input" value={t.notes} onChange={e => { const u = [...transports]; u[i].notes = e.target.value; setTransports(u); markDirty(); }} placeholder="Ex: Leve uma foto 3x4..." style={{ minHeight: 50 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Additional notes and tips</label>
+                                <textarea className="form-input" value={t.notes} onChange={e => { const u = [...transports]; u[i].notes = e.target.value; setTransports(u); markDirty(); }} placeholder="E.g., Bring a passport-size photo..." style={{ minHeight: 50 }} rows={2} />
                             </div>
                         </div>
                     </div>
                 ))}
-                <button className="btn-add-item" onClick={addTransport}>+ Opção de Transporte</button>
+                <button className="btn-add-item" onClick={addTransport}>+ Transportation Option</button>
             </>);
 
             /* ═══ DICAS EXCLUSIVAS ═══ */
             case "tips": return (<>
                 {generalTips.length === 0 && <EmptyState sKey="tips" />}
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}>Dicas adicionadas: {generalTips.filter(t => t.trim()).length}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}>Tips added: {generalTips.filter(t => t.trim()).length}</span>
                     <span style={{ fontSize: 10, fontWeight: 700, color: generalTips.filter(t => t.trim()).length >= 2 ? "#22c55e" : "#f97316", background: generalTips.filter(t => t.trim()).length >= 2 ? "#F0FDF4" : "#FFF7ED", border: `1px solid ${generalTips.filter(t => t.trim()).length >= 2 ? "#BBF7D0" : "#FED7AA"}`, borderRadius: 20, padding: "2px 8px" }}>
-                        {generalTips.filter(t => t.trim()).length >= 2 ? "✅ mín. 2 atingido" : "⚠ mín. 2 obrigatórias"}
+                        {generalTips.filter(t => t.trim()).length >= 2 ? "✅ Minimum 2 reached" : "⚠ Minimum 2 required"}
                     </span>
                 </div>
                 {generalTips.map((tip, i) => (
@@ -1634,7 +1636,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     </div>
                 ))}
                 <div className="editor-tag-input-row">
-                    <input className="form-input" value={newGeneralTip} onChange={e => setNewGeneralTip(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newGeneralTip.trim()) { setGeneralTips([...generalTips, newGeneralTip.trim()]); setNewGeneralTip(""); markDirty(); } }} placeholder="Ex: Evite filas comprando o ingresso online com 3 dias de antecedência — economia de 2h na entrada..." />
+                    <input className="form-input" value={newGeneralTip} onChange={e => setNewGeneralTip(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newGeneralTip.trim()) { setGeneralTips([...generalTips, newGeneralTip.trim()]); setNewGeneralTip(""); markDirty(); } }} placeholder="E.g., Avoid lines by buying tickets online 3 days ahead, saving 2 hours at the entrance..." />
                     <button className="btn-add-item" onClick={() => { if (newGeneralTip.trim()) { setGeneralTips([...generalTips, newGeneralTip.trim()]); setNewGeneralTip(""); markDirty(); } }}>+</button>
                 </div>
             </>);
@@ -1646,37 +1648,37 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     <div className="editor-activity-card" key={i} style={{ marginBottom: 12 }}>
                         <div className="editor-activity-row" style={{ alignItems: "flex-end" }}>
                             <div className="form-group" style={{ flex: 2, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Nome do restaurante *</label>
-                                <input className="form-input" value={rest.name} onChange={e => { const u = [...restaurants]; u[i].name = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: Le Jules Verne" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Restaurant name *</label>
+                                <input className="form-input" value={rest.name} onChange={e => { const u = [...restaurants]; u[i].name = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., Le Jules Verne" />
                             </div>
                             <div className="form-group" style={{ width: 140, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Culinária</label>
+                                <label className="form-label" style={{ fontSize: 11 }}>Cuisine</label>
                                 <select className="form-input" value={rest.cuisine} onChange={e => { const u = [...restaurants]; u[i].cuisine = e.target.value; setRestaurants(u); markDirty(); }}>
-                                    <option value="">Culinária</option>
-                                    {CUISINE_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                                    <option value="">Cuisine</option>
+                                    {CUISINE_OPTIONS.map(c => <option key={c} value={c}>{CUISINE_LABELS[c] || c}</option>)}
                                 </select>
                             </div>
                             <button className="btn-remove" style={{ marginBottom: 6 }} onClick={() => { setRestaurants(restaurants.filter((_, idx) => idx !== i)); markDirty(); }}>✕</button>
                         </div>
                         <div className="editor-activity-row" style={{ flexWrap: "wrap", gap: 6 }}>
                             <div className="form-group" style={{ flex: 2, minWidth: 120, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Localização / Bairro *</label>
-                                <input className="form-input" value={rest.location} onChange={e => { const u = [...restaurants]; u[i].location = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: Montmartre" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Location / Neighborhood *</label>
+                                <input className="form-input" value={rest.location} onChange={e => { const u = [...restaurants]; u[i].location = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., Montmartre" />
                             </div>
                             <div className="form-group" style={{ flex: 2, minWidth: 160, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link do Google Maps</label>
-                                <input className="form-input" value={rest.mapLink || ""} onChange={e => { const u = [...restaurants]; u[i].mapLink = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: https://goo.gl/maps/..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>Google Maps link</label>
+                                <input className="form-input" value={rest.mapLink || ""} onChange={e => { const u = [...restaurants]; u[i].mapLink = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., https://goo.gl/maps/..." />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Descrição / Por que recomendar</label>
-                                <textarea className="form-input" value={rest.description} onChange={e => { const u = [...restaurants]; u[i].description = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: O melhor croque monsieur da cidade com vista incrível..." style={{ minHeight: 50 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Description / Why recommend it</label>
+                                <textarea className="form-input" value={rest.description} onChange={e => { const u = [...restaurants]; u[i].description = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., The best croque monsieur in town with an amazing view..." style={{ minHeight: 50 }} rows={2} />
                             </div>
                         </div>
                         <div className="editor-activity-row" style={{ gap: 6, alignItems: "flex-end" }}>
                             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Horário</label>
+                                <label style={{ fontSize: 10, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: 0.5 }}>Time</label>
                                 <TimeInput
                                     className="editor-act-time"
                                     value={rest.hoursStart}
@@ -1685,25 +1687,25 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 />
                             </div>
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Link externo (Google Maps, reserva)</label>
-                                <input className="form-input" value={rest.externalLink} onChange={e => { const u = [...restaurants]; u[i].externalLink = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: https://..." />
+                                <label className="form-label" style={{ fontSize: 11 }}>External link (Google Maps, reservation)</label>
+                                <input className="form-input" value={rest.externalLink} onChange={e => { const u = [...restaurants]; u[i].externalLink = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., https://..." />
                             </div>
                         </div>
                         <div className="editor-activity-row" style={{ gap: 6 }}>
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Data</label>
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><CalendarDays size={11} strokeWidth={2} /> Date</label>
                                 <input className="form-input" type="date" value={rest.startDate} onChange={e => { const u = [...restaurants]; u[i].startDate = e.target.value; setRestaurants(u); markDirty(); }} />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Dicas de experiência</label>
-                                <textarea className="form-input" value={rest.tips} onChange={e => { const u = [...restaurants]; u[i].tips = e.target.value; setRestaurants(u); markDirty(); }} placeholder="Ex: Chegue cedo ou faça reserva, o local lota rápido..." style={{ minHeight: 40 }} rows={2} />
+                                <label className="form-label" style={{ fontSize: 11 }}>Experience tips</label>
+                                <textarea className="form-input" value={rest.tips} onChange={e => { const u = [...restaurants]; u[i].tips = e.target.value; setRestaurants(u); markDirty(); }} placeholder="E.g., Arrive early or book ahead, it fills up fast..." style={{ minHeight: 40 }} rows={2} />
                             </div>
                         </div>
                     </div>
                 ))}
-                <button className="btn-add-item" onClick={() => { setRestaurants([...restaurants, { name: "", cuisine: "", location: "", description: "", hours: "", hoursStart: "", externalLink: "", tips: "", startDate: "", endDate: "" }]); markDirty(); }}>+ Restaurante</button>
+                <button className="btn-add-item" onClick={() => { setRestaurants([...restaurants, { name: "", cuisine: "", location: "", description: "", hours: "", hoursStart: "", externalLink: "", tips: "", startDate: "", endDate: "" }]); markDirty(); }}>+ Restaurant</button>
             </>);
 
             /* ═══ FOTOS E VÍDEOS ═══ */
@@ -1712,8 +1714,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
 
                 {/* Fotos em Destaque */}
                 <div className="editor-subsection" style={{ marginBottom: 24 }}>
-                    <h4 style={{ margin: "0 0 4px", fontSize: 14, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6 }}><Star size={14} strokeWidth={2} /> Fotos em Destaque (máx. 3)</h4>
-                    <span className="form-helper" style={{ marginBottom: 12, display: "block" }}>As 3 fotos principais que representam sua viagem. Aparecerão em destaque no roteiro.</span>
+                    <h4 style={{ margin: "0 0 4px", fontSize: 14, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6 }}><Star size={14} strokeWidth={2} /> Featured Photos (max 3)</h4>
+                    <span className="form-helper" style={{ marginBottom: 12, display: "block" }}>The 3 main photos representing your trip. They will be featured in the itinerary.</span>
                     <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                         {highlightPhotos.map((preview, i) => (
                             <div key={i} style={{ position: "relative" }}>
@@ -1730,8 +1732,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     ) : (
                                         <>
                                             <Camera size={24} strokeWidth={1.5} style={{ color: "var(--text-tertiary)", marginBottom: 6 }} />
-                                            <span style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 600 }}>Destaque {i + 1}</span>
-                                            <span style={{ fontSize: 11, color: "var(--text-tertiary)", marginTop: 2 }}>Clique para upload</span>
+                                            <span style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 600 }}>Highlight {i + 1}</span>
+                                            <span style={{ fontSize: 11, color: "var(--text-tertiary)", marginTop: 2 }}>Click to upload</span>
                                         </>
                                     )}
                                 </label>
@@ -1775,8 +1777,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
 
                 {/* Galeria da Viagem */}
                 <div className="editor-subsection">
-                    <h4 style={{ margin: "0 0 4px", fontSize: 14, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6 }}><ImageIcon size={14} strokeWidth={2} /> Galeria da Viagem (máx. 10)</h4>
-                    <span className="form-helper" style={{ marginBottom: 12, display: "block" }}>Faça upload das fotos e vídeos adicionais da sua experiência. {uploadHint('routeGalleryMedia')}.</span>
+                    <h4 style={{ margin: "0 0 4px", fontSize: 14, color: "var(--text-secondary)", display: "flex", alignItems: "center", gap: 6 }}><ImageIcon size={14} strokeWidth={2} /> Trip Gallery (max 10)</h4>
+                    <span className="form-helper" style={{ marginBottom: 12, display: "block" }}>Upload additional photos and videos of your experience. {uploadHint('routeGalleryMedia')}.</span>
                     
                     {mediaUrls.length > 0 && (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
@@ -1845,11 +1847,11 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 }}
                             />
                             <label htmlFor="gallery-upload" className="btn-add-item" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", width: "100%" }}>
-                                📤 Fazer Upload ({mediaUrls.length}/10)
+                                📤 Upload ({mediaUrls.length}/10)
                             </label>
                         </div>
                     )}
-                    {mediaUrls.length >= 10 && <span className="form-helper" style={{ color: "var(--warning)" }}>Limite de 10 arquivos atingido.</span>}
+                    {mediaUrls.length >= 10 && <span className="form-helper" style={{ color: "var(--warning)" }}>10-file limit reached.</span>}
                 </div>
             </>);
 
@@ -1879,18 +1881,18 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 return (<>
                     <div className="form-helper" style={{ display: "flex", gap: 10, marginBottom: 16, padding: "10px 14px", background: "rgba(40,201,191,0.05)", borderRadius: 8, borderLeft: "3px solid var(--primary)" }}>
                         <TrendingUp size={15} style={{ color: "var(--primary)", flexShrink: 0, marginTop: 1 }} />
-                        <div><strong style={{ color: "var(--primary)" }}>Gasto Manual</strong> — Preencha o valor real gasto em cada categoria ativa do roteiro. Enviar o comprovante (nota fiscal, bilhete) não é obrigatório, mas aumenta o score do roteiro e ajuda a transmitir mais confiança aos viajantes.</div>
+                        <div><strong style={{ color: "var(--primary)" }}>Manual Expense</strong> — Enter the actual amount spent in each active itinerary category. Proof (receipt or ticket) is optional but improves the itinerary score and builds traveler confidence.</div>
                     </div>
                     <div className="editor-legal-notice" style={{ display: "flex", gap: 10, padding: "10px 14px", background: "rgba(249, 115, 22, 0.06)", borderRadius: 8, borderLeft: "3px solid #f97316", marginBottom: 12 }}>
                         <AlertTriangle size={15} style={{ color: "#f97316", flexShrink: 0, marginTop: 1 }} />
-                        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}><strong style={{ color: "#f97316" }}>Importante:</strong> Todos os valores informados nesta seção devem ser referentes ao custo <strong>por pessoa</strong>.</div>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}><strong style={{ color: "#f97316" }}>Important:</strong> All amounts entered in this section must reflect the cost <strong>per person</strong>.</div>
                     </div>
 
                     {spendingModuleKeys.length === 0 ? (
                         <div style={{ textAlign: "center", padding: "36px 0", color: "var(--text-secondary)" }}>
                             <div style={{ marginBottom: 12, display: "flex", justifyContent: "center", color: "rgba(40,201,191,0.5)" }}><CreditCard size={36} strokeWidth={1.2} /></div>
-                            <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 15 }}>Nenhum módulo com gasto ativo</div>
-                            <div style={{ fontSize: 13 }}>Ative módulos como Voo, Hospedagem, Transporte, Passeios ou Restaurantes para lançar os gastos aqui.</div>
+                            <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 15 }}>No active expense modules</div>
+                            <div style={{ fontSize: 13 }}>Enable modules such as Flight, Accommodation, Transportation, Tours or Restaurants to enter expenses here.</div>
                         </div>
                     ) : (
                         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -1909,11 +1911,11 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     </div>
                                     <div className="editor-activity-row" style={{ gap: 6 }}>
                                         <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                            <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><DollarSign size={11} strokeWidth={2} /> Valor Gasto *</label>
+                                            <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><DollarSign size={11} strokeWidth={2} /> Amount Spent *</label>
                                             <MoneyInput
                                                 className="form-input"
                                                 value={entry.priceValue}
-                                                placeholder="Ex: 1500,00"
+                                                placeholder="E.g., 1500.00"
                                                 onChangeText={s => {
                                                     const u = [...spendingEntries];
                                                     u[i].priceValue = s;
@@ -1922,7 +1924,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                             />
                                         </div>
                                         <div className="form-group" style={{ width: 100, margin: 0 }}>
-                                            <label className="form-label" style={{ fontSize: 11 }}>Moeda</label>
+                                            <label className="form-label" style={{ fontSize: 11 }}>Currency</label>
                                             <select className="form-input" value={entry.priceCurrency} onChange={e => {
                                                 const u = [...spendingEntries];
                                                 u[i].priceCurrency = e.target.value;
@@ -1938,11 +1940,11 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                         )}
                                         {entry.moduleKey === "voo" && (
                                             <div className="form-group" style={{ flex: 2, margin: 0 }}>
-                                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><MapPin size={11} strokeWidth={2} /> Cidade de Saída *</label>
+                                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><MapPin size={11} strokeWidth={2} /> Departure City *</label>
                                                 <input
                                                     className="form-input"
                                                     value={entry.originCity || ""}
-                                                    placeholder="Ex: São Paulo"
+                                                    placeholder="E.g., São Paulo"
                                                     onChange={e => {
                                                         const u = [...spendingEntries];
                                                         u[i].originCity = e.target.value;
@@ -1954,7 +1956,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     </div>
                                     <div className="editor-activity-row">
                                         <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                            <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><Receipt size={11} strokeWidth={2} /> Comprovante / Recibo do Gasto (Opcional)</label>
+                                            <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><Receipt size={11} strokeWidth={2} /> Proof / Expense Receipt (Optional)</label>
                                             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                                                 <label htmlFor={`receipt-upload-${entry.moduleKey}`} style={{
                                                     display: "flex", alignItems: "center", gap: 6, padding: "6px 12px",
@@ -1965,8 +1967,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                                     transition: "all 0.2s",
                                                 }}>
                                                     {entry.receiptUrl
-                                                        ? <><FileCheck size={13} strokeWidth={2} /> Comprovante enviado</>
-                                                        : <><Upload size={13} strokeWidth={2} /> Clique para upload</>}
+                                                        ? <><FileCheck size={13} strokeWidth={2} /> Proof submitted</>
+                                                        : <><Upload size={13} strokeWidth={2} /> Click to upload</>}
                                                 </label>
                                                 <input
                                                     id={`receipt-upload-${entry.moduleKey}`}
@@ -1998,12 +2000,12 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                                     <button
                                                         className="btn-remove"
                                                         onClick={() => { const u = [...spendingEntries]; u[i].receiptUrl = ""; setSpendingEntries(u); markDirty(); }}
-                                                        title="Remover comprovante"
+                                                        title="Remove proof"
                                                     >✕</button>
                                                 )}
                                             </div>
                                             {entry.receiptUrl && entry.receiptUrl.startsWith("blob:") && (
-                                                <img src={entry.receiptUrl} alt="Comprovante" style={{ marginTop: 6, maxWidth: 200, maxHeight: 120, objectFit: "contain", borderRadius: 6, border: "1px solid var(--border)" }} />
+                                                <img src={entry.receiptUrl} alt="Proof" style={{ marginTop: 6, maxWidth: 200, maxHeight: 120, objectFit: "contain", borderRadius: 6, border: "1px solid var(--border)" }} />
                                             )}
                                         </div>
                                     </div>
@@ -2013,7 +2015,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                             {/* Resumo Total */}
                             {spTotal > 0 && (
                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "linear-gradient(135deg, var(--primary), var(--accent, #6366f1))", borderRadius: 10, color: "#fff" }}>
-                                    <span style={{ fontWeight: 700, fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><BarChart3 size={16} strokeWidth={2} /> Total Estimado</span>
+                                    <span style={{ fontWeight: 700, fontSize: 15, display: "flex", alignItems: "center", gap: 8 }}><BarChart3 size={16} strokeWidth={2} /> Estimated Total</span>
                                     <span style={{ fontWeight: 800, fontSize: 18 }}>{BASE_CURRENCY_SYMBOL}{fmt(spTotal)}</span>
                                 </div>
                             )}
@@ -2027,42 +2029,42 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 const renderFlightLeg = (leg: FlightLeg, setLeg: (l: FlightLeg) => void, label: string, _icon: string) => (
                     <div className="editor-activity-card" style={{ marginBottom: 12 }}>
                         <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8, color: "var(--secondary)", display: "flex", alignItems: "center", gap: 6 }}>
-                            {label === "Voo de Ida" ? <PlaneTakeoff size={14} strokeWidth={2} style={{ color: "#28C9BF" }} /> : <PlaneLanding size={14} strokeWidth={2} style={{ color: "#28C9BF" }} />}
+                            {label === "Outbound Flight" ? <PlaneTakeoff size={14} strokeWidth={2} style={{ color: "#28C9BF" }} /> : <PlaneLanding size={14} strokeWidth={2} style={{ color: "#28C9BF" }} />}
                             {label}
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Companhia aérea</label>
-                                <input className="form-input" value={leg.airline} onChange={e => { setLeg({ ...leg, airline: e.target.value }); markDirty(); }} placeholder="Ex: LATAM, Gol, Air France" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Airline</label>
+                                <input className="form-input" value={leg.airline} onChange={e => { setLeg({ ...leg, airline: e.target.value }); markDirty(); }} placeholder="E.g., LATAM, Gol, Air France" />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><MapPin size={11} strokeWidth={2} /> Cidade de Saída *</label>
-                                <input className="form-input" value={leg.originCity} onChange={e => { setLeg({ ...leg, originCity: e.target.value }); markDirty(); }} placeholder="Ex: São Paulo, Rio de Janeiro, Brasília" />
+                                <label className="form-label" style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}><MapPin size={11} strokeWidth={2} /> Departure City *</label>
+                                <input className="form-input" value={leg.originCity} onChange={e => { setLeg({ ...leg, originCity: e.target.value }); markDirty(); }} placeholder="E.g., São Paulo, Rio de Janeiro, Brasília" />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Aeroporto de Origem</label>
-                                <input className="form-input" value={leg.originAirport} onChange={e => { setLeg({ ...leg, originAirport: e.target.value }); markDirty(); }} placeholder="Ex: GRU — São Paulo/Guarulhos" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Origin Airport</label>
+                                <input className="form-input" value={leg.originAirport} onChange={e => { setLeg({ ...leg, originAirport: e.target.value }); markDirty(); }} placeholder="E.g., GRU — São Paulo/Guarulhos" />
                             </div>
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Aeroporto de Destino</label>
-                                <input className="form-input" value={leg.destinationAirport} onChange={e => { setLeg({ ...leg, destinationAirport: e.target.value }); markDirty(); }} placeholder="Ex: CDG — Paris/Charles de Gaulle" />
+                                <label className="form-label" style={{ fontSize: 11 }}>Destination Airport</label>
+                                <input className="form-input" value={leg.destinationAirport} onChange={e => { setLeg({ ...leg, destinationAirport: e.target.value }); markDirty(); }} placeholder="E.g., CDG — Paris/Charles de Gaulle" />
                             </div>
                         </div>
                         <div className="editor-activity-row">
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Data de Saída *</label>
+                                <label className="form-label" style={{ fontSize: 11 }}>Departure Date *</label>
                                 <input className="form-input" type="date" value={leg.departureDate} onChange={e => { setLeg({ ...leg, departureDate: e.target.value }); markDirty(); }} />
                             </div>
                             <div className="form-group" style={{ flex: 1, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Data de Chegada *</label>
+                                <label className="form-label" style={{ fontSize: 11 }}>Arrival Date *</label>
                                 <input className="form-input" type="date" value={leg.arrivalDate} onChange={e => { setLeg({ ...leg, arrivalDate: e.target.value }); markDirty(); }} />
                             </div>
                             <div className="form-group" style={{ flex: 0, margin: 0 }}>
-                                <label className="form-label" style={{ fontSize: 11 }}>Paradas</label>
+                                <label className="form-label" style={{ fontSize: 11 }}>Stops</label>
                                 <input className="form-input" type="number" value={leg.stops} onChange={e => { setLeg({ ...leg, stops: parseInt(e.target.value) || 0 }); markDirty(); }} min={0} style={{ width: 80 }} />
                             </div>
                         </div>
@@ -2071,10 +2073,10 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 return (<>
                     {!flightOutbound.airline && !flightReturn.airline && <EmptyState sKey="flight" />}
 
-                    {renderFlightLeg(flightOutbound, setFlightOutbound, "Voo de Ida", "")}
-                    {renderFlightLeg(flightReturn, setFlightReturn, "Voo de Volta", "")}
+                    {renderFlightLeg(flightOutbound, setFlightOutbound, "Outbound Flight", "")}
+                    {renderFlightLeg(flightReturn, setFlightReturn, "Return Flight", "")}
 
-                    <h4 style={{ margin: "20px 0 8px", fontSize: 14, display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)" }}><MessageSquare size={14} strokeWidth={2} /> Dicas sobre o Voo</h4>
+                    <h4 style={{ margin: "20px 0 8px", fontSize: 14, display: "flex", alignItems: "center", gap: 6, color: "var(--text-secondary)" }}><MessageSquare size={14} strokeWidth={2} /> Flight Tips</h4>
                     {flightTips.map((tip, i) => (
                         <div className="editor-checklist-item" key={i}>
                             <span style={{ flex: 1 }}>{tip}</span>
@@ -2082,7 +2084,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                         </div>
                     ))}
                     <div className="editor-tag-input-row">
-                        <input className="form-input" value={newFlightTip} onChange={e => setNewFlightTip(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newFlightTip.trim()) { setFlightTips([...flightTips, newFlightTip.trim()]); setNewFlightTip(""); markDirty(); } }} placeholder="Ex: Voo noturno é a melhor opção — dormi no avião e cheguei descansado de manhã" />
+                        <input className="form-input" value={newFlightTip} onChange={e => setNewFlightTip(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newFlightTip.trim()) { setFlightTips([...flightTips, newFlightTip.trim()]); setNewFlightTip(""); markDirty(); } }} placeholder="E.g., An overnight flight is best — I slept on the plane and arrived rested in the morning" />
                         <button className="btn-add-item" onClick={() => { if (newFlightTip.trim()) { setFlightTips([...flightTips, newFlightTip.trim()]); setNewFlightTip(""); markDirty(); } }}>+</button>
                     </div>
                 </>);
@@ -2092,22 +2094,22 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             case "checklist": return (<>
                 {checklistItems.length === 0 && <EmptyState sKey="checklist" />}
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}>Itens adicionados: {checklistItems.filter(c => c.item?.trim()).length}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}>Items added: {checklistItems.filter(c => c.item?.trim()).length}</span>
                     <span style={{ fontSize: 10, fontWeight: 700, color: checklistItems.filter(c => c.item?.trim()).length >= 5 ? "#22c55e" : "#f97316", background: checklistItems.filter(c => c.item?.trim()).length >= 5 ? "#F0FDF4" : "#FFF7ED", border: `1px solid ${checklistItems.filter(c => c.item?.trim()).length >= 5 ? "#BBF7D0" : "#FED7AA"}`, borderRadius: 20, padding: "2px 8px" }}>
-                        {checklistItems.filter(c => c.item?.trim()).length >= 5 ? "✅ mín. 5 atingido" : "⚠ mín. 5 itens"}
+                        {checklistItems.filter(c => c.item?.trim()).length >= 5 ? "✅ Minimum 5 reached" : "⚠ Minimum 5 items"}
                     </span>
                 </div>
                 <div className="editor-checklist-add">
                     <select className="form-input" value={newCheckCat} onChange={e => setNewCheckCat(e.target.value)} style={{ width: 140 }}>
-                        {CHECKLIST_CATS.map(c => <option key={c} value={c}>{c}</option>)}
+                        {CHECKLIST_CATS.map(c => <option key={c} value={c}>{CHECKLIST_LABELS[c]}</option>)}
                     </select>
-                    <input className="form-input" value={newCheckItem} onChange={e => setNewCheckItem(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newCheckItem.trim()) { setChecklistItems([...checklistItems, { category: newCheckCat, item: newCheckItem.trim(), isDefault: true }]); setNewCheckItem(""); markDirty(); } }} placeholder="Novo item..." />
+                    <input className="form-input" value={newCheckItem} onChange={e => setNewCheckItem(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && newCheckItem.trim()) { setChecklistItems([...checklistItems, { category: newCheckCat, item: newCheckItem.trim(), isDefault: true }]); setNewCheckItem(""); markDirty(); } }} placeholder="New item..." />
                     <button className="btn-add-item" onClick={() => { if (newCheckItem.trim()) { setChecklistItems([...checklistItems, { category: newCheckCat, item: newCheckItem.trim(), isDefault: true }]); setNewCheckItem(""); markDirty(); } }}>+</button>
                 </div>
                 {CHECKLIST_CATS.map(cat => {
                     const items = checklistItems.filter(c => c.category === cat); if (items.length === 0) return null; return (
                         <div key={cat} style={{ marginBottom: 12 }}>
-                            <div className="form-label" style={{ textTransform: "capitalize" }}>{cat}</div>
+                            <div className="form-label" style={{ textTransform: "capitalize" }}>{CHECKLIST_LABELS[cat] || cat}</div>
                             {items.map((item, i) => {
                                 const gi = checklistItems.indexOf(item); return (
                                     <div className="editor-checklist-item" key={i}>
@@ -2123,7 +2125,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             </>);
 
 
-            default: return <p>Seção em construção...</p>;
+            default: return <p>Section in progress...</p>;
         }
     };
 
@@ -2136,9 +2138,9 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
             <div className="editor-header">
                 <div className="editor-header-left">
                     <Link href="/dashboard/roteiros" className="btn-back" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                        <ArrowLeft size={15} strokeWidth={2.5} /> Voltar
+                        <ArrowLeft size={15} strokeWidth={2.5} /> Back
                     </Link>
-                    <h1 className="editor-title">{isNew ? "Novo Roteiro" : title || "Editar Roteiro"}</h1>
+                    <h1 className="editor-title">{isNew ? "New Itinerary" : title || "Edit Itinerary"}</h1>
                 </div>
                 <div className="editor-header-right">
                     {/* Ring gauge — Força do Roteiro */}
@@ -2155,18 +2157,18 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 <text x="22" y="26" textAnchor="middle" fontSize="11" fontWeight="700" fill={qualityColor}>{qualityScore}%</text>
                             </svg>
                             <div>
-                                <div style={{ fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.2 }}>Força do Roteiro</div>
+                                <div style={{ fontSize: 11, color: "var(--text-secondary)", lineHeight: 1.2 }}>Itinerary Strength</div>
                                 <div style={{ fontSize: 12, fontWeight: 700, color: qualityColor, lineHeight: 1.3 }}>{qualityLabel}</div>
                             </div>
                         </div>
                         {/* Breakdown tooltip */}
                         <div className="score-breakdown-tooltip">
                             <div className="score-breakdown-header">
-                                <span style={{ fontWeight: 700, fontSize: 13 }}>Força do Roteiro</span>
+                                <span style={{ fontWeight: 700, fontSize: 13 }}>Itinerary Strength</span>
                                 <span style={{ fontSize: 12, color: qualityColor, fontWeight: 700 }}>{qualityScore}/100</span>
                             </div>
                             <p className="score-breakdown-hint">
-                                Roteiros com score alto aparecem em destaque na Home e no topo das buscas do app.
+                                High-scoring itineraries are featured on the home page and at the top of app searches.
                             </p>
                             {qualityBlocks.map((b) => {
                                 const isComplete = b.earned === b.max;
@@ -2207,39 +2209,39 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                             })}
                         </div>
                     </div>
-                    {saveStatus === "saving" && <span className="editor-dirty-badge" style={{ color: "var(--text-secondary)", display: "inline-flex", alignItems: "center", gap: 4 }}><RefreshCw size={11} className="spin" /> Salvando...</span>}
-                    {saveStatus === "saved"  && <span className="editor-dirty-badge" style={{ color: "#22c55e", display: "inline-flex", alignItems: "center", gap: 4 }}><Check size={11} strokeWidth={3} /> Salvo</span>}
-                    {saveStatus === "idle" && dirty && <span className="editor-dirty-badge" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "currentColor" }} /> Não salvo</span>}
+                    {saveStatus === "saving" && <span className="editor-dirty-badge" style={{ color: "var(--text-secondary)", display: "inline-flex", alignItems: "center", gap: 4 }}><RefreshCw size={11} className="spin" /> Saving...</span>}
+                    {saveStatus === "saved"  && <span className="editor-dirty-badge" style={{ color: "#22c55e", display: "inline-flex", alignItems: "center", gap: 4 }}><Check size={11} strokeWidth={3} /> Saved</span>}
+                    {saveStatus === "idle" && dirty && <span className="editor-dirty-badge" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "currentColor" }} /> Unsaved</span>}
                     {/* Badge de status */}
                     {itineraryStatus === "PENDING_REVIEW" && (
                         <span style={{ fontSize: 11, fontWeight: 700, background: "#FEF3C7", color: "#92400E", padding: "4px 10px", borderRadius: 20, border: "1px solid #FDE68A", display: "inline-flex", alignItems: "center", gap: 5 }}>
-                            <Clock size={11} strokeWidth={2} /> Aguardando aprovação
+                            <Clock size={11} strokeWidth={2} /> Pending review
                         </span>
                     )}
                     {itineraryStatus === "APPROVED" && (
                         <span style={{ fontSize: 11, fontWeight: 700, background: "#DCFCE7", color: "#166534", padding: "4px 10px", borderRadius: 20, border: "1px solid #BBF7D0", display: "inline-flex", alignItems: "center", gap: 5 }}>
-                            <CheckCircle2 size={11} strokeWidth={2} /> Aprovado
+                            <CheckCircle2 size={11} strokeWidth={2} /> Approved
                         </span>
                     )}
                     {itineraryStatus === "REJECTED" && (
                         <span style={{ fontSize: 11, fontWeight: 700, background: "#FEE2E2", color: "#991B1B", padding: "4px 10px", borderRadius: 20, border: "1px solid #FECACA", display: "inline-flex", alignItems: "center", gap: 5 }}>
-                            <AlertTriangle size={11} strokeWidth={2} /> Recusado
+                            <AlertTriangle size={11} strokeWidth={2} /> Rejected
                         </span>
                     )}
                     <button
                         className="editor-save-btn"
                         onClick={handleSave}
                         disabled={saving || itineraryStatus === "PENDING_REVIEW"}
-                        title={itineraryStatus === "PENDING_REVIEW" ? "Aguardando análise da equipe VAMO" : ""}
+                        title={itineraryStatus === "PENDING_REVIEW" ? "Pending VAMO team review" : ""}
                         style={itineraryStatus === "PENDING_REVIEW" ? { opacity: 0.5, cursor: "not-allowed" } : {}}
                     >
                         {saving
-                            ? <><RefreshCw size={13} strokeWidth={2} className="spin" /> Enviando...</>
+                            ? <><RefreshCw size={13} strokeWidth={2} className="spin" /> Submitting...</>
                             : itineraryStatus === "REJECTED"
-                                ? <><RefreshCw size={13} strokeWidth={2} /> Corrigir e Reenviar</>
+                                ? <><RefreshCw size={13} strokeWidth={2} /> Revise and Resubmit</>
                                 : itineraryStatus === "PENDING_REVIEW"
-                                    ? <><Clock size={13} strokeWidth={2} /> Em análise...</>
-                                    : <><Check size={13} strokeWidth={2.5} /> Enviar para Aprovação</>}
+                                    ? <><Clock size={13} strokeWidth={2} /> Pending review...</>
+                                    : <><Check size={13} strokeWidth={2.5} /> Submit for Approval</>}
                     </button>
                 </div>
             </div>
@@ -2250,16 +2252,16 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 <div style={{ margin: "0 20px 0", padding: "12px 16px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 10, display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13 }}>
                     <AlertTriangle size={18} style={{ color: "#991B1B", flexShrink: 0, marginTop: 1 }} />
                     <div>
-                        <strong style={{ color: "#991B1B" }}>Roteiro recusado</strong>
-                        <div style={{ marginTop: 4, color: "#7F1D1D" }}>Motivo: <em>{approvalNote}</em></div>
-                        <div style={{ marginTop: 6, color: "#6B7280" }}>Corrija os pontos acima e clique em <strong>Corrigir e Reenviar</strong>.</div>
+                        <strong style={{ color: "#991B1B" }}>Itinerary rejected</strong>
+                        <div style={{ marginTop: 4, color: "#7F1D1D" }}>Reason: <em>{approvalNote}</em></div>
+                        <div style={{ marginTop: 6, color: "#6B7280" }}>Correct the points above and select <strong>Revise and Resubmit</strong>.</div>
                     </div>
                 </div>
             )}
             {itineraryStatus === "APPROVED" && (
                 <div style={{ margin: "0 20px 0", padding: "12px 16px", background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 10, display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                     <CheckCircle2 size={18} style={{ color: "#166534", flexShrink: 0 }} />
-                    <div><strong style={{ color: "#166534" }}>Roteiro aprovado e disponível para venda!</strong> Os viajantes já podem encontrar e comprar seu roteiro.</div>
+                    <div><strong style={{ color: "#166534" }}>Itinerary approved and available for sale!</strong> Travelers can now find and purchase your itinerary.</div>
                 </div>
             )}
 
@@ -2269,7 +2271,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 ═══════════════════════════════════════════════════════ */}
             {itineraryStatus === "PENDING_REVIEW" ? (
                 <div style={{ display: "flex", gap: 24, alignItems: "flex-start", padding: "0 20px 48px" }}>
-                    {/* Card "Em análise" amplo (lado esquerdo) */}
+                    {/* Card "Pending review" amplo (lado esquerdo) */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{
                             position: "relative",
@@ -2301,25 +2303,24 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 </div>
                                 <div style={{ minWidth: 0 }}>
                                     <div style={{ fontSize: 11, fontWeight: 800, color: "#92400E", letterSpacing: 1.4, textTransform: "uppercase" }}>
-                                        Status atual
+                                        Current status
                                     </div>
                                     <div style={{ fontSize: 22, fontWeight: 800, color: "#1A3263", letterSpacing: -0.4, marginTop: 2 }}>
-                                        Roteiro em análise
+                                        Itinerary pending review
                                     </div>
                                 </div>
                             </div>
 
                             <p style={{ fontSize: 14, color: "#78350F", lineHeight: 1.65, marginBottom: 22, position: "relative" }}>
-                                Sua submissão foi recebida. <strong>A equipe VAMO está conferindo</strong> o comprovante de viagem
-                                e o conteúdo do roteiro. Você será notificado por e‑mail assim que a análise terminar.
+                                Your submission was received. <strong>The VAMO team is reviewing</strong> your proof of travel and itinerary content. You will receive an email when the review is complete.
                             </p>
 
                             {/* Steps */}
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 24, position: "relative" }}>
                                 {[
-                                    { Icon: FileCheck,  label: "Submissão recebida", done: true },
-                                    { Icon: ShieldCheck, label: "Análise em andamento", done: false, active: true },
-                                    { Icon: CheckCircle2, label: "Publicação no app", done: false },
+                                    { Icon: FileCheck,  label: "Submission received", done: true },
+                                    { Icon: ShieldCheck, label: "Review in progress", done: false, active: true },
+                                    { Icon: CheckCircle2, label: "Publication in the app", done: false },
                                 ].map((step, i) => (
                                     <div key={i} style={{
                                         background: step.active ? "#fff" : "rgba(255,255,255,0.55)",
@@ -2350,10 +2351,10 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 padding: "16px 18px", position: "relative",
                             }}>
                                 <div style={{ fontSize: 10, fontWeight: 800, color: "#92400E", letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8 }}>
-                                    O que você enviou
+                                    What you submitted
                                 </div>
                                 <div style={{ fontSize: 16, fontWeight: 800, color: "#1A3263", marginBottom: 8, letterSpacing: -0.2 }}>
-                                    {title || "(sem título)"}
+                                    {title || "(untitled)"}
                                 </div>
                                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, fontSize: 12, color: "#5A6B8C" }}>
                                     {(locations[0]?.cities[0] || destination) && (
@@ -2363,7 +2364,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     )}
                                     {duration > 0 && (
                                         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "#F8FAFC", border: "1px solid #E2E8F0", padding: "3px 10px", borderRadius: 999 }}>
-                                            <CalendarDays size={11} strokeWidth={2.2} /> {duration} {duration === 1 ? "dia" : "dias"}
+                                            <CalendarDays size={11} strokeWidth={2.2} /> {duration} {duration === 1 ? "day" : "days"}
                                         </span>
                                     )}
                                     {price > 0 && (
@@ -2379,7 +2380,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
 
                             <div style={{ marginTop: 18, fontSize: 12, color: "#92400E", display: "flex", alignItems: "center", gap: 6, position: "relative" }}>
                                 <Clock size={12} strokeWidth={2.4} />
-                                <span>Tempo médio de análise: <strong>até 48h</strong>. A edição é bloqueada nesse período.</span>
+                                <span>Average review time: <strong>up to 48 hours</strong>. Editing is locked during this period.</span>
                             </div>
                         </div>
                     </div>
@@ -2410,11 +2411,10 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     ⏳
                                 </div>
                                 <div style={{ fontWeight: 700, fontSize: 16, color: "#92400E" }}>
-                                    Prévia indisponível
+                                    Preview unavailable
                                 </div>
                                 <div style={{ fontSize: 13, color: "#B45309", lineHeight: 1.6, maxWidth: 280 }}>
-                                    Seu roteiro está <strong>em análise</strong> pela equipe VAMO.
-                                    A prévia ficará visível novamente quando for aprovado.
+                                    Your itinerary is <strong>pending review</strong> by the VAMO team. The preview will return once approved.
                                 </div>
                                 <div style={{
                                     fontSize: 12, color: "#92400E",
@@ -2422,7 +2422,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     border: "1px solid #FED7AA",
                                     borderRadius: 8, padding: "8px 16px",
                                 }}>
-                                    ⏰ Tempo médio de análise: <strong>até 48h</strong>
+                                    ⏰ Average review time: <strong>up to 48 hours</strong>
                                 </div>
                             </div>
                         ) : (
@@ -2460,7 +2460,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                 ═══════════════════════════════════════════════════════ */
             <>
             {/* Body: sidebar + sections */}
-            <div style={{ display: "flex", gap: 20, alignItems: "flex-start", padding: "0 20px 48px" }}>
+            <div className="itinerary-editor-body" style={{ display: "flex", gap: 20, alignItems: "flex-start", padding: "0 20px 48px" }}>
 
                 {/* ── Sticky Sidebar Nav ── */}
                 <nav className="editor-nav" style={{
@@ -2469,7 +2469,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                     alignSelf: "flex-start",
                 }}>
                     <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2, color: "var(--text-secondary)", padding: "2px 10px 10px", borderBottom: "1px solid var(--border)", marginBottom: 6 }}>
-                        SEÇÕES DO ROTEIRO
+                        ITINERARY SECTIONS
                     </div>
                     {SECTIONS.filter(sec => {
                         const req = SECTION_MODULE_MAP[sec.key];
@@ -2505,8 +2505,8 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                         <span className="editor-section-title">{sec.title}</span>
                                         {(sec.required || (SECTION_MODULE_MAP[sec.key] != null && activeModules.includes(SECTION_MODULE_MAP[sec.key] as string)))
-                                            ? <span style={{ fontSize: 10, fontWeight: 700, color: "#f97316", background: "rgba(249,115,22,0.10)", borderRadius: 6, padding: "2px 8px" }}>Obrigatório</span>
-                                            : <span style={{ fontSize: 10, fontWeight: 600, color: "var(--text-tertiary)", background: "var(--surface-light)", borderRadius: 6, padding: "2px 8px" }}>Opcional</span>
+                                            ? <span style={{ fontSize: 10, fontWeight: 700, color: "#f97316", background: "rgba(249,115,22,0.10)", borderRadius: 6, padding: "2px 8px" }}>Required</span>
+                                            : <span style={{ fontSize: 10, fontWeight: 600, color: "var(--text-tertiary)", background: "var(--surface-light)", borderRadius: 6, padding: "2px 8px" }}>Optional</span>
                                         }
                                     </div>
                                     {sec.subtitle && <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3, fontWeight: 400, lineHeight: 1.5 }}>{sec.subtitle}</div>}
@@ -2558,17 +2558,17 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                             <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: 17, fontWeight: 800, color: "#1A3263", letterSpacing: -0.3 }}>
                                     {itineraryStatus === "APPROVED"
-                                        ? "Roteiro publicado!"
+                                        ? "Itinerary published!"
                                         : itineraryStatus === "REJECTED"
-                                            ? "Ajustes necessários"
-                                            : "Tudo pronto?"}
+                                            ? "Changes required"
+                                            : "All set?"}
                                 </div>
                                 <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 3, lineHeight: 1.5 }}>
                                     {itineraryStatus === "APPROVED"
-                                        ? "Seu roteiro está disponível para os viajantes no aplicativo."
+                                        ? "Your itinerary is available to travelers in the app."
                                         : itineraryStatus === "REJECTED"
-                                            ? "Reveja os pontos sinalizados e reenvie quando estiver pronto."
-                                            : "Revise os campos e envie o roteiro para que a equipe VAMO faça a análise."}
+                                            ? "Review the flagged items and resubmit when ready."
+                                            : "Review the fields and submit the itinerary for the VAMO team's review."}
                                 </div>
                             </div>
                         </div>
@@ -2587,7 +2587,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                     fontSize: 12, fontWeight: 600, color: "var(--text-secondary)",
                                     display: "inline-flex", alignItems: "center", gap: 6,
                                 }}>
-                                    <ShieldCheck size={12} strokeWidth={2.4} /> Verificação leva até 48h
+                                    <ShieldCheck size={12} strokeWidth={2.4} /> Review takes up to 48 hours
                                 </span>
                             </div>
                         )}
@@ -2604,12 +2604,12 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                             }}
                         >
                             {saving
-                                ? <><RefreshCw size={16} strokeWidth={2} className="spin" /> Enviando...</>
+                                ? <><RefreshCw size={16} strokeWidth={2} className="spin" /> Submitting...</>
                                 : itineraryStatus === "REJECTED"
-                                    ? <><RefreshCw size={16} strokeWidth={2} /> Corrigir e Reenviar</>
+                                    ? <><RefreshCw size={16} strokeWidth={2} /> Revise and Resubmit</>
                                     : itineraryStatus === "APPROVED"
-                                        ? <><Check size={16} strokeWidth={2.5} /> Publicar atualização</>
-                                        : <><Check size={16} strokeWidth={2.5} /> Enviar para Aprovação</>}
+                                        ? <><Check size={16} strokeWidth={2.5} /> Publish update</>
+                                        : <><Check size={16} strokeWidth={2.5} /> Submit for Approval</>}
                         </button>
 
                         {(saveStatus === "saved" || (saveStatus === "idle" && dirty)) && (
@@ -2618,15 +2618,15 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                             }}>
                                 {saveStatus === "saved"
-                                    ? <><Check size={11} strokeWidth={3} style={{ color: "#22c55e" }} /> Rascunho salvo automaticamente</>
-                                    : <><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#94A3B8" }} /> Alterações ainda não enviadas</>}
+                                    ? <><Check size={11} strokeWidth={3} style={{ color: "#22c55e" }} /> Draft saved automatically</>
+                                    : <><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#94A3B8" }} /> Changes not yet submitted</>}
                             </div>
                         )}
                     </div>
                 </div>
 
                 {/* ── Sticky Preview Panel (Right) ── */}
-                <div style={{
+                <div className="itinerary-preview-panel" style={{
                     position: "sticky",
                     top: 76,
                     width: 420,
@@ -2655,11 +2655,10 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 ⏳
                             </div>
                             <div style={{ fontWeight: 700, fontSize: 16, color: "#92400E" }}>
-                                Prévia indisponível
+                                Preview unavailable
                             </div>
                             <div style={{ fontSize: 13, color: "#B45309", lineHeight: 1.6, maxWidth: 280 }}>
-                                Seu roteiro está <strong>em análise</strong> pela equipe VAMO.
-                                A prévia ficará visível novamente quando for aprovado.
+                                Your itinerary is <strong>pending review</strong> by the VAMO team. The preview will return once approved.
                             </div>
                             <div style={{
                                 fontSize: 12, color: "#92400E",
@@ -2667,7 +2666,7 @@ export default function RoteiroEditorPage({ params }: { params: Promise<{ id: st
                                 border: "1px solid #FED7AA",
                                 borderRadius: 8, padding: "8px 16px",
                             }}>
-                                ⏰ Tempo médio de análise: <strong>até 48h</strong>
+                                ⏰ Average review time: <strong>up to 48 hours</strong>
                             </div>
                         </div>
                     ) : (

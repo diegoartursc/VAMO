@@ -5,11 +5,11 @@
  *
  * Comportamento:
  * - Logo à esquerda
- * - Nav central: Explorar, Criadores
+ * - Nav central: Explore, Creators
  * - Direita:
- *   - Logado: avatar com dropdown (Perfil, Meus roteiros, Favoritos, Compras,
- *     Dashboard creator, Configurações, Sair)
- *   - Anônimo: links Entrar / Cadastrar
+ *   - Logado: avatar com dropdown (Perfil, My itineraries, Favoritos, Compras,
+ *     Creator dashboard, Settings, Sign out)
+ *   - Anônimo: links Sign in / Sign up
  *
  * Variantes:
  * - `variant="transparent"` (default na home/hero) — texto branco
@@ -121,7 +121,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                         opacity: 0.9,
                     }}
                 >
-                    Explorar
+                    Explore
                 </Link>
                 <Link
                     href="/criadores"
@@ -135,7 +135,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                         opacity: 0.9,
                     }}
                 >
-                    Criadores
+                    Creators
                 </Link>
             </nav>
 
@@ -145,7 +145,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                     <div ref={menuRef} style={{ position: "relative" }}>
                         <button
                             onClick={() => setMenuOpen((v) => !v)}
-                            aria-label="Menu da conta"
+                            aria-label="Account menu"
                             style={{
                                 display: "inline-flex",
                                 alignItems: "center",
@@ -227,36 +227,36 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                                                                 : "#2563eb",
                                                 }}
                                             >
-                                                {r === "CREATOR" ? "Criador" : r === "ADMIN" ? "Admin" : "Viajante"}
+                                                {r === "CREATOR" ? "Creator" : r === "ADMIN" ? "Admin" : "Traveler"}
                                             </span>
                                         ))}
                                     </div>
                                 </div>
                                 <Divider />
-                                <MenuItem href="/perfil" onClick={() => setMenuOpen(false)}>Perfil</MenuItem>
-                                <MenuItem href="/perfil/favoritos" onClick={() => setMenuOpen(false)}>Favoritos</MenuItem>
-                                <MenuItem href="/perfil/compras" onClick={() => setMenuOpen(false)}>Minhas compras</MenuItem>
+                                <MenuItem href="/perfil" onClick={() => setMenuOpen(false)}>Profile</MenuItem>
+                                <MenuItem href="/perfil/favoritos" onClick={() => setMenuOpen(false)}>Favorites</MenuItem>
+                                <MenuItem href="/perfil/compras" onClick={() => setMenuOpen(false)}>My purchases</MenuItem>
                                 <Divider />
                                 {isCreator ? (
                                     <>
                                         <MenuItem href="/dashboard" onClick={() => setMenuOpen(false)} highlight>
-                                            Dashboard creator
+                                            Creator dashboard
                                         </MenuItem>
                                         <MenuItem href="/dashboard/roteiros" onClick={() => setMenuOpen(false)}>
-                                            Meus roteiros
+                                            My itineraries
                                         </MenuItem>
                                         <MenuItem href="/dashboard/roteiro/novo" onClick={() => setMenuOpen(false)}>
-                                            Criar roteiro
+                                            Create itinerary
                                         </MenuItem>
                                     </>
                                 ) : (
                                     <MenuItem href="/perfil/virar-criador" onClick={() => setMenuOpen(false)} highlight>
-                                        Virar criador
+                                        Become a creator
                                     </MenuItem>
                                 )}
                                 <Divider />
                                 <MenuItem href="/dashboard/configuracoes" onClick={() => setMenuOpen(false)}>
-                                    Configurações
+                                    Settings
                                 </MenuItem>
                                 <button
                                     onClick={() => {
@@ -274,7 +274,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                                         cursor: "pointer",
                                     }}
                                 >
-                                    Sair
+                                    Sign out
                                 </button>
                             </div>
                         )}
@@ -292,7 +292,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                                 fontWeight: 600,
                             }}
                         >
-                            Entrar
+                            Sign in
                         </Link>
                         <Link
                             href="/cadastro"
@@ -307,7 +307,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                                 boxShadow: "0 4px 12px rgba(255,56,92,0.3)",
                             }}
                         >
-                            Cadastrar
+                            Sign up
                         </Link>
                     </>
                 ) : (

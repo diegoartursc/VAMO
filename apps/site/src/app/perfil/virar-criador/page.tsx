@@ -3,12 +3,12 @@ import EmptyState from "../_components/EmptyState";
 export default function VirarCriadorPage() {
     return (
         <EmptyState
-            title="Vire um criador VAMO"
-            subtitle="Transforme suas viagens em roteiros que outras pessoas vão comprar."
+            title="Become a VAMO creator"
+            subtitle="Turn your trips into itineraries other travelers can buy."
             emoji="✨"
             ctaHref="/dashboard/roteiro/novo"
-            ctaLabel="Criar primeiro roteiro"
-            description="Ao publicar seu primeiro roteiro, você ativa automaticamente o modo Criador na sua conta — todas as ferramentas de dashboard, vendas e analytics ficam disponíveis."
+            ctaLabel="Create first itinerary"
+            description="Publishing your first itinerary activates Creator mode on your account, unlocking dashboard, sales and analytics tools."
         />
     );
 }

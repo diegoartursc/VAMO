@@ -18,18 +18,18 @@ function CreatorsContent() {
         try {
             const res = await fetch(`${API}/admin/creators/${id}/approve`, { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } });
             const body = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(body?.error || "Erro ao aprovar");
+            if (!res.ok) throw new Error(body?.error || "Unable to approve");
             showToast(`${name} aprovado(a). E-mail enviado.`, "success");
             refetch(); loadAll();
-        } catch (e: any) { showToast(e?.message || "Erro ao aprovar", "error"); }
+        } catch (e: any) { showToast(e?.message || "Unable to approve", "error"); }
         finally { setBusy(null); }
     };
     return (
         <div className="dash-container">
             <header className="dash-header">
                 <div>
-                    <h1 className="dash-title">Roteiristas</h1>
-                    <p className="dash-subtitle">Roteiristas no nível básico. Aprovar = selo “Roteirista Recomendado” no perfil e nos roteiros. Não é preciso aprovar o roteirista para aprovar os roteiros dele.</p>
+                    <h1 className="dash-title">Creators</h1>
+                    <p className="dash-subtitle">Basic-level creators. Approval adds a “Recommended Creator” badge to their profiles and itineraries. Creator approval is not required to approve their itineraries.</p>
                 </div>
             </header>
             {creators.length > 0 ? (
@@ -54,7 +54,7 @@ function CreatorsContent() {
                                 padding: "9px 16px", borderRadius: "10px", border: "none", cursor: "pointer",
                                 background: "linear-gradient(135deg, #28C9BF, #1FA89F)", color: "#fff", fontWeight: 700, fontSize: "13px",
                                 opacity: busy === c.id ? 0.6 : 1,
-                            }}>{busy === c.id ? "Aprovando…" : "✓ Aprovar"}</button>
+                            }}>{busy === c.id ? "Approving…" : "✓ Approve"}</button>
                         </div>
                     ))}
                 </div>
@@ -64,24 +64,24 @@ function CreatorsContent() {
                     border: "1px solid rgba(226,232,240,0.7)", textAlign: "center",
                 }}>
                     <div style={{ marginBottom: "12px" }}>{Icon.checkCircle({ size: 48, color: "#28C9BF" })}</div>
-                    <div style={{ fontSize: "16px", fontWeight: "700", color: "#1A3263" }}>Nenhum roteirista a verificar</div>
-                    <div style={{ fontSize: "14px", color: "#98989D", marginTop: "4px" }}>Todos os roteiristas estão aprovados.</div>
+                    <div style={{ fontSize: "16px", fontWeight: "700", color: "#1A3263" }}>No creators to verify</div>
+                    <div style={{ fontSize: "14px", color: "#98989D", marginTop: "4px" }}>All creators are approved.</div>
                 </div>
             )}
 
-            <h2 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: "28px 0 12px" }}>Todos os roteiristas {all ? `(${all.length})` : ""}</h2>
-            {!all ? <div style={{ color: "#5A6B8C", fontSize: 13 }}>Carregando…</div> : all.length === 0 ? (
-                <div style={{ color: "#98989D", fontSize: 13 }}>Nenhum roteirista cadastrado ainda.</div>
+            <h2 style={{ fontSize: 15, fontWeight: 800, color: "#1A3263", margin: "28px 0 12px" }}>All creators {all ? `(${all.length})` : ""}</h2>
+            {!all ? <div style={{ color: "#5A6B8C", fontSize: 13 }}>Loading…</div> : all.length === 0 ? (
+                <div style={{ color: "#98989D", fontSize: 13 }}>No creators registered yet.</div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {all.map(c => (
                         <div key={c.id} style={{ background: "#fff", borderRadius: 14, padding: "12px 16px", border: "1px solid rgba(226,232,240,0.7)", display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ flex: 1 }}>
                                 <div style={{ fontWeight: 700, fontSize: 14, color: "#1A3263" }}>{c.name}</div>
-                                <div style={{ fontSize: 12, color: "#5A6B8C" }}>{c.email} · {c.itineraries} roteiro(s)</div>
+                                <div style={{ fontSize: 12, color: "#5A6B8C" }}>{c.email} · {c.itineraries} itinerary(s)</div>
                             </div>
                             <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 8, color: c.level === "BASIC" ? "#D97706" : "#16A34A", background: c.level === "BASIC" ? "rgba(217,119,6,0.1)" : "rgba(22,163,74,0.1)" }}>
-                                {({ BASIC: "Básico (a verificar)", TRUSTED: "Recomendado", EXPERT: "Curador", AMBASSADOR: "Embaixador" } as Record<string, string>)[c.level] || c.level}
+                                {({ BASIC: "Basic (unverified)", TRUSTED: "Recommended", EXPERT: "Curator", AMBASSADOR: "Ambassador" } as Record<string, string>)[c.level] || c.level}
                             </span>
                         </div>
                     ))}

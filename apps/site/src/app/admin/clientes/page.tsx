@@ -47,11 +47,11 @@ export default function AdminClientsPage() {
                     localStorage.removeItem("adminUser");
                     router.replace("/admin/login");
                 }
-                if (!res.ok) throw new Error("Falha ao carregar usuários");
+                if (!res.ok) throw new Error("Unable to load users");
                 return res.json();
             })
             .then((data) => setTravelers(Array.isArray(data) ? data : []))
-            .catch((cause) => setError(cause instanceof Error ? cause.message : "Falha ao carregar usuários"))
+            .catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load users"))
             .finally(() => setLoading(false));
     }, [router]);
 
@@ -68,8 +68,8 @@ export default function AdminClientsPage() {
         <div className="dash-container">
             <div className="dash-page-header">
                 <div>
-                    <h1>Clientes</h1>
-                    <p>Usuários reais cadastrados no ambiente conectado.</p>
+                    <h1>Travelers</h1>
+                    <p>Users registered in the connected environment.</p>
                 </div>
             </div>
 
@@ -77,15 +77,15 @@ export default function AdminClientsPage() {
                 <input
                     className="form-input"
                     type="search"
-                    placeholder="Buscar por nome ou email"
+                    placeholder="Search by name or email"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     style={{ maxWidth: 420, marginBottom: 20 }}
                 />
 
-                {loading && <p>Carregando usuários...</p>}
+                {loading && <p>Loading users...</p>}
                 {error && <p style={{ color: "#DC2626" }}>{error}</p>}
-                {!loading && !error && filtered.length === 0 && <p>Nenhum usuário encontrado.</p>}
+                {!loading && !error && filtered.length === 0 && <p>No users found.</p>}
 
                 {!loading && !error && filtered.map((traveler) => (
                     <div
@@ -103,8 +103,8 @@ export default function AdminClientsPage() {
                             <div style={{ color: "#64748B", fontSize: 13 }}>{traveler.email}</div>
                         </div>
                         <div style={{ textAlign: "right", color: "#64748B", fontSize: 13 }}>
-                            <div>{traveler.creator ? `Roteirista ${traveler.creator.verificationLevel}` : "Viajante"}</div>
-                            <div>{traveler.creator?._count.itineraries ?? 0} roteiro(s)</div>
+                            <div>{traveler.creator ? `Roteirista ${traveler.creator.verificationLevel}` : "Traveler"}</div>
+                            <div>{traveler.creator?._count.itineraries ?? 0} itinerary(s)</div>
                         </div>
                     </div>
                 ))}

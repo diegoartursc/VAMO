@@ -61,26 +61,26 @@ const ICONS = {
 
 const NAV_SECTIONS = [
     {
-        label: "MODERAÇÃO",
+        label: "MODERATION",
         items: [
-            { href: "/admin", label: "Visão Geral", icon: ICONS.home, exact: true },
-            { href: "/admin/roteiros", label: "Roteiros", icon: ICONS.map },
-            { href: "/admin/avaliacoes", label: "Avaliações", icon: ICONS.pencil },
+            { href: "/admin", label: "Overview", icon: ICONS.home, exact: true },
+            { href: "/admin/roteiros", label: "Itineraries", icon: ICONS.map },
+            { href: "/admin/avaliacoes", label: "Reviews", icon: ICONS.pencil },
         ],
     },
     {
-        label: "GESTÃO",
+        label: "MANAGEMENT",
         items: [
-            { href: "/admin/roteiristas", label: "Roteiristas", icon: ICONS.compass },
-            { href: "/admin/clientes", label: "Clientes", icon: ICONS.users },
+            { href: "/admin/roteiristas", label: "Creators", icon: ICONS.compass },
+            { href: "/admin/clientes", label: "Travelers", icon: ICONS.users },
         ],
     },
     {
-        label: "SISTEMA & CÂMBIO",
+        label: "SYSTEM & EXCHANGE RATES",
         items: [
-            { href: "/admin/conversao", label: "Conversão de Moedas", icon: ICONS.dollar },
-            { href: "/admin/financeiro", label: "Financeiro", icon: ICONS.wallet },
-            { href: "/admin/historico", label: "Histórico", icon: ICONS.clock },
+            { href: "/admin/conversao", label: "Exchange Rates", icon: ICONS.dollar },
+            { href: "/admin/financeiro", label: "Finances", icon: ICONS.wallet },
+            { href: "/admin/historico", label: "History", icon: ICONS.clock },
         ],
     },
 ];
@@ -119,7 +119,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
 
     return (
-        <div className="dash-shell">
+        <div className="dash-shell" data-theme="admin">
             <aside className="dash-sidebar dash-sidebar-admin">
                 {/* Brand */}
                 <div className="dash-sidebar-brand">
@@ -131,8 +131,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="dash-sidebar-profile">
                     <div className="dash-sidebar-avatar dash-sidebar-avatar-admin">{ICONS.shield}</div>
                     <div className="dash-sidebar-user">
-                        <div className="dash-sidebar-name">{adminUser?.name || "Administrador"}</div>
-                        <div className="dash-sidebar-agency">{adminUser?.role || "Painel VAMO"}</div>
+                        <div className="dash-sidebar-name">{adminUser?.name || "Administrator"}</div>
+                        <div className="dash-sidebar-agency">{adminUser?.role || "VAMO Dashboard"}</div>
                     </div>
                 </div>
 
@@ -159,14 +159,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="dash-sidebar-spacer" />
 
                 {/* Footer */}
-                <div className="dash-sidebar-section-label">CONTA</div>
+                <div className="dash-sidebar-section-label">ACCOUNT</div>
                 <Link href="/admin/configuracoes" className={`dash-sidebar-link ${isActive("/admin/configuracoes") ? "active" : ""}`}>
                     {ICONS.settings}
-                    <span>Configurações</span>
+                    <span>Settings</span>
                 </Link>
                 <button className="dash-sidebar-link dash-sidebar-logout" onClick={handleLogout}>
                     {ICONS.logout}
-                    <span>Sair</span>
+                    <span>Sign out</span>
                 </button>
             </aside>
 

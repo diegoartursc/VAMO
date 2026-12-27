@@ -76,20 +76,20 @@ function getCreatorNav() {
     return [
         {
             label: "MENU",
-            items: [{ href: "/dashboard", label: "Visão Geral", icon: ICONS.home }],
+            items: [{ href: "/dashboard", label: "Overview", icon: ICONS.home }],
         },
         {
-            label: "ROTEIROS",
+            label: "ITINERARIES",
             items: [
-                { href: "/dashboard/roteiros", label: "Meus Roteiros", icon: ICONS.map },
-                { href: "/dashboard/roteiro/new", label: "Novo Roteiro", icon: ICONS.plusCircle },
+                { href: "/dashboard/roteiros", label: "My Itineraries", icon: ICONS.map },
+                { href: "/dashboard/roteiro/new", label: "New Itinerary", icon: ICONS.plusCircle },
             ],
         },
         {
-            label: "NEGÓCIOS",
+            label: "BUSINESS",
             items: [
-                { href: "/dashboard/vendas", label: "Minhas Vendas", icon: ICONS.shoppingBag },
-                { href: "/dashboard/comentarios", label: "Comentários", icon: ICONS.messageCircle },
+                { href: "/dashboard/vendas", label: "My Sales", icon: ICONS.shoppingBag },
+                { href: "/dashboard/comentarios", label: "Comments", icon: ICONS.messageCircle },
             ],
         },
     ];
@@ -135,13 +135,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     // Always use creator nav (roteiros-first model)
     const navSections = getCreatorNav();
-    const badge = "Roteirista";
+    const badge = "Creator";
     const userName = sessionLoading
         ? "..."
-        : (sessionUserName(session) ?? "Convidado");
+        : (sessionUserName(session) ?? "Guest");
     const subtitle = sessionLoading
         ? "..."
-        : (isTravelerSession(session) && session.role === 'CREATOR' ? "Criador de Roteiros" : "Conta");
+        : (isTravelerSession(session) && session.role === 'CREATOR' ? "Itinerary Creator" : "Account");
 
     return (
         <div className="dash-shell" data-theme="creator">
@@ -187,23 +187,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <div className="dash-sidebar-spacer" />
 
                 {/* Footer */}
-                <div className="dash-sidebar-section-label">CONTA</div>
+                <div className="dash-sidebar-section-label">ACCOUNT</div>
 
                 <Link href="/perfil" className="dash-sidebar-link">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M19 12H5 M12 19l-7-7 7-7" />
                     </svg>
-                    <span>Voltar ao perfil</span>
+                    <span>Back to profile</span>
                 </Link>
 
                 <Link href="/dashboard/configuracoes" className={`dash-sidebar-link ${isActive("/dashboard/configuracoes") ? "active" : ""}`}>
                     {ICONS.settings}
-                    <span>Configurações</span>
+                    <span>Settings</span>
                 </Link>
 
                 <button className="dash-sidebar-link dash-sidebar-logout" onClick={logout}>
                     {ICONS.logout}
-                    <span>Sair</span>
+                    <span>Sign out</span>
                 </button>
             </aside>
 

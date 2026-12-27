@@ -65,13 +65,13 @@ export default function BudgetSummaryCard({
 
     let mainText: string;
     if (noData) {
-        mainText = "Este roteiro não possui referência de custos detalhada. Você ainda poderá visualizar o passo a passo, dicas, locais e recomendações do criador.";
+        mainText = "This itinerary has no detailed cost reference. You can still see the daily plan, tips, places and creator recommendations.";
     } else if (summary.confidenceLevel === "verified") {
-        mainText = `Referência de custo com comprovantes analisados pela VAMO: ${formatMoney(summary.totalInformed, summary.currency)}`;
+        mainText = `Cost reference with proof reviewed by VAMO: ${formatMoney(summary.totalInformed, summary.currency)}`;
     } else if (summary.itemsWithProof > 0) {
-        mainText = `Referência de custo informada pelo criador: cerca de ${formatMoney(summary.totalInformed, summary.currency)}`;
+        mainText = `Creator-provided cost reference: about ${formatMoney(summary.totalInformed, summary.currency)}`;
     } else {
-        mainText = `Orçamento estimado pelo criador: cerca de ${formatMoney(summary.totalInformed, summary.currency)}`;
+        mainText = `Creator-estimated budget: about ${formatMoney(summary.totalInformed, summary.currency)}`;
     }
 
     const warning = variant === "purchased"
@@ -110,7 +110,7 @@ export default function BudgetSummaryCard({
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "#0F172A" }}>
-                        Referência de custos da viagem
+                        Trip cost reference
                     </div>
                     <div style={{ marginTop: 4 }}>
                         <span
@@ -135,15 +135,15 @@ export default function BudgetSummaryCard({
             {!noData && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 2 }}>
                     {summary.verifiedPercentage > 0 && (
-                        <Stat value={`${summary.verifiedPercentage}%`} label="comprovado" tone="success" />
+                        <Stat value={`${summary.verifiedPercentage}%`} label="verified" tone="success" />
                     )}
                     {summary.estimatedPercentage > 0 && (
-                        <Stat value={`${summary.estimatedPercentage}%`} label="estimado" tone="info" />
+                        <Stat value={`${summary.estimatedPercentage}%`} label="estimated" tone="info" />
                     )}
                     {summary.notInformedItemsCount > 0 && (
                         <Stat
                             value={`${summary.notInformedItemsCount}`}
-                            label={summary.notInformedItemsCount === 1 ? "item sem valor" : "itens sem valor"}
+                            label={summary.notInformedItemsCount === 1 ? "item with no amount" : "items with no amount"}
                             tone="muted"
                         />
                     )}
@@ -153,8 +153,8 @@ export default function BudgetSummaryCard({
             {summary.itemsApprovedByVamo > 0 && (
                 <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#22C55E", fontSize: 11, fontWeight: 600 }}>
                     <span aria-hidden>🛡️</span>
-                    Comprovantes aprovados pela VAMO em {summary.itemsApprovedByVamo}
-                    {summary.itemsApprovedByVamo === 1 ? " item" : " itens"}
+                    Proof approved by VAMO for {summary.itemsApprovedByVamo}
+                    {summary.itemsApprovedByVamo === 1 ? " item" : " items"}
                 </div>
             )}
 

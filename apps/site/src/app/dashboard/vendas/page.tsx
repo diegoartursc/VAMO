@@ -59,9 +59,9 @@ export default function VendasListPage() {
             // Refresh list
             await fetchSales();
             handleCloseModal();
-            alert("Documentos salvos com sucesso!");
+            alert("Documents saved!");
         } catch (error) {
-            alert("Erro ao salvar documentos.");
+            alert("Unable to save documents.");
         } finally {
             setUploading(false);
         }
@@ -70,7 +70,7 @@ export default function VendasListPage() {
     return (
         <div>
             <div className="roteiros-header">
-                <h1 className="section-title">Minhas Vendas</h1>
+                <h1 className="section-title">My Sales</h1>
             </div>
 
             {loading ? (
@@ -84,21 +84,21 @@ export default function VendasListPage() {
                     <div className="empty-icon">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
                     </div>
-                    <h3>Nenhuma venda registrada</h3>
-                    <p>Suas vendas aprovadas aparecerão aqui para você gerenciar vouchers e passagens.</p>
+                    <h3>No sales recorded</h3>
+                    <p>Approved sales will appear here so you can manage vouchers and tickets.</p>
                 </div>
             ) : (
                 <div className="roteiros-table-wrap">
                     <table className="roteiros-table">
                         <thead>
                             <tr>
-                                <th>Data da Compra</th>
-                                <th>Viajante</th>
-                                <th>Pacote</th>
-                                <th>Saída</th>
+                                <th>Purchase Date</th>
+                                <th>Traveler</th>
+                                <th>Package</th>
+                                <th>Departure</th>
                                 <th>Status</th>
-                                <th>Documentos</th>
-                                <th>Ações</th>
+                                <th>Documents</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -106,9 +106,9 @@ export default function VendasListPage() {
                                 const isReady = sale.voucherUrl || sale.eticketUrl;
                                 return (
                                     <tr key={sale.id}>
-                                        <td>{new Date(sale.createdAt).toLocaleDateString("en-US")}</td>
+                                        <td>{new Date(sale.createdAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}</td>
                                         <td>
-                                            <div style={{ fontWeight: 600 }}>{sale.contactName || sale.traveler?.name || "Viajante"}</div>
+                                            <div style={{ fontWeight: 600 }}>{sale.contactName || sale.traveler?.name || "Traveler"}</div>
                                             <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{sale.contactEmail || sale.traveler?.email}</div>
                                         </td>
                                         <td>
@@ -118,25 +118,25 @@ export default function VendasListPage() {
                                         </td>
                                         <td>
                                             {sale.departure?.startDate
-                                                ? new Date(sale.departure.startDate + 'T12:00:00').toLocaleDateString("en-US")
+                                                ? new Date(sale.departure.startDate + 'T12:00:00').toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })
                                                 : "—"}
                                         </td>
                                         <td>
                                             <span className={`status-badge active`}>
-                                                Confirmada
+                                                Confirmed
                                             </span>
                                         </td>
                                         <td>
                                             {isReady ? (
-                                                <span style={{ color: "var(--success)", fontSize: 13, fontWeight: 600 }}>✅ Anexados</span>
+                                                <span style={{ color: "var(--success)", fontSize: 13, fontWeight: 600 }}>✅ Attached</span>
                                             ) : (
-                                                <span style={{ color: "var(--warning)", fontSize: 13, fontWeight: 600 }}>⚠️ Pendentes</span>
+                                                <span style={{ color: "var(--warning)", fontSize: 13, fontWeight: 600 }}>⚠️ Pending</span>
                                             )}
                                         </td>
                                         <td>
                                             <div className="action-btns">
                                                 <button className="btn-sm" onClick={() => handleOpenModal(sale)}>
-                                                    Anexar Docs
+                                                    Attach Docs
                                                 </button>
                                             </div>
                                         </td>
@@ -169,15 +169,15 @@ export default function VendasListPage() {
                         boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.3)"
                     }}>
                         <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, color: "var(--text-primary)" }}>
-                            Anexar Documentos da Viagem
+                            Attach Trip Documents
                         </h2>
                         <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 20 }}>
-                            Viagem: {selectedSale.package?.title}
+                            Trip: {selectedSale.package?.title}
                         </p>
 
                         <div className="editor-row" style={{ display: "block", marginBottom: 16 }}>
                             <div className="editor-field">
-                                <label>Link do Voucher / Confirmação</label>
+                                <label>Voucher / Confirmation Link</label>
                                 <input
                                     type="text"
                                     value={voucherUrl}
@@ -185,13 +185,13 @@ export default function VendasListPage() {
                                     placeholder="https://sua-agencia.com/voucher.pdf"
                                     className="editor-input"
                                 />
-                                <span className="editor-field-hint" style={{ fontSize: 12 }}>Link para o PDF do voucher do hotel/passeios.</span>
+                                <span className="editor-field-hint" style={{ fontSize: 12 }}>Link to the hotel or tour voucher PDF.</span>
                             </div>
                         </div>
 
                         <div className="editor-row" style={{ display: "block", marginBottom: 16 }}>
                             <div className="editor-field">
-                                <label>Link das Passagens Aéreas (e-ticket)</label>
+                                <label>Flight Ticket Link (e-ticket)</label>
                                 <input
                                     type="text"
                                     value={eticketUrl}
@@ -199,17 +199,17 @@ export default function VendasListPage() {
                                     placeholder="https://cia-aerea.com/eticket.pdf"
                                     className="editor-input"
                                 />
-                                <span className="editor-field-hint" style={{ fontSize: 12 }}>Link para o PDF das passagens aéreas.</span>
+                                <span className="editor-field-hint" style={{ fontSize: 12 }}>Link to the flight ticket PDF.</span>
                             </div>
                         </div>
 
                         <div className="editor-row" style={{ display: "block", marginBottom: 24 }}>
                             <div className="editor-field">
-                                <label>Mensagem para o Viajante (Opcional)</label>
+                                <label>Message to Traveler (Optional)</label>
                                 <textarea
                                     value={autoMessage}
                                     onChange={e => setAutoMessage(e.target.value)}
-                                    placeholder="Olá! Estamos ansiosos para a sua viagem. Aqui estão os detalhes..."
+                                    placeholder="Hi! We're looking forward to your trip. Here are the details..."
                                     className="editor-input"
                                     rows={3}
                                 />
@@ -223,7 +223,7 @@ export default function VendasListPage() {
                                 disabled={uploading}
                                 style={{ background: "transparent", color: "var(--text-secondary)" }}
                             >
-                                Cancelar
+                                Cancel
                             </button>
                             <button
                                 className="btn-primary"
@@ -231,7 +231,7 @@ export default function VendasListPage() {
                                 disabled={uploading}
                                 style={{ padding: "8px 20px" }}
                             >
-                                {uploading ? "Salvando..." : "Salvar Documentos"}
+                                {uploading ? "Saving..." : "Save Documents"}
                             </button>
                         </div>
                     </div>

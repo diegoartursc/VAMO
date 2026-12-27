@@ -15,7 +15,7 @@ const muted: React.CSSProperties = { fontSize: "13px", color: "#5A6B8C", lineHei
 const row: React.CSSProperties = { padding: "10px 0", borderBottom: "1px solid #F0F2F5" };
 
 const asArray = (v: any): any[] => (Array.isArray(v) ? v.filter(Boolean) : []);
-const fmtDate = (v?: string) => (v ? new Date(v).toLocaleDateString("en-US") : "");
+const fmtDate = (v?: string) => (v ? new Date(v).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }) : "");
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
     if (count === 0) return null;
@@ -44,7 +44,7 @@ function DetailContent() {
             if (!res.ok) throw new Error(body?.error || `Erro ${res.status}`);
             setIt(body.itinerary ?? body);
         } catch (e: any) {
-            setError(e?.message || "Não foi possível carregar o roteiro.");
+            setError(e?.message || "Unable to load itinerary.");
         }
     }, [id, getToken]);
 
@@ -60,22 +60,22 @@ function DetailContent() {
                 body: JSON.stringify(modal.type === "reject" ? { note } : {}),
             });
             const body = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(body?.error || "Erro ao executar ação");
-            showToast(modal.type === "approve" ? "Aprovado! O roteirista recebeu um e-mail." : "Rejeitado. O motivo foi enviado ao roteirista.", "success");
+            if (!res.ok) throw new Error(body?.error || "Unable to complete action");
+            showToast(modal.type === "approve" ? "Approved! The creator received an email." : "Rejected. The reason was sent to the creator.", "success");
             setModal(null);
             await load();
         } catch (e: any) {
-            showToast(e?.message || "Erro ao executar ação", "error");
+            showToast(e?.message || "Unable to complete action", "error");
         } finally { setActing(false); }
     };
 
     if (error) return (
         <div className="dash-container">
-            <Link href="/admin/roteiros" style={{ color: "#1FA89F", fontWeight: 700, textDecoration: "none" }}>← Roteiros</Link>
+            <Link href="/admin/roteiros" style={{ color: "#1FA89F", fontWeight: 700, textDecoration: "none" }}>← Itineraries</Link>
             <div style={{ ...box, marginTop: 16, color: "#DC2626", fontWeight: 600 }}>{error}</div>
         </div>
     );
-    if (!it) return <div className="dash-container"><div style={muted}>Carregando roteiro…</div></div>;
+    if (!it) return <div className="dash-container"><div style={muted}>Loading itinerary…</div></div>;
 
     const status = it.status as Status;
     const isPending = status === "PENDING_REVIEW";
@@ -93,7 +93,7 @@ function DetailContent() {
 
     return (
         <div className="dash-container" style={{ maxWidth: 980 }}>
-            <Link href="/admin/roteiros" style={{ color: "#1FA89F", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>← Roteiros</Link>
+            <Link href="/admin/roteiros" style={{ color: "#1FA89F", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>← Itineraries</Link>
 
             <div style={{ ...box, marginTop: 14, display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: 260 }}>
@@ -101,35 +101,35 @@ function DetailContent() {
                     <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1A3263", margin: "10px 0 6px" }}>{it.title}</h1>
                     {it.subtitle && <div style={{ ...muted, marginBottom: 6 }}>{it.subtitle}</div>}
                     <div style={muted}>
-                        {it.destination}, {it.country} · {it.duration} dias · <b style={{ color: "#1FA89F" }}>{it.currency || BASE_CURRENCY} {Number(it.price || 0).toFixed(2)}</b>
+                        {it.destination}, {it.country} · {it.duration} days · <b style={{ color: "#1FA89F" }}>{it.currency || BASE_CURRENCY} {Number(it.price || 0).toFixed(2)}</b>
                     </div>
                     <div style={{ ...muted, marginTop: 4 }}>
-                        Roteirista: <b>{it.creator?.traveler?.name}</b> ({it.creator?.traveler?.email}) · enviado em {fmtDate(it.updatedAt || it.createdAt)}
+                        Creator: <b>{it.creator?.traveler?.name}</b> ({it.creator?.traveler?.email}) · submitted on {fmtDate(it.updatedAt || it.createdAt)}
                     </div>
                     {it.qualityScore != null && (
-                        <button onClick={() => setScoreOpen(true)} style={{ marginTop: 6, border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: 13, fontWeight: 700, color: "#1FA89F", textDecoration: "underline dotted" }}>Score de qualidade: {it.qualityScore}% ⓘ</button>
+                        <button onClick={() => setScoreOpen(true)} style={{ marginTop: 6, border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: 13, fontWeight: 700, color: "#1FA89F", textDecoration: "underline dotted" }}>Quality score: {it.qualityScore}% ⓘ</button>
                     )}
-                    {asArray(it.categories).length > 0 && <div style={{ ...muted, marginTop: 4 }}>Categorias: {asArray(it.categories).join(", ")}</div>}
-                    {it.approvalNote && <div style={{ marginTop: 8, fontSize: 13, color: "#DC2626" }}>Motivo da última rejeição: {it.approvalNote}</div>}
+                    {asArray(it.categories).length > 0 && <div style={{ ...muted, marginTop: 4 }}>Categories: {asArray(it.categories).join(", ")}</div>}
+                    {it.approvalNote && <div style={{ marginTop: 8, fontSize: 13, color: "#DC2626" }}>Last rejection reason: {it.approvalNote}</div>}
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     {it.travelProofUrl
-                        ? <a href={it.travelProofUrl} onClick={e => openPrivateDoc(e, it.travelProofUrl)} target="_blank" rel="noopener noreferrer" style={btn("#fff", "#1A3263", "#E2E8F0")}>📎 Comprovante de viagem</a>
-                        : <span style={{ fontSize: 12, color: "#DC2626", fontWeight: 700, alignSelf: "center" }}>⚠️ Sem comprovante de viagem</span>}
-                    <button onClick={() => setProofsOpen(true)} style={btn("rgba(40,201,191,0.08)", "#1FA89F", "rgba(40,201,191,0.25)")}>🛡️ Comprovantes de custo</button>
+                        ? <a href={it.travelProofUrl} onClick={e => openPrivateDoc(e, it.travelProofUrl)} target="_blank" rel="noopener noreferrer" style={btn("#fff", "#1A3263", "#E2E8F0")}>📎 Proof of travel</a>
+                        : <span style={{ fontSize: 12, color: "#DC2626", fontWeight: 700, alignSelf: "center" }}>⚠️ No proof of travel</span>}
+                    <button onClick={() => setProofsOpen(true)} style={btn("rgba(40,201,191,0.08)", "#1FA89F", "rgba(40,201,191,0.25)")}>🛡️ Cost proofs</button>
                     {isPending && <>
-                        <button onClick={() => setModal({ type: "approve", itemType: "itineraries", id, title: it.title })} style={btn("#1FA89F", "#fff", "#1FA89F")}>✓ Aprovar</button>
-                        <button onClick={() => setModal({ type: "reject", itemType: "itineraries", id, title: it.title })} style={btn("rgba(239,68,68,0.06)", "#DC2626", "rgba(239,68,68,0.25)")}>✕ Rejeitar</button>
+                        <button onClick={() => setModal({ type: "approve", itemType: "itineraries", id, title: it.title })} style={btn("#1FA89F", "#fff", "#1FA89F")}>✓ Approve</button>
+                        <button onClick={() => setModal({ type: "reject", itemType: "itineraries", id, title: it.title })} style={btn("rgba(239,68,68,0.06)", "#DC2626", "rgba(239,68,68,0.25)")}>✕ Reject</button>
                     </>}
                 </div>
             </div>
 
             {!isPending && (
                 <div style={{ ...box, background: "#F8FAFC", fontSize: 13, color: "#5A6B8C" }}>
-                    {status === "APPROVED" && "Aprovado pelo fluxo antigo, ainda não publicado. O roteirista pode publicar no Portal do Roteirista."}
-                    {status === "ACTIVE" && "Publicado: este roteiro está à venda no app."}
-                    {status === "REJECTED" && "Rejeitado. O roteirista pode corrigir e reenviar para revisão."}
-                    {!["APPROVED", "ACTIVE", "REJECTED"].includes(status) && "Este roteiro não está aguardando revisão."}
+                    {status === "APPROVED" && "Approved under the previous workflow, awaiting publication. The creator can publish it from the Creator Dashboard."}
+                    {status === "ACTIVE" && "Published: this itinerary is available for sale in the app."}
+                    {status === "REJECTED" && "Rejected. The creator can revise and resubmit it for review."}
+                    {!["APPROVED", "ACTIVE", "REJECTED"].includes(status) && "This itinerary is not pending review."}
                 </div>
             )}
 
@@ -141,7 +141,7 @@ function DetailContent() {
                 </div>
             )}
 
-            <Section title="Descrição">
+            <Section title="Description">
                 <div style={{ ...muted, whiteSpace: "pre-wrap" }}>{it.description || "—"}</div>
                 {asArray(it.highlights).length > 0 && (
                     <ul style={{ ...muted, margin: "10px 0 0", paddingLeft: 18 }}>{asArray(it.highlights).map((h: string, i: number) => <li key={i}>{h}</li>)}</ul>
@@ -149,29 +149,29 @@ function DetailContent() {
             </Section>
 
             {hasFlight && (
-                <Section title="Voo">
-                    {[["Ida", out], ["Volta", ret]].map(([label, leg]: any) => leg?.originCity ? (
+                <Section title="Flight">
+                    {[["Outbound", out], ["Return", ret]].map(([label, leg]: any) => leg?.originCity ? (
                         <div key={label} style={row}><b style={{ color: "#1A3263" }}>{label}:</b> <span style={muted}>{leg.originCity} → {leg.destinationCity || "—"} · {fmtDate(leg.departureDate)}{leg.airline ? ` · ${leg.airline}` : ""}</span></div>
                     ) : null)}
                 </Section>
             )}
 
-            <Section title="Hospedagem" count={accommodations.length}>
+            <Section title="Accommodation" count={accommodations.length}>
                 {accommodations.map((a: any, i: number) => (
                     <div key={i} style={row}><b style={{ color: "#1A3263" }}>{a.name}</b>{hotelStarsText(a.rating) && <span style={{ color: "#F5A623", marginLeft: 8 }}>{hotelStarsText(a.rating)}</span>}<div style={muted}>{[a.location, a.type, a.nights ? `${a.nights} noites` : ""].filter(Boolean).join(" · ")}</div>{a.description && <div style={muted}>{a.description}</div>}</div>
                 ))}
             </Section>
 
-            <Section title="Passeios e atrações" count={attractions.length}>
+            <Section title="Tours and attractions" count={attractions.length}>
                 {attractions.map((a: any, i: number) => (
                     <div key={i} style={row}><b style={{ color: "#1A3263" }}>{a.name}</b><div style={muted}>{[a.location, a.duration].filter(Boolean).join(" · ")}</div>{a.description && <div style={muted}>{a.description}</div>}</div>
                 ))}
             </Section>
 
-            <Section title="Itinerário por dia" count={days.length}>
+            <Section title="Day-by-day itinerary" count={days.length}>
                 {days.map((d: any) => (
                     <div key={d.id || d.dayNumber} style={row}>
-                        <b style={{ color: "#1A3263" }}>Dia {d.dayNumber}{d.title ? ` — ${d.title}` : ""}</b>
+                        <b style={{ color: "#1A3263" }}>Day {d.dayNumber}{d.title ? ` — ${d.title}` : ""}</b>
                         {d.description && <div style={{ ...muted, whiteSpace: "pre-wrap" }}>{d.description}</div>}
                         {asArray(d.activities).length > 0 && (
                             <ul style={{ ...muted, margin: "6px 0 0", paddingLeft: 18 }}>
@@ -182,19 +182,19 @@ function DetailContent() {
                 ))}
             </Section>
 
-            <Section title="Transporte" count={transports.length}>
-                {transports.map((t: any, i: number) => <div key={i} style={row}><div style={muted}><b style={{ color: "#1A3263" }}>{t.passTypes || "Transporte"}</b> — {t.description}</div></div>)}
+            <Section title="Transportation" count={transports.length}>
+                {transports.map((t: any, i: number) => <div key={i} style={row}><div style={muted}><b style={{ color: "#1A3263" }}>{t.passTypes || "Transportation"}</b> — {t.description}</div></div>)}
             </Section>
 
-            <Section title="Restaurantes" count={restaurants.length}>
-                {restaurants.map((r: any, i: number) => <div key={i} style={row}><b style={{ color: "#1A3263" }}>{r.name}</b><div style={muted}>{[r.cuisine, r.location].filter(Boolean).join(" · ")}{r.mapLink && <> · <a href={r.mapLink} target="_blank" rel="noopener noreferrer" style={{ color: "#1FA89F" }}>Mapa</a></>}</div></div>)}
+            <Section title="Restaurants" count={restaurants.length}>
+                {restaurants.map((r: any, i: number) => <div key={i} style={row}><b style={{ color: "#1A3263" }}>{r.name}</b><div style={muted}>{[r.cuisine, r.location].filter(Boolean).join(" · ")}{r.mapLink && <> · <a href={r.mapLink} target="_blank" rel="noopener noreferrer" style={{ color: "#1FA89F" }}>Map</a></>}</div></div>)}
             </Section>
 
-            <Section title="Dicas" count={tips.length}>
+            <Section title="Tips" count={tips.length}>
                 <ul style={{ ...muted, margin: 0, paddingLeft: 18 }}>{tips.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>
             </Section>
 
-            <Section title="Gastos extras" count={extras.length}>
+            <Section title="Extra expenses" count={extras.length}>
                 {extras.map((e: any, i: number) => <div key={i} style={row}><b style={{ color: "#1A3263" }}>{e.title}</b><div style={muted}>{[e.description, e.value ? `${e.currency || ""} ${e.value}` : ""].filter(Boolean).join(" · ")}</div></div>)}
             </Section>
 

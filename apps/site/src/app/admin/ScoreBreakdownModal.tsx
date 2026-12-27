@@ -33,7 +33,7 @@ export default function ScoreBreakdownModal({ itineraryId, storedScore, getToken
     useEffect(() => {
         fetch(`${API}/admin/itineraries/${itineraryId}`, { headers: { Authorization: `Bearer ${getToken()}` }, cache: "no-store" })
             .then(async r => { const b = await r.json().catch(() => null); if (!r.ok) throw new Error(b?.error || `Erro ${r.status}`); setBlocks(calcQualityBlocks(toScoreInput(b.itinerary ?? b))); })
-            .catch(e => setError(e?.message || "Não foi possível calcular o score."));
+            .catch(e => setError(e?.message || "Unable to calculate score."));
     }, [itineraryId, getToken]);
 
     const total = blocks ? Math.min(blocks.reduce((s, b) => s + b.earned, 0), 100) : null;
@@ -42,16 +42,16 @@ export default function ScoreBreakdownModal({ itineraryId, storedScore, getToken
         <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
             <div onClick={e => e.stopPropagation()} style={{ background: "#fff", borderRadius: 24, padding: 28, width: "100%", maxWidth: 560, maxHeight: "85vh", overflowY: "auto", boxShadow: "0 24px 60px rgba(0,0,0,0.2)" }}>
                 <div style={{ display: "flex", alignItems: "center", marginBottom: 6 }}>
-                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#1A3263", flex: 1 }}>Como o score foi calculado</h2>
-                    <button onClick={onClose} aria-label="Fechar" style={{ border: "none", background: "none", fontSize: 20, cursor: "pointer", color: "#98989D" }}>✕</button>
+                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#1A3263", flex: 1 }}>How the score was calculated</h2>
+                    <button onClick={onClose} aria-label="Close" style={{ border: "none", background: "none", fontSize: 20, cursor: "pointer", color: "#98989D" }}>✕</button>
                 </div>
                 <p style={{ margin: "0 0 16px", fontSize: 13, color: "#5A6B8C" }}>
-                    Pontuação de qualidade do conteúdo (0 a 100), pelos mesmos critérios que o roteirista vê no cadastro.
-                    {total != null && <> Total recalculado agora: <b style={{ color: "#1A3263" }}>{total}%</b>.</>}
-                    {storedScore != null && total != null && storedScore !== total && <> (Score salvo no envio: {storedScore}% — o roteiro pode ter mudado depois.)</>}
+                    Content quality score (0 to 100), based on the same criteria shown to the creator in the editor.
+                    {total != null && <> Current recalculated total: <b style={{ color: "#1A3263" }}>{total}%</b>.</>}
+                    {storedScore != null && total != null && storedScore !== total && <> (Score saved at submission: {storedScore}% — the itinerary may have changed since then.)</>}
                 </p>
                 {error && <div style={{ color: "#DC2626", fontSize: 13 }}>{error}</div>}
-                {!blocks && !error && <div style={{ color: "#5A6B8C", fontSize: 13 }}>Calculando…</div>}
+                {!blocks && !error && <div style={{ color: "#5A6B8C", fontSize: 13 }}>Calculating…</div>}
                 {blocks?.map(b => (
                     <div key={b.label} style={{ border: "1px solid #EEF1F5", borderRadius: 14, padding: "12px 14px", marginBottom: 10 }}>
                         <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>

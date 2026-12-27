@@ -317,34 +317,35 @@ export default function Home() {
               VAM<span>O</span>
             </div>
             <p className="footer-desc">
-              Roteiros de viagem criados por quem já esteve lá.
-              Descubra destinos incríveis ao redor do mundo.
+              Travel itineraries created by people who have been there.
+              Discover amazing destinations around the world.
             </p>
           </div>
           <div className="footer-column">
-            <h4>Produto</h4>
-            <a href="#como-funciona">Como funciona</a>
-            <a href="#viajantes">Para viajantes</a>
-            <Link href="/criadores">Para criadores</Link>
-            <Link href="/cadastro">Preços</Link>
+            <h4>Product</h4>
+            <a href="#como-funciona">How it works</a>
+            <a href="#viajantes">For travelers</a>
+            <Link href="/criadores">For creators</Link>
+            <Link href="/cadastro">Pricing</Link>
           </div>
           <div className="footer-column">
-            <h4>Suporte</h4>
-            <a href={`mailto:${SUPPORT_EMAIL}`}>Central de ajuda</a>
-            <a href={`mailto:${SUPPORT_EMAIL}`}>Fale conosco</a>
+            <h4>Support</h4>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>Help Center</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>Contact us</a>
             <a href="https://status.vamo.app" target="_blank" rel="noopener noreferrer">Status</a>
           </div>
           <div className="footer-column">
             <h4>Legal</h4>
-            <a href="/termos">Termos de uso</a>
-            <a href="/privacidade">Privacidade</a>
-            <a href="/privacidade">Cookies</a>
+            <a href="/termos">Terms of Use</a>
+            <a href="/privacidade">Privacy Policy</a>
+            <a href="/reembolsos">Refund Policy</a>
+            <a href="/termos-criadores">Creator Terms</a>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 VAMO. Todos os direitos reservados.</span>
+          <span>© 2026 VAMO. All rights reserved.</span>
           <span>{OPERATED_BY}</span>
-          <span>Feito com ❤️ no Brasil</span>
+          <span>Made with ❤️ in Brazil</span>
         </div>
       </footer>
     </>
