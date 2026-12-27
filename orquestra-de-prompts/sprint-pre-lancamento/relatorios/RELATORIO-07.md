@@ -85,7 +85,7 @@ Nenhuma tela de `apps/mobile` ou `apps/site`.
 
 Defeito no Zod 4: `.partial()` sobre campos com `.default()` preenche ausentes. `UpdatePackageSchema.parse({ title: 'Novo' })` devolvia também `status: 'ACTIVE'`, `featured: false`, listas vazias etc. No Zod 3 devolvia só `title`. Nenhuma rota usa esses Update schemas hoje; uma edição futura sobrescreveria dados.
 
-Correção (HEAD da branch era `6bd69ad` após `git fetch origin --prune`):
+Correção (HEAD da branch era `6bd69ad` após `git fetch origin --prune`; commit da correção: `0d259e3c2a8b22ef312982f7efa587ec55ed94fd`):
 
 - `PackageBaseSchema` / `ItineraryBaseSchema`: mesmas validações, **sem** `.default()` nos campos de primeiro nível.
 - `Create*Schema` = base + os mesmos defaults, limites e mensagens de antes.
