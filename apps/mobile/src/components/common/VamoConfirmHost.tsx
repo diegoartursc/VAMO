@@ -34,6 +34,7 @@ import {
     Pressable,
     useWindowDimensions,
     Platform,
+    Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -309,7 +310,18 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
             }}>
             <View style={styles.host}>
             {children}
-            {!nested ? dialog : null}
+            {/* Root dialog stays in a Modal so it sits above toasts and handles Android back.
+                While the terms Modal is open, the same sheet is nested inside that Modal. */}
+            {!nested ? (
+                <Modal
+                    visible={!!current}
+                    transparent
+                    animationType="none"
+                    onRequestClose={() => close(false)}
+                >
+                    {dialog}
+                </Modal>
+            ) : null}
             </View>
             </ConfirmNestContext.Provider>
         </ConfirmContext.Provider>
