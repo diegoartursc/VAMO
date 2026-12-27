@@ -37,6 +37,8 @@ export default function NotificationsCenterScreen() {
     const [markingAll, setMarkingAll] = useState(false);
     const requestIdRef = useRef(0);
     const loadingMoreRef = useRef(false);
+    const refreshingRef = useRef(false);
+    const loadingRef = useRef(false);
 
     const load = useCallback(async (nextPage: number, mode: 'replace' | 'append' | 'refresh') => {
         if (!accessToken) {
@@ -44,18 +46,30 @@ export default function NotificationsCenterScreen() {
             setUnreadCount(0);
             setLoading(false);
             setRefreshing(false);
+            loadingRef.current = false;
+            refreshingRef.current = false;
+            loadingMoreRef.current = false;
             return;
         }
         if (mode === 'append') {
-            if (loadingMoreRef.current) return;
+            if (loadingMoreRef.current || refreshingRef.current || loadingRef.current) return;
             loadingMoreRef.current = true;
             setLoadingMore(true);
         } else {
             requestIdRef.current += 1;
             loadingMoreRef.current = false;
             setLoadingMore(false);
-            if (mode === 'refresh') setRefreshing(true);
-            else setLoading(true);
+            if (mode === 'refresh') {
+                refreshingRef.current = true;
+                loadingRef.current = false;
+                setRefreshing(true);
+                setLoading(false);
+            } else {
+                loadingRef.current = true;
+                refreshingRef.current = false;
+                setLoading(true);
+                setRefreshing(false);
+            }
         }
         const requestId = requestIdRef.current;
         try {
@@ -77,8 +91,10 @@ export default function NotificationsCenterScreen() {
                 variant: 'error',
             });
         } finally {
-            if (mode === 'append') loadingMoreRef.current = false;
             if (requestId === requestIdRef.current) {
+                if (mode === 'append') loadingMoreRef.current = false;
+                if (mode === 'refresh') refreshingRef.current = false;
+                if (mode === 'replace') loadingRef.current = false;
                 setLoading(false);
                 setRefreshing(false);
                 setLoadingMore(false);
@@ -169,7 +185,7 @@ export default function NotificationsCenterScreen() {
                 contentContainerStyle={items.length === 0 ? s.emptyList : s.list}
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, 'refresh')} tintColor={theme.colors.primary} />}
                 onEndReached={() => {
-                    if (hasMore && !loadingMoreRef.current && !loading && !refreshing) {
+                    if (hasMore && !loadingMoreRef.current && !loadingRef.current && !refreshingRef.current) {
                         load(page + 1, 'append');
                     }
                 }}

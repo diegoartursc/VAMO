@@ -41,7 +41,7 @@ Confirmado no disco, na base `2855e6f`:
 ### Re-aceite de `LEGAL_VERSION`
 - Login, cadastro e `/me` expõem `termsVersion`.
 - `POST /api/auth/traveler/accept-terms` grava `LEGAL_VERSION` atual.
-- Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): overlay com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. O overlay não usa `Modal` nativo, para o diálogo de sair e o aviso de erro ficarem visíveis por cima.
+- Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): `Modal` com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. O `VamoConfirmHost` também abre em `Modal`, então a confirmação de sair e o aviso de erro ficam por cima da barreira, e a barreira cobre outros modais (busca, assistente).
 
 ## Migration gerada (offline, não aplicada)
 
@@ -109,7 +109,7 @@ Sessão na nuvem: UI real do Expo web (`localhost:8081`) com API mock local só 
 | `14-terms-signout-confirm-web.png` | 1280 | Mesma confirmação no desktop |
 | `15-home-badge-cleared-mobile.png` | 390 | Home sem badge depois de marcar tudo como lido |
 
-Inspeção: contraste ok, textos sem corte, modal sem sobrepor os botões. O anel de foco preto que cortava “Terms of Use” foi removido e a captura refeita. Depois do review, a confirmação de sair aparece na frente da barreira, e o badge da Home some ao voltar da lista.
+Inspeção: contraste ok, textos sem corte, modal sem sobrepor os botões. O anel de foco preto que cortava “Terms of Use” foi removido e a captura refeita. Depois do review, a confirmação de sair aparece na frente da barreira, o Tab fica preso no diálogo, e o badge da Home some ao voltar da lista.
 
 ## Arquivos alterados
 

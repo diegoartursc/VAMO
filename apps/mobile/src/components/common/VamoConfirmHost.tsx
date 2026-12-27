@@ -32,6 +32,7 @@ import {
     Animated,
     Easing,
     Pressable,
+    Modal,
     useWindowDimensions,
     Platform,
 } from 'react-native';
@@ -236,7 +237,13 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
         <ConfirmContext.Provider value={ctxValue}>
             <View style={styles.host}>
             {children}
-            {current && (
+            <Modal
+                visible={!!current}
+                transparent
+                animationType="none"
+                onRequestClose={() => close(false)}
+            >
+                {current ? (
                 <View style={[StyleSheet.absoluteFill, styles.root, isWide && styles.rootCentered]} pointerEvents="box-none">
                     <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdropOpacity }]}>
                         <Pressable
@@ -292,7 +299,8 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
                         </View>
                     </Animated.View>
                 </View>
-            )}
+                ) : null}
+            </Modal>
             </View>
         </ConfirmContext.Provider>
     );
