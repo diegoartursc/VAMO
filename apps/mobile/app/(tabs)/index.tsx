@@ -142,7 +142,7 @@ const HeroHeader = ({
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
 export default function HomeScreen() {
     const router = useRouter();
-    const { isAuthenticated, accessToken } = useAuth();
+    const { isAuthenticated, accessToken, needsTermsReaccept } = useAuth();
     const [unreadCount, setUnreadCount] = useState(0);
     const {
         applyFilters,
@@ -253,6 +253,12 @@ export default function HomeScreen() {
     useEffect(() => {
         analytics.homeViewed();
     }, []);
+
+    useEffect(() => {
+        if (!needsTermsReaccept) return;
+        setSearchModalVisible(false);
+        setDecisionAssistantVisible(false);
+    }, [needsTermsReaccept]);
 
     /**
      * Abre o roteiro registrando de qual carrossel da Home veio. Um único

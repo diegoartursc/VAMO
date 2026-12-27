@@ -15,7 +15,7 @@ import { routeFromSegments } from '../src/services/webAnalyticsEvents';
 // Visitas e cliques no painel Analytics da Vercel (só no navegador).
 startWebAnalytics();
 
-/** Gate inside VamoConfirmHost. Confirm uses its own Modal, so it stacks above the terms Modal. */
+/** Gate inside VamoConfirmHost. The confirm sheet renders inside the terms Modal. */
 function TermsReacceptHost() {
     const { accessToken, logout, needsTermsReaccept, markTermsAccepted } = useAuth();
     return (

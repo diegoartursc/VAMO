@@ -32,7 +32,6 @@ import {
     Animated,
     Easing,
     Pressable,
-    Modal,
     useWindowDimensions,
     Platform,
 } from 'react-native';
@@ -142,6 +141,14 @@ function resolveIcon(req: Request, variant: Variant): string {
 
 const ConfirmContext = createContext<{ confirm: (o: ConfirmOptions) => Promise<boolean> } | null>(null);
 
+/** When the terms Modal is open, the confirm sheet renders inside that Modal. */
+export const ConfirmNestContext = createContext<{
+    dialog: React.ReactNode;
+    dialogOpen: boolean;
+    setNested: (nested: boolean) => void;
+    dismissDialog: () => void;
+} | null>(null);
+
 /** Hook opcional — mesma função imperativa de `utils/confirm`, via contexto. */
 export function useVamoConfirm() {
     const ctx = useContext(ConfirmContext);
@@ -154,6 +161,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     const isWide = width >= 600;
 
     const [current, setCurrent] = useState<Request | null>(null);
+    const [nested, setNested] = useState(false);
     const queueRef = useRef<Request[]>([]);
     const anim = useRef(new Animated.Value(0)).current;
 
@@ -233,17 +241,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     const sheetTranslate = anim.interpolate({ inputRange: [0, 1], outputRange: [isWide ? 16 : 40, 0] });
     const sheetScale = anim.interpolate({ inputRange: [0, 1], outputRange: [isWide ? 0.96 : 1, 1] });
 
-    return (
-        <ConfirmContext.Provider value={ctxValue}>
-            <View style={styles.host}>
-            {children}
-            <Modal
-                visible={!!current}
-                transparent
-                animationType="none"
-                onRequestClose={() => close(false)}
-            >
-                {current ? (
+    const dialog = current ? (
                 <View style={[StyleSheet.absoluteFill, styles.root, isWide && styles.rootCentered]} pointerEvents="box-none">
                     <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdropOpacity }]}>
                         <Pressable
@@ -299,9 +297,21 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
                         </View>
                     </Animated.View>
                 </View>
-                ) : null}
-            </Modal>
+    ) : null;
+
+    return (
+        <ConfirmContext.Provider value={ctxValue}>
+            <ConfirmNestContext.Provider value={{
+                dialog,
+                dialogOpen: !!current,
+                setNested,
+                dismissDialog: () => close(false),
+            }}>
+            <View style={styles.host}>
+            {children}
+            {!nested ? dialog : null}
             </View>
+            </ConfirmNestContext.Provider>
         </ConfirmContext.Provider>
     );
 }

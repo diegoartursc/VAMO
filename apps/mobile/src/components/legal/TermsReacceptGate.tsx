@@ -2,10 +2,12 @@
  * Barreira de re-aceite quando LEGAL_VERSION mudou.
  * Cobre o app inteiro, inclusive o checkout. Sem Alert.alert.
  * Modal nativo: fica acima de outros modais e prende o foco no web.
- * confirm()/notify() usam o Modal do VamoConfirmHost, então aparecem por cima.
+ * confirm()/notify() desenham dentro deste Modal, porque no iOS um segundo
+ * Modal irmão não aparece por cima do que já está aberto.
  */
-import React, { useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { ConfirmNestContext } from '../common/VamoConfirmHost';
 import { usePathname, useRouter } from 'expo-router';
 import { LEGAL_VERSION, LEGAL_LAST_UPDATED } from '@vamo/shared/legal';
 import { theme } from '../../theme/theme';
@@ -30,6 +32,15 @@ export function TermsReacceptGate({
     const [saving, setSaving] = useState(false);
     const decliningRef = useRef(false);
     const readingLegal = typeof pathname === 'string' && pathname.startsWith('/legal');
+    const showing = visible && !readingLegal;
+    const nest = useContext(ConfirmNestContext);
+    const setNested = nest?.setNested;
+
+    useEffect(() => {
+        if (!showing || !setNested) return;
+        setNested(true);
+        return () => setNested(false);
+    }, [showing, setNested]);
 
     const openDoc = (doc: 'terms' | 'privacy' | 'refunds') => {
         router.push({ pathname: '/legal/[doc]', params: { doc } });
@@ -70,7 +81,15 @@ export function TermsReacceptGate({
     };
 
     return (
-        <Modal visible={visible && !readingLegal} animationType="fade" transparent onRequestClose={decline}>
+        <Modal
+            visible={showing}
+            animationType="fade"
+            transparent
+            onRequestClose={() => {
+                if (nest?.dialogOpen) nest.dismissDialog();
+                else void decline();
+            }}
+        >
             <View style={s.backdrop}>
                 <View style={s.card} accessibilityViewIsModal>
                     <Text style={s.kicker}>Updated {LEGAL_LAST_UPDATED}</Text>
@@ -106,6 +125,7 @@ export function TermsReacceptGate({
                     />
                 </View>
             </View>
+            {nest?.dialog}
         </Modal>
     );
 }

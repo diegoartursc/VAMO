@@ -41,7 +41,7 @@ Confirmado no disco, na base `2855e6f`:
 ### Re-aceite de `LEGAL_VERSION`
 - Login, cadastro e `/me` expõem `termsVersion`.
 - `POST /api/auth/traveler/accept-terms` grava `LEGAL_VERSION` atual.
-- Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): `Modal` com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. O `VamoConfirmHost` também abre em `Modal`, então a confirmação de sair e o aviso de erro ficam por cima da barreira, e a barreira cobre outros modais (busca, assistente).
+- Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): `Modal` com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. A confirmação de sair e o aviso de erro desenham dentro do próprio Modal da barreira, para funcionarem no iOS, onde um segundo Modal irmão não sobe por cima do que já está aberto. A Home fecha busca e assistente quando a barreira aparece.
 
 ## Migration gerada (offline, não aplicada)
 
