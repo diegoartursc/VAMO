@@ -32,7 +32,7 @@ const travelerRegisterSchema = z.object({
     cpf: z.string().optional(),
     phone: z.string().optional(),
     // Aceite obrigatório dos Termos de Uso, Privacidade e Reembolso (a versão gravada é a do servidor).
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'You must accept the Terms of Use, Privacy Policy and Refund Policy to create an account.' }) }),
+    acceptTerms: z.literal(true, { error: 'You must accept the Terms of Use, Privacy Policy and Refund Policy to create an account.' }),
 });
 
 const travelerLoginSchema = z.object({
@@ -159,7 +159,7 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
         if (error instanceof z.ZodError) {
             return res.status(422).json({
                 error: 'Validation failed',
-                details: error.flatten().fieldErrors,
+                details: z.flattenError(error).fieldErrors,
             });
         }
         console.error('Traveler register error:', error);
@@ -228,7 +228,7 @@ router.post('/login', loginLimiterPerAccount, loginLimiter, async (req: Request,
         if (error instanceof z.ZodError) {
             return res.status(422).json({
                 error: 'Validation failed',
-                details: error.flatten().fieldErrors,
+                details: z.flattenError(error).fieldErrors,
             });
         }
         console.error('Traveler login error:', error);
@@ -463,7 +463,7 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req: Request, res:
 router.post('/reset-password', resetPasswordLimiter, async (req: Request, res: Response) => {
     const parsed = resetPasswordSchema.safeParse(req.body);
     if (!parsed.success) {
-        const fields = parsed.error.flatten().fieldErrors;
+        const fields = z.flattenError(parsed.error).fieldErrors;
         if (fields.password) {
             return res.status(422).json({ error: 'Your password must be at least 6 characters.' });
         }
@@ -748,7 +748,7 @@ router.patch('/me', async (req: Request, res: Response) => {
         if (error instanceof z.ZodError) {
             return res.status(422).json({
                 error: 'Validation failed',
-                details: error.flatten().fieldErrors,
+                details: z.flattenError(error).fieldErrors,
             });
         }
         console.error('[traveler-auth.patch.me] error', error);

@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { z } from 'zod';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { createAuditMiddleware } from '../middleware/audit';
 import prisma from '../lib/prisma';
@@ -342,7 +343,7 @@ router.post('/', authMiddleware, createAuditMiddleware('CREATE'), async (req: Au
         if (!parsed.success) {
             res.status(422).json({
                 error: 'Validation failed',
-                details: parsed.error.flatten().fieldErrors
+                details: z.flattenError(parsed.error).fieldErrors
             });
             return;
         }
