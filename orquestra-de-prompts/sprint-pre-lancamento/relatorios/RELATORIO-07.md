@@ -4,7 +4,7 @@
 - **Motor:** Grok Build (`Grok High` pedido; esta sessão rodou em Grok 4.6)
 - **Branch:** `grok/sprint1-07-zod4-deps`
 - **Base:** `origin/integracao/sprint-pre-lancamento` @ `2b830272e3cc4f7a1968e1c8bd966cf78eb4c63a` (confirmado no remoto após `git fetch origin --prune`; contém RELATORIO-01…06)
-- **Commit:** preenchido após o commit desta entrega
+- **Commit:** `0cd8bd9d248eb5d62fce71d41a88dea02e55ce8b` (`feat(backend): migrate Zod 3 to 4.6.7 and triage Expo deps`)
 - **Merge na `main`:** não
 - **Publicação / deploy:** não
 - **Upgrade do Next.js:** não (só documentado)
