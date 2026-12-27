@@ -4,7 +4,7 @@
 - **Motor:** Grok Build (`Grok High` pedido; esta sessão rodou em Grok 4.6)
 - **Branch:** `grok/sprint1-07b-next-seguranca`
 - **Base:** `origin/grok/sprint1-07-zod4-deps` @ `6bd69ad44b79625c1d2a044e858046dc8f83b3fe` (não a integração, para herdar o `package-lock.json` do Zod 4 sem conflito)
-- **Commit:** *(preenchido no commit seguinte)*
+- **Commit:** `d801fa519a6292106bc267e4ba11fb63a264145b` (`chore(site): bump Next.js from 16.4.3 to 16.5.3`)
 - **Merge na `main`:** não
 - **Publicação / deploy:** não
 - **`npm audit fix --force`:** não executado
