@@ -1,0 +1,9 @@
+{
+  "cluster": "disposable-local-only",
+  "version": "postgres (PostgreSQL) 17.10",
+  "migrations": 23,
+  "schema_drift_exit_code": 0,
+  "integration_exit_code": 0,
+  "stopped": true,
+  "temporary_cluster_removed": true
+}

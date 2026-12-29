@@ -297,7 +297,7 @@ async function safeParseBody(res: Response): Promise<any> {
 function rateLimitMessage(res: Response | null): string | null {
     if (!res) return null;
     if (res.status === 429) {
-        return 'O servidor está limitando muitas tentativas. Aguarde 1–2 minutos e tente novamente.';
+        return 'Too many attempts. Please wait a minute or two and try again.';
     }
     return null;
 }
@@ -313,7 +313,7 @@ async function doLogin(email: string, password: string): Promise<TravelerSession
         });
     } catch (err) {
         console.error('[auth.login] traveler request failed:', err);
-        throw new Error('Não foi possível contatar o servidor. Verifique se o backend está rodando.');
+        throw new Error('We couldn\'t reach the server. Please try again in a moment.');
     }
 
     // Tratamento explícito de rate-limit antes de tentar fallback
@@ -350,7 +350,7 @@ async function doLogin(email: string, password: string): Promise<TravelerSession
         });
     } catch (err) {
         console.error('[auth.login] agency request failed:', err);
-        throw new Error('Não foi possível contatar o servidor. Verifique se o backend está rodando.');
+        throw new Error('We couldn\'t reach the server. Please try again in a moment.');
     }
 
     const agencyRateLimitMsg = rateLimitMessage(agencyResp);
@@ -368,7 +368,7 @@ async function doLogin(email: string, password: string): Promise<TravelerSession
 
     // 3. Credenciais inválidas — lança erro de verdade (sem mock!)
     const errBody = await safeParseBody(travelerResp);
-    throw new Error(errBody?.error || 'Email ou senha incorretos');
+    throw new Error(errBody?.error || 'Incorrect email or password');
 }
 
 /**
@@ -383,6 +383,8 @@ export async function register(payload: {
     employeeName: string;
     email: string;
     password: string;
+    /** Aceite explícito dos termos (checkbox). O backend recusa o cadastro sem ele. */
+    acceptTerms: boolean;
 }): Promise<TravelerSession> {
     clearAllSession();
 
@@ -398,16 +400,17 @@ export async function register(payload: {
                 profileName: payload.agencyName,
                 cpf: payload.cpf,
                 phone: payload.phone,
+                acceptTerms: payload.acceptTerms,
             }),
         });
     } catch (err) {
         console.error('[auth.register] request failed:', err);
-        throw new Error('Não foi possível contatar o servidor. Verifique se o backend está rodando.');
+        throw new Error('We couldn\'t reach the server. Please try again in a moment.');
     }
 
     if (!resp.ok) {
-        const errBody = await resp.json().catch(() => ({ error: 'Erro ao cadastrar' }));
-        throw new Error(errBody.error || 'Erro ao cadastrar');
+        const errBody = await resp.json().catch(() => ({ error: "We couldn't create your account" }));
+        throw new Error(errBody.error || "We couldn't create your account");
     }
 
     const data = await resp.json();

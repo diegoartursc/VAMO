@@ -24,6 +24,7 @@ import savedItemsRoutes from './routes/saved-items';
 import paymentRoutes, { stripeWebhookHandler } from './routes/payments';
 import shareRoutes from './routes/shares';
 import privateDocsRoutes from './routes/private-docs';
+import notificationRoutes from './routes/notifications';
 import prisma from './lib/prisma';
 import { LOCAL_UPLOADS_ROOT } from './lib/storage';
 import { clearPublicCache } from './lib/publicCache';
@@ -213,6 +214,7 @@ app.use('/api/saved-items', savedItemsRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/share', shareRoutes);
 app.use('/api/private-docs', privateDocsRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

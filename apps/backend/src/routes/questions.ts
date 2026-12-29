@@ -374,7 +374,11 @@ router.post('/:id/answer', optionalAuthMiddleware, async (req: AuthRequest, res:
                 createdAt: answer.createdAt.toISOString(),
             },
         });
-    } catch (error) {
+    } catch (error: any) {
+        // Dois envios ao mesmo tempo: o índice único do banco barra o segundo.
+        if (error?.code === 'P2002') {
+            return res.status(409).json({ error: 'This question has already been answered' });
+        }
         console.error('Error answering question:', error);
         res.status(500).json({ error: 'Failed to send answer' });
     }

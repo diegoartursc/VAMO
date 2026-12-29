@@ -9,11 +9,11 @@ import { convertHeicIfNeeded } from './heicSupport';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333/api';
 
 function friendlyUploadError(status: number, fallback?: string): string {
-    if (status === 401) return 'Sua sessão expirou. Faça login novamente.';
-    if (status === 403) return 'Você não tem permissão para enviar este arquivo.';
-    if (status === 413) return 'Esse arquivo é muito grande. Tente enviar uma versão menor.';
-    if (status === 415) return 'Esse formato não é aceito neste campo.';
-    return fallback || 'Não foi possível enviar o arquivo. Verifique sua conexão e tente novamente.';
+    if (status === 401) return 'Your session expired. Please sign in again.';
+    if (status === 403) return "You don't have permission to upload this file.";
+    if (status === 413) return 'This file is too large. Try a smaller version.';
+    if (status === 415) return "This file type isn't accepted here.";
+    return fallback || "We couldn't upload the file. Check your connection and try again.";
 }
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
@@ -47,7 +47,7 @@ export async function uploadFile(file: File): Promise<string> {
         body: fd,
     });
     if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Falha no upload' }));
+        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
         throw new Error(friendlyUploadError(res.status, err.error));
     }
     const data = await res.json();
@@ -70,7 +70,7 @@ export async function uploadPrivateDoc(file: File, purpose: 'travelProof' | 'cos
         body: fd,
     });
     if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Falha no upload' }));
+        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
         throw new Error(friendlyUploadError(res.status, err.error));
     }
     const data = await res.json();
@@ -87,7 +87,7 @@ export async function uploadFiles(files: File[]): Promise<string[]> {
         body: fd,
     });
     if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Falha no upload' }));
+        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
         throw new Error(friendlyUploadError(res.status, err.error));
     }
     const data = await res.json();

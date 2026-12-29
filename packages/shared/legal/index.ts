@@ -13,6 +13,15 @@ import { CREATOR_SHARE_PERCENT, PAYOUT_HOLD_DAYS, PLATFORM_COMMISSION_PERCENT } 
 export const LEGAL_VERSION = "2026-12-26";
 export const LEGAL_LAST_UPDATED = "December 26, 2026";
 
+/**
+ * True when the accepted version is missing or older than the current one.
+ * Versions are ISO dates, so text order is date order. A NEWER accepted version
+ * counts as accepted: an app build that lags behind must not lock the person out.
+ */
+export function needsLegalReaccept(acceptedVersion: string | null | undefined): boolean {
+    return !acceptedVersion || acceptedVersion < LEGAL_VERSION;
+}
+
 export const LEGAL_COMPANY = {
     /** Legal name of the LLC that operates VAMO, spelled exactly as registered. */
     company: "Araujos Business LLC",

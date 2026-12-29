@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OPERATED_BY, SUPPORT_EMAIL } from "@vamo/shared/legal";
+import { CREATOR_SHARE_PERCENT, PLATFORM_COMMISSION_PERCENT } from "@vamo/shared/itinerary";
 import HeroSection from "@/components/HeroSection";
 import GlobalHeader from "@/components/GlobalHeader";
 
@@ -97,27 +98,27 @@ export default function Home() {
       <div className="trust-badge">
         <div className="trust-badge-item">
           <IconVerified />
-          Roteiros verificados por especialistas
+          Itineraries reviewed before publishing
         </div>
         <div className="trust-badge-divider" />
         <div className="trust-badge-item">
           <IconMap />
-          Dicas exclusivas de quem esteve lá
+          Tips from people who have been there
         </div>
         <div className="trust-badge-divider" />
         <div className="trust-badge-item">
           <IconLock />
-          Compra 100% segura
+          Secure checkout with Stripe
         </div>
       </div>
 
       {/* ═══ COMO FUNCIONA ═══ */}
       <section className="section" id="como-funciona">
         <div className="section-header">
-          <div className="section-tag">Processo</div>
-          <h2 className="section-title">Como funciona</h2>
+          <div className="section-tag">How it works</div>
+          <h2 className="section-title">Your trip in 4 steps</h2>
           <p className="section-subtitle">
-            Do planejamento à viagem em 4 passos simples
+            From planning to traveling in 4 simple steps
           </p>
         </div>
         <div className="steps-grid">
@@ -125,25 +126,25 @@ export default function Home() {
             <div className="step-number">1</div>
             <div className="step-icon"><IconSearch /></div>
             <h3>Explore</h3>
-            <p>Navegue por roteiros detalhados criados por viajantes experientes.</p>
+            <p>Browse detailed itineraries created by experienced travelers.</p>
           </div>
           <div className="step-card">
             <div className="step-number">2</div>
             <div className="step-icon"><IconStar /></div>
-            <h3>Escolha</h3>
-            <p>Selecione o roteiro perfeito e confira todos os detalhes do itinerário.</p>
+            <h3>Choose</h3>
+            <p>Pick the itinerary that fits you and check what it includes.</p>
           </div>
           <div className="step-card">
             <div className="step-number">3</div>
             <div className="step-icon"><IconLock /></div>
-            <h3>Reserve</h3>
-            <p>Adquira o roteiro e receba acesso imediato a todo o conteúdo.</p>
+            <h3>Buy</h3>
+            <p>Buy the itinerary and get instant access to all of its content.</p>
           </div>
           <div className="step-card">
             <div className="step-number">4</div>
             <div className="step-icon"><IconPlane /></div>
-            <h3>Viaje!</h3>
-            <p>Receba todas as informações e aproveite sua aventura.</p>
+            <h3>Travel!</h3>
+            <p>Take the plan with you and enjoy your trip.</p>
           </div>
         </div>
       </section>
@@ -151,42 +152,42 @@ export default function Home() {
       {/* ═══ PARA VIAJANTES ═══ */}
       <section className="features-section" id="viajantes">
         <div className="section-header">
-          <div className="section-tag">Viajantes</div>
-          <h2 className="section-title">Por que escolher o VAMO?</h2>
+          <div className="section-tag">Travelers</div>
+          <h2 className="section-title">Why choose VAMO?</h2>
           <p className="section-subtitle">
-            Tudo que você precisa para planejar a viagem perfeita
+            What you need to plan your trip
           </p>
         </div>
         <div className="features-grid">
           <div className="feature-card">
             <div className="feature-icon teal"><IconVerified /></div>
-            <h3>Roteiros verificados</h3>
-            <p>Todos os roteiros passam por uma curadoria para garantir a melhor experiência para você.</p>
+            <h3>Reviewed itineraries</h3>
+            <p>Our team reviews every itinerary before it goes on sale.</p>
           </div>
           <div className="feature-card">
             <div className="feature-icon amber"><IconDollar /></div>
-            <h3>Dicas de especialistas</h3>
-            <p>Acesse informações privilegiadas de quem já esteve no destino e conhece cada detalhe.</p>
+            <h3>First-hand tips</h3>
+            <p>Get advice from people who visited the destination themselves.</p>
           </div>
           <div className="feature-card">
             <div className="feature-icon blue"><IconCompass /></div>
-            <h3>Roteiros exclusivos</h3>
-            <p>Acesse roteiros criados por viajantes locais com dicas que só quem já esteve lá sabe.</p>
+            <h3>Original itineraries</h3>
+            <p>Each itinerary comes from a real trip, not from a generic list.</p>
           </div>
           <div className="feature-card">
             <div className="feature-icon green"><IconShield /></div>
-            <h3>Compra segura</h3>
-            <p>Pagamentos protegidos com criptografia e política de reembolso transparente.</p>
+            <h3>Secure checkout</h3>
+            <p>Payments are processed by Stripe, with a clear refund policy.</p>
           </div>
           <div className="feature-card">
             <div className="feature-icon purple"><IconBarChart /></div>
-            <h3>Fácil planejamento</h3>
-            <p>Economize dezenas de horas de pesquisa com itinerários prontos para seguir.</p>
+            <h3>Easy planning</h3>
+            <p>Spend less time researching with a day-by-day plan ready to follow.</p>
           </div>
           <div className="feature-card">
             <div className="feature-icon pink"><IconMessageCircle /></div>
-            <h3>Suporte 24h</h3>
-            <p>Nossa equipe está sempre disponível para ajudar antes, durante e depois da viagem.</p>
+            <h3>Support by email</h3>
+            <p>Questions about a purchase? Write to our team.</p>
           </div>
         </div>
       </section>
@@ -194,71 +195,18 @@ export default function Home() {
       {/* ═══ PARA CRIADORES ═══ */}
       <section className="section" style={{ paddingBottom: 60 }}>
         <div className="creators-cta">
-          <h2>Transforme suas viagens em renda</h2>
+          <h2>Turn your trips into income</h2>
           <p>
-            Crie roteiros detalhados, compartilhe sua experiência e ganhe
-            comissão a cada venda. Sem investimento inicial.
+            Create detailed itineraries, share your experience and earn on every sale. No upfront cost.
           </p>
           <Link href="/cadastro" className="btn-white">
-            Comece a Criar Agora →
+            Start Creating →
           </Link>
           <div className="creators-benefits">
-            <div className="creator-benefit"><IconCheck /> Cadastro gratuito</div>
-            <div className="creator-benefit"><IconDollar /> 80% de cada venda</div>
-            <div className="creator-benefit"><IconTrendingUp /> Dashboard completo</div>
-            <div className="creator-benefit"><IconGlobe /> Alcance global</div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ DEPOIMENTOS ═══ */}
-      <section className="section" id="depoimentos">
-        <div className="section-header">
-          <div className="section-tag">Depoimentos</div>
-          <h2 className="section-title">O que dizem nossos viajantes</h2>
-          <p className="section-subtitle">
-            Mais de 5.000 viajantes já encontraram a viagem perfeita
-          </p>
-        </div>
-        <div className="testimonials-grid">
-          <div className="testimonial-card">
-            <div className="testimonial-stars">★★★★★</div>
-            <p className="testimonial-text">
-              &ldquo;O roteiro de Paris foi incrível! Cada detalhe pensado, desde restaurantes até transporte. Economizei horas de planejamento.&rdquo;
-            </p>
-            <div className="testimonial-author">
-              <div className="testimonial-avatar">C</div>
-              <div>
-                <div className="testimonial-name">Carlos M.</div>
-                <div className="testimonial-trip">Paris, 2026</div>
-              </div>
-            </div>
-          </div>
-          <div className="testimonial-card">
-            <div className="testimonial-stars">★★★★★</div>
-            <p className="testimonial-text">
-              &ldquo;Como criadora, já vendi mais de 500 roteiros. A plataforma é simples e o suporte é excepcional. Recomendo muito!&rdquo;
-            </p>
-            <div className="testimonial-author">
-              <div className="testimonial-avatar">A</div>
-              <div>
-                <div className="testimonial-name">Ana L.</div>
-                <div className="testimonial-trip">Criadora de roteiros</div>
-              </div>
-            </div>
-          </div>
-          <div className="testimonial-card">
-            <div className="testimonial-stars">★★★★★</div>
-            <p className="testimonial-text">
-              &ldquo;Encontrei um roteiro incrível do Japão com dicas que só quem já morou lá sabe. Viagem perfeita do início ao fim.&rdquo;
-            </p>
-            <div className="testimonial-author">
-              <div className="testimonial-avatar">R</div>
-              <div>
-                <div className="testimonial-name">Rafael S.</div>
-                <div className="testimonial-trip">Tóquio, 2026</div>
-              </div>
-            </div>
+            <div className="creator-benefit"><IconCheck /> Free sign-up</div>
+            <div className="creator-benefit"><IconDollar /> {CREATOR_SHARE_PERCENT}% of every sale</div>
+            <div className="creator-benefit"><IconTrendingUp /> Sales dashboard</div>
+            <div className="creator-benefit"><IconGlobe /> Travelers worldwide</div>
           </div>
         </div>
       </section>
@@ -266,44 +214,38 @@ export default function Home() {
       {/* ═══ FAQ ═══ */}
       <section className="section" id="faq">
         <div className="section-header">
-          <div className="section-tag">Dúvidas</div>
-          <h2 className="section-title">Perguntas frequentes</h2>
+          <div className="section-tag">Questions</div>
+          <h2 className="section-title">Frequently asked questions</h2>
         </div>
         <div className="faq-list">
           <div className="faq-item">
-            <div className="faq-question">O que é o VAMO?</div>
+            <div className="faq-question">What is VAMO?</div>
             <p className="faq-answer">
-              O VAMO é uma plataforma onde você encontra roteiros de viagem detalhados
-              criados por viajantes experientes e especialistas. Tudo em um só lugar.
+              VAMO is a marketplace where you find detailed travel itineraries created by experienced travelers.
             </p>
           </div>
           <div className="faq-item">
-            <div className="faq-question">Como funciona a compra de roteiros?</div>
+            <div className="faq-question">How does buying an itinerary work?</div>
             <p className="faq-answer">
-              Ao comprar um roteiro, você recebe acesso instantâneo a um guia completo com
-              itinerário dia a dia, hospedagens recomendadas, dicas exclusivas, mapas e muito mais.
-              É um produto digital — a viagem em si deve ser planejada separadamente.
+              You get instant access to a digital guide. Each itinerary page shows what is included, such as the day-by-day plan, places to stay and tips. It is a digital product: flights, hotels and tickets are booked separately.
             </p>
           </div>
           <div className="faq-item">
-            <div className="faq-question">Os roteiros são confiáveis?</div>
+            <div className="faq-question">Can I trust the itineraries?</div>
             <p className="faq-answer">
-              Sim! Todos os roteiros passam por um processo de curadoria antes de serem
-              publicados na plataforma. Monitoramos avaliações e garantimos a qualidade do conteúdo.
+              Our team reviews every itinerary before it is published, and only people who bought it can leave a review.
             </p>
           </div>
           <div className="faq-item">
-            <div className="faq-question">Como me torno um criador de roteiros?</div>
+            <div className="faq-question">How do I become a creator?</div>
             <p className="faq-answer">
-              Basta criar uma conta no portal de criadores, preencher suas informações e começar
-              a criar roteiros. Após revisão, seus roteiros ficam disponíveis para venda no app.
+              Create an account in the creator portal, fill in your details and start building itineraries. After our review, they go on sale in the app.
             </p>
           </div>
           <div className="faq-item">
-            <div className="faq-question">Qual a comissão para criadores?</div>
+            <div className="faq-question">How much do creators earn?</div>
             <p className="faq-answer">
-              Criadores recebem 80% do valor de cada venda e a VAMO fica com 20%. A
-              comissão da VAMO cobre a plataforma, o suporte e a divulgação do roteiro.
+              Creators receive {CREATOR_SHARE_PERCENT}% of each sale and VAMO keeps {PLATFORM_COMMISSION_PERCENT}%.
             </p>
           </div>
         </div>
@@ -332,7 +274,6 @@ export default function Home() {
             <h4>Support</h4>
             <a href={`mailto:${SUPPORT_EMAIL}`}>Help Center</a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>Contact us</a>
-            <a href="https://status.vamo.app" target="_blank" rel="noopener noreferrer">Status</a>
           </div>
           <div className="footer-column">
             <h4>Legal</h4>

@@ -7,7 +7,7 @@
  *   npx tsx scripts/cleanup-orphan-private-docs.ts --apply --older-than-hours 24
  *
  * Dry-run é o padrão. `--apply` exige flag explícita. Nunca rode `--apply`
- * contra produção (Supabase / pooler): o script recusa esses hosts.
+ * contra produção: o script só aceita banco em localhost ou 127.0.0.1.
  *
  * Referências consideradas (mesmo mapeamento de `lib/privateDocs.ts`):
  * `travelProofUrl`, `receiptUrl` e `cost.proofFiles[].url` em qualquer
@@ -16,6 +16,7 @@
  */
 import 'dotenv/config';
 import prisma from '../src/lib/prisma';
+import { isLocalDatabaseUrl } from '../src/lib/config';
 import { docIdFromRef, mapDocRefs } from '../src/lib/privateDocs';
 
 export type PrivateDocRow = {
@@ -34,9 +35,9 @@ export function parseCleanupArgs(argv: string[]) {
     return { apply, dryRun: !apply, olderThanHours };
 }
 
+/** Tudo que não é comprovadamente local conta como produção (inclusive URL ausente). */
 export function isProductionDatabaseUrl(url: string | undefined): boolean {
-    if (!url) return false;
-    return /supabase\.(co|com)|pooler\.supabase\.com/i.test(url);
+    return !url || !isLocalDatabaseUrl(url);
 }
 
 /** Ids `private-doc://` / link assinado encontrados nas fontes dadas. */
@@ -91,7 +92,7 @@ async function loadReferenceSources(): Promise<unknown[]> {
 async function main() {
     const { apply, olderThanHours } = parseCleanupArgs(process.argv);
     if (apply && isProductionDatabaseUrl(process.env.DATABASE_URL)) {
-        throw new Error('Recusado: --apply não roda contra produção (Supabase). Use dry-run.');
+        throw new Error('Recusado: --apply só roda em banco local. Use dry-run.');
     }
     const cutoff = new Date(Date.now() - olderThanHours * 60 * 60 * 1000);
     const referenced = collectReferencedDocIds(await loadReferenceSources());

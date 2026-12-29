@@ -590,6 +590,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: theme.colors.text.primary,
         flex: 1,
+        flexWrap: 'wrap',
     },
     responseDate: {
         fontSize: 11,
@@ -597,7 +598,7 @@ const styles = StyleSheet.create({
     },
     responseText: {
         fontSize: 13,
-        color: theme.colors.text.secondary,
+        color: theme.colors.text.primary,
         lineHeight: 19,
     },
 

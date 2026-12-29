@@ -4,9 +4,9 @@ import "./editor-ux.css";
 
 
 export const metadata: Metadata = {
-  title: "VAMO — Sua plataforma de viagens",
-  description: "Descubra roteiros de viagem detalhados criados por viajantes experientes. Planeje sua próxima aventura com quem já esteve lá.",
-  keywords: "viagem, roteiros, turismo, itinerários, criadores, VAMO",
+  title: "VAMO — Travel itineraries by real travelers",
+  description: "Detailed travel itineraries created by people who have been there. Plan your next trip with real experience.",
+  keywords: "travel, itineraries, trip planning, creators, VAMO",
 };
 
 export default function RootLayout({

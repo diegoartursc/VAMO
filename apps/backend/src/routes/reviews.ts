@@ -1,10 +1,15 @@
 import { Request, Response } from 'express';
+import { z } from 'zod';
 import { Router } from '../lib/router';
 import { ACTIVE_SALE_WHERE } from '../lib/money';
 import prisma from '../lib/prisma';
 import { optionalAuthMiddleware, AuthRequest } from '../middleware/auth';
 import { travelerAuthMiddleware, TravelerAuthRequest } from '../middleware/traveler-auth';
-import { sendNewReviewEmail, sendReviewReportedEmail } from '../lib/mailer';
+import { sendNewReviewEmail, sendReviewReportedEmail, sendReviewResponseEmail } from '../lib/mailer';
+
+const reviewReplySchema = z.object({
+    text: z.string().trim().min(1, 'Write a reply before sending.').max(2000, 'Keep the reply under 2000 characters.'),
+});
 
 const router = Router();
 
@@ -231,9 +236,114 @@ router.post('/', optionalAuthMiddleware, async (req: AuthRequest, res: Response)
         }
 
         res.status(201).json({ review: { id: review.id, itineraryId, rating: review.rating, comment: review.comment, photos: photoUrls } });
-    } catch (error) {
+    } catch (error: any) {
+        // Dois envios ao mesmo tempo: o índice único do banco barra o segundo.
+        if (error?.code === 'P2002') {
+            return res.status(409).json({ error: 'You\'ve already reviewed this itinerary' });
+        }
         console.error('Error creating review:', error);
         res.status(500).json({ error: 'Failed to submit review' });
+    }
+});
+
+// POST /api/reviews/:id/response
+// Resposta pública do criador dono do roteiro. Uma por avaliação.
+// Grava primeiro; o e-mail ao viajante sai depois e só na criação (idempotente).
+router.post('/:id/response', travelerAuthMiddleware, async (req: TravelerAuthRequest, res: Response) => {
+    try {
+        const reviewId = String(req.params.id);
+        const travelerId = req.traveler!.travelerId;
+        const parsed = reviewReplySchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            return res.status(422).json({
+                error: 'Validation failed',
+                details: z.flattenError(parsed.error).fieldErrors,
+            });
+        }
+        const text = parsed.data.text;
+
+        const review = await prisma.review.findUnique({
+            where: { id: reviewId },
+            select: {
+                id: true,
+                hidden: true,
+                travelerId: true,
+                itineraryId: true,
+                itinerary: {
+                    select: {
+                        id: true,
+                        title: true,
+                        creator: {
+                            select: {
+                                id: true,
+                                travelerId: true,
+                                traveler: { select: { name: true } },
+                            },
+                        },
+                    },
+                },
+                traveler: { select: { email: true, name: true } },
+                responses: { select: { id: true }, take: 1 },
+            },
+        });
+        if (!review || review.hidden) return res.status(404).json({ error: 'Review not found' });
+        if (!review.itineraryId || !review.itinerary?.creator) {
+            return res.status(400).json({ error: 'This review doesn\'t belong to an itinerary.' });
+        }
+        if (review.itinerary.creator.travelerId !== travelerId) {
+            return res.status(403).json({ error: 'Only the creator of this itinerary can reply.' });
+        }
+        if (review.responses.length > 0) {
+            return res.status(409).json({ error: 'This review already has a reply.' });
+        }
+
+        let created;
+        try {
+            created = await prisma.reviewResponse.create({
+                data: {
+                    reviewId: review.id,
+                    creatorId: review.itinerary.creator.id,
+                    text,
+                },
+            });
+        } catch (err: any) {
+            if (err?.code === 'P2002') {
+                return res.status(409).json({ error: 'This review already has a reply.' });
+            }
+            throw err;
+        }
+
+        prisma.notification.create({
+            data: {
+                travelerId: review.travelerId,
+                type: 'SYSTEM',
+                title: 'The creator replied to your review',
+                body: `The creator of ${review.itinerary.title} replied to your review.`,
+                data: { reviewId: review.id, itineraryId: review.itineraryId, source: 'review_response' },
+            },
+        }).catch((error) => console.warn('Failed to create review-response notification:', error));
+
+        if (review.traveler?.email) {
+            void sendReviewResponseEmail({
+                to: review.traveler.email,
+                name: review.traveler.name,
+                itineraryId: review.itinerary.id,
+                itineraryTitle: review.itinerary.title,
+                creatorName: review.itinerary.creator.traveler?.name || 'The creator',
+                responseText: text,
+            });
+        }
+
+        res.status(201).json({
+            response: {
+                id: created.id,
+                text: created.text,
+                createdAt: created.createdAt.toISOString(),
+            },
+        });
+    } catch (error) {
+        console.error('Error replying to review:', error);
+        res.status(500).json({ error: 'Failed to reply to review' });
     }
 });
 

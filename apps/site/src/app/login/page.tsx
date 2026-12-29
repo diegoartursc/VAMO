@@ -23,7 +23,7 @@ export default function LoginPage() {
             await login(email, password);
             router.push("/perfil");
         } catch (err: any) {
-            setError(err.message || "Erro ao fazer login");
+            setError(err.message || "We couldn't sign you in");
         } finally {
             setLoading(false);
         }
@@ -35,35 +35,34 @@ export default function LoginPage() {
             <div className="auth-side">
                 <div className="auth-side-content">
                     <VamoLogo size={180} className="auth-side-logo-img" />
-                    <h2>Portal do Criador</h2>
+                    <h2>Creator Portal</h2>
                     <p>
-                        Gerencie seus roteiros de viagem, acompanhe vendas e
-                        conecte-se com milhares de viajantes.
+                        Manage your travel itineraries, track sales and reach travelers.
                     </p>
                     <div className="auth-side-features">
                         <div className="auth-side-feature">
                             <span className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
                             </span>
-                            <span>Dashboard completo em tempo real</span>
+                            <span>Sales and reviews in one dashboard</span>
                         </div>
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                             </div>
-                            <span>Editor de roteiros interativo</span>
+                            <span>Interactive itinerary editor</span>
                         </div>
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></svg>
                             </div>
-                            <span>Gestão de conteúdo e preços</span>
+                            <span>Content and pricing tools</span>
                         </div>
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" /></svg>
                             </div>
-                            <span>Alcance milhares de viajantes</span>
+                            <span>Reach travelers worldwide</span>
                         </div>
                     </div>
                 </div>
@@ -77,9 +76,9 @@ export default function LoginPage() {
                             VAM<span>O</span>
                         </Link>
                     </div>
-                    <h1 className="auth-title">Bem-vindo de volta</h1>
+                    <h1 className="auth-title">Welcome back</h1>
                     <p className="auth-subtitle">
-                        Entre no Portal do Criador para gerenciar seus roteiros
+                        Sign in to the Creator Portal to manage your itineraries
                     </p>
 
                     {error && (
@@ -91,18 +90,18 @@ export default function LoginPage() {
 
                     <form className="auth-form" onSubmit={handleSubmit}>
                         <div className="form-group">
-                            <label className="form-label">E-mail</label>
+                            <label className="form-label">Email</label>
                             <input
                                 type="email"
                                 className="form-input"
-                                placeholder="seu@email.com"
+                                placeholder="you@email.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Senha</label>
+                            <label className="form-label">Password</label>
                             <input
                                 type="password"
                                 className="form-input"
@@ -117,17 +116,17 @@ export default function LoginPage() {
                             className="auth-submit"
                             disabled={loading}
                         >
-                            {loading ? "Entrando..." : "Entrar"}
+                            {loading ? "Signing in..." : "Sign in"}
                             {!loading && <span style={{ marginLeft: 8 }}>→</span>}
                         </button>
                     </form>
 
                     <div className="auth-divider">
-                        <span>ou</span>
+                        <span>or</span>
                     </div>
 
                     <p className="auth-footer">
-                        Não tem conta? <Link href="/cadastro">Cadastre-se grátis</Link>
+                        Don&apos;t have an account? <Link href="/cadastro">Sign up for free</Link>
                     </p>
                 </div>
             </div>

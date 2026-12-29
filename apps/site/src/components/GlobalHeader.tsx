@@ -110,7 +110,7 @@ export default function GlobalHeader({ variant = "solid" }: Props) {
                 }}
             >
                 <Link
-                    href="/criadores"
+                    href="/#como-funciona"
                     style={{
                         padding: "10px 16px",
                         borderRadius: 999,

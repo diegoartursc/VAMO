@@ -447,7 +447,7 @@ export default function MyRouteView({
                                         >
                                             <Ionicons name="trash-outline" size={14} color={theme.colors.error} />
                                             <Text style={[styles.dayActionLabel, { color: theme.colors.error }]}>
-                                                Remover
+                                                Remove
                                             </Text>
                                         </TouchableOpacity>
                                     </View>
@@ -959,7 +959,7 @@ function CardActions({
             >
                 <Ionicons name="trash-outline" size={13} color={theme.colors.error} />
                 <Text style={[styles.cardActionLabel, { color: theme.colors.error }]}>
-                    Remover
+                    Remove
                 </Text>
             </TouchableOpacity>
         </View>

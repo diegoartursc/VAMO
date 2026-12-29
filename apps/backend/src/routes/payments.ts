@@ -7,6 +7,7 @@ import { PURCHASED_ITINERARY_INCLUDE, buildPurchasedItineraryPayload, toJsonSafe
 import { isPurchasableItineraryStatus } from '../lib/itineraryStatus';
 import { sendPurchaseConfirmationEmail, sendCreatorSaleEmail, sendPurchaseAutoRefundEmail } from '../lib/mailer';
 import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { needsLegalReaccept } from '@vamo/shared/legal';
 import { normalizeSaleCurrency, stripeUnitAmount } from '../lib/saleCurrency';
 import { buildSaleAmounts, hasActiveAccess, ACTIVE_SALE_WHERE, PAYMENT_STATUS } from '../lib/money';
 import { beginStripeEvent, finishStripeEvent, applyPostSaleEvent, notifyAdminNeedsAttention } from '../lib/paymentEvents';
@@ -542,6 +543,19 @@ router.post('/checkout-session', travelerAuthMiddleware, async (req: TravelerAut
             return;
         }
 
+        const traveler = await prisma.traveler.findUnique({
+            where: { id: travelerId },
+            select: { email: true, termsVersion: true },
+        });
+        // A barreira do app é só visual: a compra exige o aceite dos termos atuais também aqui.
+        if (needsLegalReaccept(traveler?.termsVersion)) {
+            res.status(403).json({
+                error: 'Please reload VAMO and accept the updated terms before buying.',
+                code: 'TERMS_ACCEPTANCE_REQUIRED',
+            });
+            return;
+        }
+
         // Roteiro grátis: libera sem cobrança (Stripe não aceita amount 0).
         if (!itinerary.price || itinerary.price <= 0) {
             const result = await fulfillItineraryPurchase({
@@ -565,11 +579,6 @@ router.post('/checkout-session', travelerAuthMiddleware, async (req: TravelerAut
             res.status(503).json({ error: 'Online payment is unavailable right now (Stripe is not configured).' });
             return;
         }
-
-        const traveler = await prisma.traveler.findUnique({
-            where: { id: travelerId },
-            select: { email: true },
-        });
 
         const destinationLabel = [itinerary.destination, itinerary.country].filter(Boolean).join(', ');
         const sourceParam = typeof source === 'string' && source ? `&source=${encodeURIComponent(source)}` : '';

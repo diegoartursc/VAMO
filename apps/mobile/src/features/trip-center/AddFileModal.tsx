@@ -274,7 +274,7 @@ export default function AddFileModal({ visible, onClose, token, onSave }: AddFil
                                         disabled={uploading}
                                     >
                                         <Ionicons name="swap-horizontal" size={14} color={theme.colors.primary} />
-                                        <Text style={styles.swapBtnText}>Trocar</Text>
+                                        <Text style={styles.swapBtnText}>Replace</Text>
                                     </TouchableOpacity>
                                 </View>
 

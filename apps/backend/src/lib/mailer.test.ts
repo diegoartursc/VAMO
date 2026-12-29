@@ -79,6 +79,23 @@ test('senha alterada nunca inclui senha e orienta o suporte', async () => {
     assert.ok(!/password:\s*\S/i.test(last().text));
 });
 
+test('resposta do criador: HTML escapado e link do roteiro', async () => {
+    const m = await load();
+    await m.sendReviewResponseEmail({
+        to: 'a@x.test',
+        name: 'Ana',
+        itineraryId: 'it_9',
+        itineraryTitle: 'Kyoto <script>',
+        creatorName: 'Casey <b>',
+        responseText: 'Thanks <i>muito</i> & welcome',
+    });
+    assert.ok(!last().html.includes('<script>'));
+    assert.ok(last().html.includes('Kyoto &lt;script&gt;'));
+    assert.ok(last().html.includes('Casey &lt;b&gt;'));
+    assert.ok(last().html.includes('Thanks &lt;i&gt;muito&lt;/i&gt; &amp; welcome'));
+    assert.ok(last().html.includes('https://app.exemplo.test/itinerary/it_9'));
+});
+
 test('todo e-mail tem HTML e texto, e nenhum link aponta para localhost', async () => {
     assert.ok(outbox.length > 0);
     for (const m of outbox) {
