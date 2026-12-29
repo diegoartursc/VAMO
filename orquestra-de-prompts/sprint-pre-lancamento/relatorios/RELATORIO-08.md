@@ -43,6 +43,13 @@ Confirmado no disco, na base `2855e6f`:
 - `POST /api/auth/traveler/accept-terms` grava `LEGAL_VERSION` atual.
 - Barreira no layout, dentro do `VamoConfirmHost` (cobre o checkout): `Modal` com `VamoButton`, links legais e `confirm()`/`notify()`. Sem `Alert.alert`. A confirmação de sair e o aviso de erro desenham dentro do próprio Modal da barreira, para funcionarem no iOS, onde um segundo Modal irmão não sobe por cima do que já está aberto. A Home fecha busca e assistente quando a barreira aparece.
 
+### Correção dos avisos no iPhone (29/12/2026, Claude Code)
+
+- **Defeito:** no iOS, um segundo `Modal` não abre com outro aberto ou ainda fechando. `confirm()`/`notify()` podiam não aparecer e a fila travava (`AddFileModal`, denúncia em `PremiumReviewsSection`).
+- **Correção:** em `VamoConfirmHost.tsx`, no iOS o diálogo raiz usa o `FullWindowOverlay` do `react-native-screens` (já instalado, 4.16.0), que entra direto na janela e fica acima de qualquer `Modal`. O teclado é fechado antes, para não cobrir os botões. Android e web continuam com o `Modal` anterior. A barreira de termos continua desenhando o diálogo dentro dela.
+- **Por que não o caminho sugerido** (aninhar em cada tela): uma mudança só, na raiz, cobre todas as chamadas atuais e futuras, sem dois hospedeiros concorrentes.
+- **Teste:** `vamoConfirmHost.contract.test.ts` trava a estrutura do código. **Não testado em iOS real nem em simulador.**
+
 ## Migration gerada (offline, não aplicada)
 
 ```bash

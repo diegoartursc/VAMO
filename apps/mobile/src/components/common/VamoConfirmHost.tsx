@@ -35,7 +35,9 @@ import {
     useWindowDimensions,
     Platform,
     Modal,
+    Keyboard,
 } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 import { Ionicons } from '@expo/vector-icons';
 
 import { theme } from '../../theme/theme';
@@ -188,6 +190,8 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     // ── Anima entrada quando há diálogo ──
     useEffect(() => {
         if (current) {
+            // No iOS o teclado fica acima de tudo e cobriria os botões do sheet.
+            if (Platform.OS === 'ios') Keyboard.dismiss();
             anim.setValue(0);
             Animated.timing(anim, {
                 toValue: 1,
@@ -310,9 +314,14 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
             }}>
             <View style={styles.host}>
             {children}
-            {/* Root dialog stays in a Modal so it sits above toasts and handles Android back.
-                While the terms Modal is open, the same sheet is nested inside that Modal. */}
-            {!nested ? (
+            {/* Android/web: Modal, acima dos toasts e com o botão voltar.
+                iOS: um segundo Modal não abre enquanto outro está aberto ou
+                fechando (AddFileModal, denúncia de avaliação) e a fila travava.
+                O FullWindowOverlay entra direto na janela, acima de qualquer Modal.
+                Com a barreira de termos aberta, o sheet é desenhado dentro dela. */}
+            {nested ? null : Platform.OS === 'ios' ? (
+                dialog ? <FullWindowOverlay>{dialog}</FullWindowOverlay> : null
+            ) : (
                 <Modal
                     visible={!!current}
                     transparent
@@ -321,7 +330,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
                 >
                     {dialog}
                 </Modal>
-            ) : null}
+            )}
             </View>
             </ConfirmNestContext.Provider>
         </ConfirmContext.Provider>
