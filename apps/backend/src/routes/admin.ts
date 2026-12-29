@@ -550,6 +550,7 @@ router.post('/itineraries/:id/approve', verifyAdmin, async (req: Request, res: R
             select: {
                 id: true,
                 status: true,
+                updatedAt: true,
                 duration: true,
                 activeModules: true,
                 flightInfo: true,
@@ -591,12 +592,14 @@ router.post('/itineraries/:id/approve', verifyAdmin, async (req: Request, res: R
         // pausar depois (PATCH /:id/creator/status → PAUSED).
         // Transição atômica PENDING_REVIEW → APPROVED: numa corrida, só uma
         // chamada grava e só ela manda o e-mail.
+        // `updatedAt` garante que o conteúdo publicado é o que foi conferido acima:
+        // o criador pode salvar edições enquanto o roteiro está em análise.
         const moved = await prisma.itinerary.updateMany({
-            where: { id, status: 'PENDING_REVIEW' },
+            where: { id, status: 'PENDING_REVIEW', updatedAt: existing.updatedAt },
             data: { status: 'ACTIVE', approvedAt: new Date(), approvedBy: (req as any).admin.id, approvalNote: null },
         });
         if (moved.count !== 1) {
-            res.status(400).json({ error: 'Only itineraries under review can be approved.' });
+            res.status(409).json({ error: 'This itinerary changed while you were reviewing it. Reload and check it again.' });
             return;
         }
         const it = await prisma.itinerary.findUniqueOrThrow({

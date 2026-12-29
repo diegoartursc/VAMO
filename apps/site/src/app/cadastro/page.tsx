@@ -17,6 +17,7 @@ export default function CadastroPage() {
         password: "",
         confirmPassword: "",
     });
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -28,12 +29,17 @@ export default function CadastroPage() {
         setError(null);
 
         if (form.password !== form.confirmPassword) {
-            setError("As senhas não coincidem");
+            setError("Passwords don't match");
             return;
         }
 
         if (form.password.length < 6) {
-            setError("A senha deve ter no mínimo 6 caracteres");
+            setError("Password must be at least 6 characters");
+            return;
+        }
+
+        if (!acceptedTerms) {
+            setError("Please accept the terms to create your account");
             return;
         }
 
@@ -47,10 +53,11 @@ export default function CadastroPage() {
                 employeeName: form.employeeName,
                 email: form.email,
                 password: form.password,
+                acceptTerms: acceptedTerms,
             });
             router.push("/perfil");
         } catch (err: any) {
-            setError(err.message || "Erro ao cadastrar");
+            setError(err.message || "We couldn't create your account");
         } finally {
             setLoading(false);
         }
@@ -62,29 +69,28 @@ export default function CadastroPage() {
             <div className="auth-side">
                 <div className="auth-side-content">
                     <VamoLogo size={180} className="auth-side-logo-img" />
-                    <h2>Torne-se um Criador</h2>
+                    <h2>Become a Creator</h2>
                     <p>
-                        Crie sua conta gratuita e comece a publicar roteiros de
-                        viagem na maior plataforma de turismo do Brasil.
+                        Create your free account and start publishing travel itineraries on VAMO.
                     </p>
                     <div className="auth-side-features">
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
                             </div>
-                            <span>Cadastro gratuito e rápido</span>
+                            <span>Free and quick sign-up</span>
                         </div>
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 7V5a4 4 0 00-8 0v2" /></svg>
                             </div>
-                            <span>Dados protegidos e seguros</span>
+                            <span>Your data is protected</span>
                         </div>
                         <div className="auth-side-feature">
                             <div className="auth-feature-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                             </div>
-                            <span>Editor de roteiros completo</span>
+                            <span>Full itinerary editor</span>
                         </div>
                     </div>
                 </div>
@@ -98,9 +104,9 @@ export default function CadastroPage() {
                             VAM<span>O</span>
                         </Link>
                     </div>
-                    <h1 className="auth-title">Criar Conta</h1>
+                    <h1 className="auth-title">Create Account</h1>
                     <p className="auth-subtitle">
-                        Preencha seus dados para começar a criar roteiros
+                        Fill in your details to start creating itineraries
                     </p>
 
                     {error && (
@@ -111,54 +117,68 @@ export default function CadastroPage() {
                     )}
 
                     <form className="auth-form" onSubmit={handleSubmit}>
-                        <div className="form-section-label">Dados do Criador</div>
+                        <div className="form-section-label">Creator details</div>
                         <div className="form-group">
-                            <label className="form-label">Nome do Perfil</label>
-                            <input type="text" className="form-input" placeholder="Viagens da Ana" value={form.agencyName} onChange={set("agencyName")} required />
+                            <label className="form-label">Profile name</label>
+                            <input type="text" className="form-input" placeholder="Anna's Travels" value={form.agencyName} onChange={set("agencyName")} required />
                         </div>
                         <div className="form-row">
                             <div className="form-group">
-                                <label className="form-label">Documento fiscal (opcional)</label>
-                                <input type="text" className="form-input" placeholder="Opcional" value={form.cpf} onChange={set("cpf")} />
+                                <label className="form-label">Tax ID (optional)</label>
+                                <input type="text" className="form-input" placeholder="Optional" value={form.cpf} onChange={set("cpf")} />
                             </div>
                             <div className="form-group">
-                                <label className="form-label">Telefone (opcional)</label>
-                                <input type="text" className="form-input" placeholder="(11) 99999-9999" value={form.phone} onChange={set("phone")} />
+                                <label className="form-label">Phone (optional)</label>
+                                <input type="text" className="form-input" placeholder="(555) 555-0100" value={form.phone} onChange={set("phone")} />
                             </div>
                         </div>
 
-                        <div className="form-section-label" style={{ marginTop: 16 }}>Seu Acesso</div>
+                        <div className="form-section-label" style={{ marginTop: 16 }}>Your sign-in</div>
                         <div className="form-group">
-                            <label className="form-label">Seu Nome</label>
-                            <input type="text" className="form-input" placeholder="Ana Silva" value={form.employeeName} onChange={set("employeeName")} required />
+                            <label className="form-label">Your name</label>
+                            <input type="text" className="form-input" placeholder="Anna Smith" value={form.employeeName} onChange={set("employeeName")} required />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">E-mail</label>
-                            <input type="email" className="form-input" placeholder="ana@agencia.com" value={form.email} onChange={set("email")} required />
+                            <label className="form-label">Email</label>
+                            <input type="email" className="form-input" placeholder="you@email.com" value={form.email} onChange={set("email")} required />
                         </div>
                         <div className="form-row">
                             <div className="form-group">
-                                <label className="form-label">Senha</label>
+                                <label className="form-label">Password</label>
                                 <input type="password" className="form-input" placeholder="••••••••" value={form.password} onChange={set("password")} required />
                             </div>
                             <div className="form-group">
-                                <label className="form-label">Confirmar Senha</label>
+                                <label className="form-label">Confirm password</label>
                                 <input type="password" className="form-input" placeholder="••••••••" value={form.confirmPassword} onChange={set("confirmPassword")} required />
                             </div>
                         </div>
 
+                        <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.5, margin: "8px 0 16px" }}>
+                            <input
+                                id="accept-terms"
+                                type="checkbox"
+                                checked={acceptedTerms}
+                                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                                required
+                                style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }}
+                            />
+                            <label htmlFor="accept-terms">
+                                I agree to the <Link href="/termos" target="_blank">Terms of Use</Link>, <Link href="/privacidade" target="_blank">Privacy Policy</Link>, <Link href="/reembolsos" target="_blank">Refund Policy</Link> and <Link href="/termos-criadores" target="_blank">Creator Terms</Link>.
+                            </label>
+                        </div>
+
                         <button type="submit" className="auth-submit" disabled={loading}>
-                            {loading ? "Cadastrando..." : "Criar Conta Grátis"}
+                            {loading ? "Creating account..." : "Create Free Account"}
                             {!loading && <span style={{ marginLeft: 8 }}>→</span>}
                         </button>
                     </form>
 
                     <div className="auth-divider">
-                        <span>ou</span>
+                        <span>or</span>
                     </div>
 
                     <p className="auth-footer">
-                        Já tem conta? <Link href="/login">Faça login</Link>
+                        Already have an account? <Link href="/login">Sign in</Link>
                     </p>
                 </div>
             </div>

@@ -28,7 +28,7 @@ import {
     removeSession as removeStoredSession,
 } from '../utils/secureSession';
 import { setAuthRefresher, setOnUnauthorized, getTravelerTermsVersion } from '../services/api';
-import { LEGAL_VERSION } from '@vamo/shared/legal';
+import { needsLegalReaccept } from '@vamo/shared/legal';
 
 /** Lê o travelerId do access token sem validar a assinatura. Só decide se o 401 ainda é da sessão atual. */
 function travelerIdFromAccessToken(token: string): string | null {
@@ -307,7 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             register,
             logout,
             updateUser,
-            needsTermsReaccept: !!user && termsVersion !== LEGAL_VERSION,
+            needsTermsReaccept: !!user && needsLegalReaccept(termsVersion),
             markTermsAccepted,
         }}>
             {children}

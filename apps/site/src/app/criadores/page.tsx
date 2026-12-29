@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { OPERATED_BY, SUPPORT_EMAIL } from "@vamo/shared/legal";
-import { BASE_CURRENCY_SYMBOL } from "@vamo/shared/itinerary";
+import { BASE_CURRENCY_SYMBOL, CREATOR_SHARE_PERCENT, PAYOUT_HOLD_DAYS } from "@vamo/shared/itinerary";
 
 export default function CriadoresPage() {
     return (
@@ -9,9 +9,9 @@ export default function CriadoresPage() {
                 <nav className="nav">
                     <Link href="/" className="logo">VAM<span>O</span></Link>
                     <div className="nav-links">
-                        <Link href="/" className="nav-link">Início</Link>
-                        <Link href="/criadores" className="nav-link" style={{ color: 'var(--primary)' }}>Para Criadores</Link>
-                        <Link href="/login" className="nav-cta">Entrar →</Link>
+                        <Link href="/" className="nav-link">Home</Link>
+                        <Link href="/criadores" className="nav-link" style={{ color: 'var(--primary)' }}>For Creators</Link>
+                        <Link href="/login" className="nav-cta">Sign in →</Link>
                     </div>
                 </nav>
             </header>
@@ -19,32 +19,31 @@ export default function CriadoresPage() {
             {/* Hero */}
             <section className="hero">
                 <div className="hero-content">
-                    <div className="hero-badge">🗺️ Portal do Criador</div>
+                    <div className="hero-badge">🗺️ Creator Portal</div>
                     <h1>
-                        Transforme suas viagens<br />
-                        em <span className="highlight">renda recorrente</span>
+                        Turn your trips<br />
+                        into <span className="highlight">income</span>
                     </h1>
                     <p>
-                        Crie roteiros detalhados com suas experiências de viagem e ganhe
-                        comissão a cada venda. Alcance milhares de viajantes no app VAMO.
+                        Create detailed itineraries from your own travels and earn on every sale in the VAMO app.
                     </p>
                     <div className="hero-actions">
-                        <Link href="/cadastro" className="btn-primary">Começar Agora — É Grátis</Link>
-                        <Link href="/criador" className="btn-secondary">Acessar Meu Painel →</Link>
+                        <Link href="/cadastro" className="btn-primary">Get Started for Free</Link>
+                        <Link href="/dashboard" className="btn-secondary">Go to My Dashboard →</Link>
                     </div>
 
                     <div className="stats-bar">
                         <div className="stat-item">
-                            <div className="stat-value">85%</div>
-                            <div className="stat-label">Comissão por venda</div>
+                            <div className="stat-value">{CREATOR_SHARE_PERCENT}%</div>
+                            <div className="stat-label">Yours on every sale</div>
                         </div>
                         <div className="stat-item">
                             <div className="stat-value">{BASE_CURRENCY_SYMBOL}0</div>
-                            <div className="stat-label">Investimento inicial</div>
+                            <div className="stat-label">Upfront cost</div>
                         </div>
                         <div className="stat-item">
-                            <div className="stat-value">5.000+</div>
-                            <div className="stat-label">Viajantes na plataforma</div>
+                            <div className="stat-value">{PAYOUT_HOLD_DAYS} days</div>
+                            <div className="stat-label">From sale to payout release</div>
                         </div>
                     </div>
                 </div>
@@ -53,34 +52,34 @@ export default function CriadoresPage() {
             {/* How it works for creators */}
             <section className="section">
                 <div className="section-header">
-                    <div className="section-tag">📋 Para criadores</div>
-                    <h2 className="section-title">Como funciona para você</h2>
-                    <p className="section-subtitle">Crie, publique e ganhe com seus roteiros</p>
+                    <div className="section-tag">📋 For creators</div>
+                    <h2 className="section-title">How it works for you</h2>
+                    <p className="section-subtitle">Create, publish and earn from your itineraries</p>
                 </div>
                 <div className="steps-grid">
                     <div className="step-card">
                         <div className="step-number">1</div>
                         <div className="step-icon">📝</div>
-                        <h3>Crie sua conta</h3>
-                        <p>Cadastre-se gratuitamente e preencha seu perfil de criador.</p>
+                        <h3>Create your account</h3>
+                        <p>Sign up for free and fill in your creator profile.</p>
                     </div>
                     <div className="step-card">
                         <div className="step-number">2</div>
                         <div className="step-icon">🗺️</div>
-                        <h3>Monte o roteiro</h3>
-                        <p>Use nosso editor completo para criar roteiros dia a dia.</p>
+                        <h3>Build your itinerary</h3>
+                        <p>Use our editor to create day-by-day itineraries.</p>
                     </div>
                     <div className="step-card">
                         <div className="step-number">3</div>
                         <div className="step-icon">📢</div>
-                        <h3>Publique</h3>
-                        <p>Seu roteiro fica disponível para milhares de viajantes no app.</p>
+                        <h3>Publish</h3>
+                        <p>After our review, your itinerary goes on sale in the app.</p>
                     </div>
                     <div className="step-card">
                         <div className="step-number">4</div>
                         <div className="step-icon">💰</div>
-                        <h3>Ganhe</h3>
-                        <p>Receba até 85% de comissão por cada venda realizada.</p>
+                        <h3>Earn</h3>
+                        <p>Receive {CREATOR_SHARE_PERCENT}% of every sale.</p>
                     </div>
                 </div>
             </section>
@@ -88,39 +87,39 @@ export default function CriadoresPage() {
             {/* Benefits */}
             <section className="features-section">
                 <div className="section-header">
-                    <div className="section-tag">💎 Benefícios</div>
-                    <h2 className="section-title">Por que criar no VAMO?</h2>
+                    <div className="section-tag">💎 Benefits</div>
+                    <h2 className="section-title">Why create on VAMO?</h2>
                 </div>
                 <div className="features-grid">
                     <div className="feature-card">
                         <div className="feature-icon teal">💰</div>
-                        <h3>Até 85% de comissão</h3>
-                        <p>A maior comissão do mercado. Você define o preço e recebe a maior parte.</p>
+                        <h3>You keep {CREATOR_SHARE_PERCENT}%</h3>
+                        <p>You set the price and keep most of every sale.</p>
                     </div>
                     <div className="feature-card">
                         <div className="feature-icon amber">📊</div>
-                        <h3>Dashboard completo</h3>
-                        <p>Acompanhe vendas, visualizações, avaliações e receita em tempo real.</p>
+                        <h3>Creator dashboard</h3>
+                        <p>Track your sales, reviews and revenue.</p>
                     </div>
                     <div className="feature-card">
                         <div className="feature-icon blue">✏️</div>
-                        <h3>Editor poderoso</h3>
-                        <p>13 seções editáveis: dias, atividades, hospedagem, gastos, checklist e muito mais.</p>
+                        <h3>Powerful editor</h3>
+                        <p>Editable sections for days, activities, lodging, costs, checklist and more.</p>
                     </div>
                     <div className="feature-card">
                         <div className="feature-icon green">🌍</div>
-                        <h3>Alcance global</h3>
-                        <p>Seus roteiros ficam disponíveis para milhares de viajantes no Brasil e no mundo.</p>
+                        <h3>Global reach</h3>
+                        <p>Your itineraries are available to travelers anywhere.</p>
                     </div>
                     <div className="feature-card">
                         <div className="feature-icon purple">🔒</div>
-                        <h3>Proteção de conteúdo</h3>
-                        <p>Seu conteúdo é protegido e só acessível por quem comprou.</p>
+                        <h3>Content protection</h3>
+                        <p>The full content is only available to people who bought it.</p>
                     </div>
                     <div className="feature-card">
                         <div className="feature-icon pink">💬</div>
-                        <h3>Suporte dedicado</h3>
-                        <p>Equipe exclusiva para ajudar criadores a ter mais sucesso.</p>
+                        <h3>Support for creators</h3>
+                        <p>Write to our team whenever you need help.</p>
                     </div>
                 </div>
             </section>
@@ -128,13 +127,12 @@ export default function CriadoresPage() {
             {/* CTA */}
             <section className="section">
                 <div className="creators-cta">
-                    <h2>Pronto para começar? 🚀</h2>
+                    <h2>Ready to start? 🚀</h2>
                     <p>
-                        Não precisa de investimento. Cadastre-se agora e comece a
-                        compartilhar suas experiências com o mundo.
+                        No upfront cost. Sign up and start sharing your travels.
                     </p>
                     <Link href="/cadastro" className="btn-white">
-                        Criar Minha Conta Grátis →
+                        Create My Free Account →
                     </Link>
                 </div>
             </section>
@@ -145,29 +143,30 @@ export default function CriadoresPage() {
                     <div className="footer-brand">
                         <div className="logo">VAM<span>O</span></div>
                         <p className="footer-desc">
-                            Roteiros de viagem criados por quem já esteve lá.
-                            Descubra destinos incríveis ao redor do mundo.
+                            Travel itineraries created by people who have been there. Discover amazing destinations around the world.
                         </p>
                     </div>
                     <div className="footer-column">
-                        <h4>Produto</h4>
-                        <Link href="/">Para viajantes</Link>
-                        <Link href="/criadores">Para criadores</Link>
+                        <h4>Product</h4>
+                        <Link href="/">For travelers</Link>
+                        <Link href="/criadores">For creators</Link>
                     </div>
                     <div className="footer-column">
-                        <h4>Suporte</h4>
-                        <a href={`mailto:${SUPPORT_EMAIL}`}>Central de ajuda</a>
+                        <h4>Support</h4>
+                        <a href={`mailto:${SUPPORT_EMAIL}`}>Help Center</a>
                     </div>
                     <div className="footer-column">
                         <h4>Legal</h4>
-                        <a href="/termos">Termos de uso</a>
-                        <a href="/privacidade">Privacidade</a>
+                        <a href="/termos">Terms of Use</a>
+                        <a href="/privacidade">Privacy Policy</a>
+                        <a href="/reembolsos">Refund Policy</a>
+                        <a href="/termos-criadores">Creator Terms</a>
                     </div>
                 </div>
                 <div className="footer-bottom">
-                    <span>© 2026 VAMO. Todos os direitos reservados.</span>
+                    <span>© 2026 VAMO. All rights reserved.</span>
                     <span>{OPERATED_BY}</span>
-                    <span>Feito com ❤️ no Brasil</span>
+                    <span>Made with ❤️ in Brazil</span>
                 </div>
             </footer>
         </>

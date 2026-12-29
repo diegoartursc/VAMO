@@ -236,7 +236,11 @@ router.post('/', optionalAuthMiddleware, async (req: AuthRequest, res: Response)
         }
 
         res.status(201).json({ review: { id: review.id, itineraryId, rating: review.rating, comment: review.comment, photos: photoUrls } });
-    } catch (error) {
+    } catch (error: any) {
+        // Dois envios ao mesmo tempo: o índice único do banco barra o segundo.
+        if (error?.code === 'P2002') {
+            return res.status(409).json({ error: 'You\'ve already reviewed this itinerary' });
+        }
         console.error('Error creating review:', error);
         res.status(500).json({ error: 'Failed to submit review' });
     }

@@ -85,3 +85,14 @@ test('aprova quando o módulo ativo está preenchido', async () => {
     assert.equal(r.status, 200, r.text);
     assert.equal(updateCount, 1);
 });
+
+test('conteúdo alterado depois da conferência: 409, sem publicar', async () => {
+    itinerary.status = 'PENDING_REVIEW';
+    itinerary.updatedAt = new Date('2026-12-29T10:00:00Z');
+    let where: any;
+    // O criador salvou entre a leitura e a gravação: nenhuma linha casa com o updatedAt lido.
+    db.itinerary.updateMany = async (q: any) => { where = q.where; return { count: 0 }; };
+    const r = await call(base, 'POST', '/api/admin/itineraries/it_blank/approve', { token: adminToken() });
+    assert.equal(r.status, 409, r.text);
+    assert.deepEqual(where.updatedAt, new Date('2026-12-29T10:00:00Z'));
+});

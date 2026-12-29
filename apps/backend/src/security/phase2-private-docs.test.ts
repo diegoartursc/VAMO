@@ -179,6 +179,8 @@ test('R-10: comprovante órfão antigo é detectado; referência e documento rec
     assert.equal(parseCleanupArgs(['node', 'script', '--apply', '--older-than-hours', '48']).apply, true);
     assert.equal(parseCleanupArgs(['node', 'script', '--apply', '--older-than-hours', '48']).olderThanHours, 48);
     assert.equal(isProductionDatabaseUrl('postgresql://u:p@aws-1-us-west-2.pooler.supabase.com:5432/postgres'), true);
+    assert.equal(isProductionDatabaseUrl('postgresql://u:p@db.outro-provedor.example:5432/vamo'), true);
+    assert.equal(isProductionDatabaseUrl(undefined), true);
     assert.equal(isProductionDatabaseUrl('postgresql://never:never@127.0.0.1:9/never_real_db'), false);
 
     const referenced = collectReferencedDocIds([

@@ -8,6 +8,7 @@ import '../test/setup';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
+import { LEGAL_VERSION } from '@vamo/shared/legal';
 import { createFakePrisma, memoryTable, startApp, call } from '../test/helpers';
 
 const db = createFakePrisma();
@@ -19,7 +20,8 @@ let close: () => Promise<void>;
 
 before(async () => {
     const travelers = memoryTable<any>([
-        { id: 'trav_A', email: 'a@test.local', name: 'Alice', passwordHash: await bcrypt.hash(PASSWORD, 4), creator: null },
+        { id: 'trav_A', email: 'a@test.local', name: 'Alice', passwordHash: await bcrypt.hash(PASSWORD, 4), creator: null, termsVersion: LEGAL_VERSION },
+        { id: 'trav_old', email: 'old@test.local', name: 'Olga', passwordHash: await bcrypt.hash(PASSWORD, 4), creator: null, termsVersion: '2020-01-01' },
     ]);
     Object.assign(db.traveler, { findFirst: travelers.findFirst, findUnique: travelers.findUnique });
     Object.assign(db.travelerSession, memoryTable<any>([]));
@@ -58,4 +60,13 @@ test('site (sem returnTo ou valor desconhecido): URLs de retorno sem app=1', asy
         assert.ok(!params.success_url.includes('app=1'), params.success_url);
         assert.ok(!params.cancel_url.includes('app=1'), params.cancel_url);
     }
+});
+
+test('termos antigos: a compra é recusada antes de falar com a Stripe', async () => {
+    const before = created.length;
+    const login = await call(base, 'POST', '/api/auth/traveler/login', { body: { email: 'old@test.local', password: PASSWORD } });
+    const r = await call(base, 'POST', '/api/payments/checkout-session', { token: login.json.accessToken, body: { itineraryId: 'it_1' } });
+    assert.equal(r.status, 403, r.text);
+    assert.equal(r.json.code, 'TERMS_ACCEPTANCE_REQUIRED');
+    assert.equal(created.length, before);
 });

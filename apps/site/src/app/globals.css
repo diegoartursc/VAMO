@@ -5586,3 +5586,38 @@ select.form-input {
   .admin-review-row > div:last-child { flex-wrap: wrap; width: 100%; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
+/* ═══ CELULAR: cabeçalho público e telas de entrada ═══ */
+.auth-form label a {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .vamo-header {
+    padding: 12px 16px !important;
+  }
+
+  .vamo-header .vamo-header-nav {
+    display: none !important;
+  }
+
+  .nav .nav-link {
+    display: none;
+  }
+
+  .nav .nav-cta {
+    white-space: nowrap;
+  }
+
+  .auth-side {
+    display: none;
+  }
+
+  .auth-form-side {
+    padding: 32px 20px;
+  }
+
+  .auth-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}
