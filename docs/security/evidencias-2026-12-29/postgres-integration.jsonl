@@ -1,0 +1,10 @@
+{"check":"R-01 estorno total nunca regride (concorrente)","ok":true,"rounds":20}
+{"check":"R-02 reversao do repasse na medida exata (concorrente)","ok":true,"rounds":20,"cents":1600}
+{"check":"R-09 refund.failed devolve o acesso e segura o repasse","ok":true}
+{"check":"R-03 pagamento em dobro: 1 venda e 1 estorno","ok":true,"rounds":10}
+{"check":"R-06 login com a senha antiga nao sobrevive ao reset","ok":true,"rounds":8}
+{"check":"avaliacao, resposta e pergunta: 1 gravacao, repetidas 409, resposta so do dono","ok":true}
+{"check":"notificacoes: sem acesso cruzado e com limite de pagina","ok":true}
+{"check":"termos: compra barrada sem aceite atual; versao vem do servidor","ok":true}
+{"check":"aprovacao: so admin, modulo vazio 422, edicao no meio 409, valido 200","ok":true}
+{"check":"RLS: papel anon nao le nem apaga as tabelas criadas por migration","ok":true}
