@@ -34,7 +34,10 @@ import {
     Pressable,
     useWindowDimensions,
     Platform,
+    Modal,
+    Keyboard,
 } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 import { Ionicons } from '@expo/vector-icons';
 
 import { theme } from '../../theme/theme';
@@ -141,6 +144,14 @@ function resolveIcon(req: Request, variant: Variant): string {
 
 const ConfirmContext = createContext<{ confirm: (o: ConfirmOptions) => Promise<boolean> } | null>(null);
 
+/** When the terms Modal is open, the confirm sheet renders inside that Modal. */
+export const ConfirmNestContext = createContext<{
+    dialog: React.ReactNode;
+    dialogOpen: boolean;
+    setNested: (nested: boolean) => void;
+    dismissDialog: () => void;
+} | null>(null);
+
 /** Hook opcional — mesma função imperativa de `utils/confirm`, via contexto. */
 export function useVamoConfirm() {
     const ctx = useContext(ConfirmContext);
@@ -153,6 +164,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     const isWide = width >= 600;
 
     const [current, setCurrent] = useState<Request | null>(null);
+    const [nested, setNested] = useState(false);
     const queueRef = useRef<Request[]>([]);
     const anim = useRef(new Animated.Value(0)).current;
 
@@ -178,6 +190,8 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     // ── Anima entrada quando há diálogo ──
     useEffect(() => {
         if (current) {
+            // No iOS o teclado fica acima de tudo e cobriria os botões do sheet.
+            if (Platform.OS === 'ios') Keyboard.dismiss();
             anim.setValue(0);
             Animated.timing(anim, {
                 toValue: 1,
@@ -232,10 +246,7 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
     const sheetTranslate = anim.interpolate({ inputRange: [0, 1], outputRange: [isWide ? 16 : 40, 0] });
     const sheetScale = anim.interpolate({ inputRange: [0, 1], outputRange: [isWide ? 0.96 : 1, 1] });
 
-    return (
-        <ConfirmContext.Provider value={ctxValue}>
-            {children}
-            {current && (
+    const dialog = current ? (
                 <View style={[StyleSheet.absoluteFill, styles.root, isWide && styles.rootCentered]} pointerEvents="box-none">
                     <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdropOpacity }]}>
                         <Pressable
@@ -291,7 +302,37 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
                         </View>
                     </Animated.View>
                 </View>
+    ) : null;
+
+    return (
+        <ConfirmContext.Provider value={ctxValue}>
+            <ConfirmNestContext.Provider value={{
+                dialog,
+                dialogOpen: !!current,
+                setNested,
+                dismissDialog: () => close(false),
+            }}>
+            <View style={styles.host}>
+            {children}
+            {/* Android/web: Modal, acima dos toasts e com o botão voltar.
+                iOS: um segundo Modal não abre enquanto outro está aberto ou
+                fechando (AddFileModal, denúncia de avaliação) e a fila travava.
+                O FullWindowOverlay entra direto na janela, acima de qualquer Modal.
+                Com a barreira de termos aberta, o sheet é desenhado dentro dela. */}
+            {nested ? null : Platform.OS === 'ios' ? (
+                dialog ? <FullWindowOverlay>{dialog}</FullWindowOverlay> : null
+            ) : (
+                <Modal
+                    visible={!!current}
+                    transparent
+                    animationType="none"
+                    onRequestClose={() => close(false)}
+                >
+                    {dialog}
+                </Modal>
             )}
+            </View>
+            </ConfirmNestContext.Provider>
         </ConfirmContext.Provider>
     );
 }
@@ -299,6 +340,9 @@ export function VamoConfirmHost({ children }: { children?: React.ReactNode }) {
 export default VamoConfirmHost;
 
 const styles = StyleSheet.create({
+    host: {
+        flex: 1,
+    },
     root: {
         justifyContent: 'flex-end',
         zIndex: 9999,

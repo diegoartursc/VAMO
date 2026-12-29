@@ -6,6 +6,7 @@ export * from "./types";
 export * from "./constants";
 export * from "./score";
 export * from "./validation";
+export * from "./emptyActiveModules";
 export * from "./payload";
 export * from "./market";
 export * from "./cost";

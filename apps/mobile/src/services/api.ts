@@ -985,6 +985,75 @@ export async function getCreatorReviewsDashboard(
     return request('/itineraries/dashboard/reviews', { accessToken });
 }
 
+export interface AppNotification {
+    id: string;
+    type: string;
+    title: string;
+    body: string;
+    read: boolean;
+    data: Record<string, unknown> | null;
+    createdAt: string;
+}
+
+export interface NotificationsPage {
+    notifications: AppNotification[];
+    unreadCount: number;
+    page: number;
+    limit: number;
+    total: number;
+    hasMore: boolean;
+}
+
+export async function getNotifications(
+    accessToken?: string | null,
+    page = 1,
+    limit = 20,
+): Promise<NotificationsPage> {
+    return request(`/notifications?page=${page}&limit=${limit}`, { accessToken });
+}
+
+export async function markNotificationRead(
+    id: string,
+    accessToken?: string | null,
+): Promise<{ notification: AppNotification; unreadCount: number }> {
+    return request(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH', accessToken });
+}
+
+export async function markAllNotificationsRead(
+    accessToken?: string | null,
+): Promise<{ updated: number; unreadCount: number }> {
+    return request('/notifications/read-all', { method: 'PATCH', accessToken });
+}
+
+export async function replyToReview(
+    reviewId: string,
+    text: string,
+    accessToken?: string | null,
+): Promise<{ response: { id: string; text: string; createdAt: string } }> {
+    return request(`/reviews/${encodeURIComponent(reviewId)}/response`, {
+        method: 'POST',
+        body: { text },
+        accessToken,
+    });
+}
+
+export async function acceptTravelerTerms(
+    accessToken?: string | null,
+): Promise<{ termsVersion: string; termsAcceptedAt: string | null }> {
+    return request('/auth/traveler/accept-terms', {
+        method: 'POST',
+        body: { acceptTerms: true },
+        accessToken,
+    });
+}
+
+export async function getTravelerTermsVersion(
+    accessToken?: string | null,
+): Promise<string | null> {
+    const me = await request<{ traveler?: { termsVersion?: string | null } }>('/auth/traveler/me', { accessToken });
+    return me.traveler?.termsVersion ?? null;
+}
+
 // ─── Stripe Connect (payouts do roteirista) ───
 export interface CreatorPayoutStatus {
     connected: boolean;

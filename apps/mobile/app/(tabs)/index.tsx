@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     View,
     Text,
@@ -11,9 +11,10 @@ import {
     SafeAreaView,
     ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import { notify } from '../../src/utils/notify';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { getNotifications } from '../../src/services/api';
 
 import { theme } from '../../src/theme/theme';
 import { useSearch } from '../../src/hooks/useSearch';
@@ -48,11 +49,15 @@ const HeroHeader = ({
     images,
     onSearchPress,
     onShortcutPress,
+    unreadCount,
+    onBellPress,
 }: {
     /** Fotos dos roteiros em destaque/mais vendidos, já intercaladas (selectHeroImages). */
     images: string[];
     onSearchPress: () => void;
     onShortcutPress: (params?: Record<string, string>) => void;
+    unreadCount: number;
+    onBellPress: () => void;
 }) => {
     const shortcuts: Array<{ label: string; icon: 'star' | 'utensils' | 'backpack' | 'heart'; params: Record<string, string> }> = [
         { label: 'Most popular', icon: 'star' as const, params: { sort: 'popular' } },
@@ -82,12 +87,17 @@ const HeroHeader = ({
                 <View style={styles.heroTopRow}>
                     <VamoLogo size={120} style={styles.brandLogo} />
                     <View style={{ flexDirection: 'row', gap: 12 }}>
-                        <TouchableOpacity style={styles.iconButton} onPress={() => notify({
-                            title: 'Notifications',
-                            message: 'Important updates arrive by email: purchases, account security, answers to your questions and, for creators, sales, approvals and reviews. An in-app notification center is coming soon.',
-                            icon: 'notifications-outline',
-                        })}>
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={onBellPress}
+                            accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+                        >
                             <Icon name="bell" size={24} color="#FFF" />
+                            {unreadCount > 0 && (
+                                <View style={styles.bellBadge}>
+                                    <Text style={styles.bellBadgeText}>{unreadCount > 99 ? '99+' : String(unreadCount)}</Text>
+                                </View>
+                            )}
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -132,6 +142,8 @@ const HeroHeader = ({
 // ─── MAIN HOME SCREEN ───────────────────────────────────────
 export default function HomeScreen() {
     const router = useRouter();
+    const { isAuthenticated, accessToken, needsTermsReaccept } = useAuth();
+    const [unreadCount, setUnreadCount] = useState(0);
     const {
         applyFilters,
         filters,
@@ -144,6 +156,20 @@ export default function HomeScreen() {
         searchIntent,
         recordSearchIntent,
     } = useSearch();
+
+    useFocusEffect(
+        useCallback(() => {
+            if (!isAuthenticated || !accessToken) {
+                setUnreadCount(0);
+                return;
+            }
+            let alive = true;
+            getNotifications(accessToken, 1, 1)
+                .then((data) => { if (alive) setUnreadCount(data.unreadCount); })
+                .catch(() => { if (alive) setUnreadCount(0); });
+            return () => { alive = false; };
+        }, [isAuthenticated, accessToken]),
+    );
     const publicItineraries = useMemo(
         () => allItineraries.filter(isPublicItinerary),
         [allItineraries],
@@ -228,6 +254,12 @@ export default function HomeScreen() {
         analytics.homeViewed();
     }, []);
 
+    useEffect(() => {
+        if (!needsTermsReaccept) return;
+        setSearchModalVisible(false);
+        setDecisionAssistantVisible(false);
+    }, [needsTermsReaccept]);
+
     /**
      * Abre o roteiro registrando de qual carrossel da Home veio. Um único
      * handler por card — o ItineraryCard usa o mesmo `onPress` no card e no
@@ -279,6 +311,8 @@ export default function HomeScreen() {
                     images={heroImages}
                     onSearchPress={() => setSearchModalVisible(true)}
                     onShortcutPress={goToItineraries}
+                    unreadCount={unreadCount}
+                    onBellPress={() => router.push('/notifications' as any)}
                 />
 
                 {/* 2. Trust Indicators (Below Header) */}
@@ -525,6 +559,26 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255,255,255,0.1)',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    bellBadge: {
+        position: 'absolute',
+        top: -2,
+        right: -2,
+        minWidth: 18,
+        height: 18,
+        borderRadius: 9,
+        paddingHorizontal: 4,
+        backgroundColor: '#EF4444',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: '#1A3263',
+    },
+    bellBadgeText: {
+        color: '#FFFFFF',
+        fontSize: 10,
+        fontWeight: '800',
+        lineHeight: 12,
     },
 
 

@@ -9,7 +9,7 @@ import { signDocRefs, signedDocUrl } from '../lib/privateDocs';
 import prisma from '../lib/prisma';
 import { sendItineraryApprovedEmail, sendItineraryRejectedEmail, sendCreatorApprovedEmail } from '../lib/mailer';
 import { recalculateItineraryAndCreatorRating } from './reviews';
-import { BASE_CURRENCY } from '@vamo/shared/itinerary';
+import { BASE_CURRENCY, findEmptyActiveModules } from '@vamo/shared/itinerary';
 import { payoutDueCents } from '../lib/money';
 
 const router = Router();
@@ -545,13 +545,45 @@ router.post('/packages/:id/reject', verifyAdmin, async (req: Request, res: Respo
 router.post('/itineraries/:id/approve', verifyAdmin, async (req: Request, res: Response) => {
     try {
         const id = req.params.id as string;
-        const existing = await prisma.itinerary.findUnique({ where: { id }, select: { id: true, status: true } });
+        const existing = await prisma.itinerary.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                status: true,
+                duration: true,
+                activeModules: true,
+                flightInfo: true,
+                attractions: true,
+                restaurants: true,
+                extraSpendingItems: true,
+                generalTips: true,
+                days: {
+                    select: {
+                        dayNumber: true,
+                        description: true,
+                        activities: { select: { title: true, description: true, location: true, mapLink: true } },
+                    },
+                    orderBy: { dayNumber: 'asc' },
+                },
+                accommodations: { select: { name: true } },
+                transports: { select: { description: true, passTypes: true } },
+                checklists: { select: { item: true } },
+            },
+        });
         if (!existing) {
             res.status(404).json({ error: 'Itinerary not found' });
             return;
         }
         if (existing.status !== 'PENDING_REVIEW') {
             res.status(400).json({ error: 'Only itineraries under review can be approved.' });
+            return;
+        }
+        const emptyModules = findEmptyActiveModules(existing);
+        if (emptyModules.length > 0) {
+            res.status(422).json({
+                error: 'This itinerary cannot be approved while an active module is empty.',
+                emptyModules,
+            });
             return;
         }
         // Aprovar = publicar (decisão das sócias em 2026-10-02): o roteiro vai

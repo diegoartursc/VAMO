@@ -7,7 +7,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity, Image,
-    StatusBar, ActivityIndicator, RefreshControl, useWindowDimensions,
+    StatusBar, ActivityIndicator, RefreshControl, useWindowDimensions, TextInput,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { safeBack } from '../src/utils/navigation';
@@ -16,7 +16,9 @@ import { theme } from '../src/theme/theme';
 import { useAuth } from '../src/contexts/AuthContext';
 import { useMediaLightbox } from '../src/components/common/MediaLightbox';
 import { CreatorAvatar } from '../src/components/common/CreatorAvatar';
-import { getCreatorReviewsDashboard, describeDashboardError } from '../src/services/api';
+import { getCreatorReviewsDashboard, describeDashboardError, replyToReview } from '../src/services/api';
+import VamoButton from '../src/components/common/VamoButton';
+import { notify } from '../src/utils/notify';
 import { CreatorSubHeader } from '../src/features/creator/dashboard/CreatorDashboardHeader';
 import { CreatorMetricCard, CreatorMetric } from '../src/features/creator/dashboard/CreatorMetricCard';
 import { CreatorEmptyState } from '../src/features/creator/dashboard/CreatorEmptyState';
@@ -53,8 +55,44 @@ function DistributionBar({ star, count, total }: { star: number; count: number; 
     );
 }
 
-function ReviewCard({ review, onOpenPhoto }: { review: CreatorReview; onOpenPhoto: (photos: string[], i: number) => void }) {
+function ReviewCard({
+    review,
+    onOpenPhoto,
+    accessToken,
+    onReplied,
+}: {
+    review: CreatorReview;
+    onOpenPhoto: (photos: string[], i: number) => void;
+    accessToken: string | null;
+    onReplied: (reviewId: string, response: { id: string; text: string; createdAt: string }) => void;
+}) {
     const name = review.user.name || 'Traveler';
+    const [draft, setDraft] = useState('');
+    const [sending, setSending] = useState(false);
+
+    const sendReply = async () => {
+        const text = draft.trim();
+        if (!text) {
+            await notify({ title: 'Write a reply', message: 'Add a short public reply before sending.', variant: 'warning' });
+            return;
+        }
+        if (!accessToken) return;
+        setSending(true);
+        try {
+            const result = await replyToReview(review.id, text, accessToken);
+            onReplied(review.id, result.response);
+            setDraft('');
+        } catch (err: any) {
+            await notify({
+                title: 'Couldn\'t send reply',
+                message: err?.message || 'Please try again.',
+                variant: 'error',
+            });
+        } finally {
+            setSending(false);
+        }
+    };
+
     return (
         <View style={s.reviewCard}>
             <View style={s.reviewHead}>
@@ -81,10 +119,29 @@ function ReviewCard({ review, onOpenPhoto }: { review: CreatorReview; onOpenPhot
                     ))}
                 </ScrollView>
             )}
-            {review.response && (
+            {review.response ? (
                 <View style={s.responseBox}>
-                    <Text style={s.responseLabel}>Your answer</Text>
+                    <Text style={s.responseLabel}>Your public reply</Text>
                     <Text style={s.responseText}>{review.response.text}</Text>
+                </View>
+            ) : (
+                <View style={s.replyBox}>
+                    <Text style={s.responseLabel}>Reply publicly</Text>
+                    <TextInput
+                        style={s.replyInput}
+                        value={draft}
+                        onChangeText={setDraft}
+                        placeholder="Thank the traveler or add context. This reply is public."
+                        placeholderTextColor={theme.colors.text.tertiary}
+                        multiline
+                        maxLength={2000}
+                    />
+                    <VamoButton
+                        label="Send reply"
+                        onPress={sendReply}
+                        loading={sending}
+                        size="sm"
+                    />
                 </View>
             )}
         </View>
@@ -124,6 +181,16 @@ export default function CreatorReviewsScreen() {
     const onOpenPhoto = useCallback((photos: string[], i: number) => {
         openLightbox(photos.map(url => ({ type: 'image' as const, url })), i);
     }, [openLightbox]);
+
+    const onReplied = useCallback((reviewId: string, response: { id: string; text: string; createdAt: string }) => {
+        setData((current) => {
+            if (!current) return current;
+            return {
+                ...current,
+                recentReviews: current.recentReviews.map((r) => (r.id === reviewId ? { ...r, response } : r)),
+            };
+        });
+    }, []);
 
     if (authLoading || loading) {
         return (
@@ -210,7 +277,13 @@ export default function CreatorReviewsScreen() {
 
                             <Text style={s.sectionLabel}>Reviews received</Text>
                             {d.recentReviews.map(r => (
-                                <ReviewCard key={r.id} review={r} onOpenPhoto={onOpenPhoto} />
+                                <ReviewCard
+                                    key={r.id}
+                                    review={r}
+                                    onOpenPhoto={onOpenPhoto}
+                                    accessToken={accessToken}
+                                    onReplied={onReplied}
+                                />
                             ))}
                         </>
                     )}
@@ -256,6 +329,19 @@ const s = StyleSheet.create({
     reviewComment: { fontSize: 13.5, color: theme.colors.text.secondary, lineHeight: 20 },
     reviewPhoto: { width: 72, height: 72, borderRadius: 10, backgroundColor: theme.colors.surfaceLight },
     responseBox: { backgroundColor: theme.colors.surfaceLight, borderRadius: 10, padding: 10, marginTop: 2 },
-    responseLabel: { fontSize: 11, fontWeight: '800', color: theme.colors.primary, marginBottom: 3 },
+    responseLabel: { fontSize: 11, fontWeight: '800', color: theme.colors.primaryDark, marginBottom: 3 },
     responseText: { fontSize: 13, color: theme.colors.text.secondary, lineHeight: 18 },
+    replyBox: { backgroundColor: theme.colors.surfaceLight, borderRadius: 10, padding: 10, marginTop: 2, gap: 8 },
+    replyInput: {
+        minHeight: 72,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        fontSize: 14,
+        color: theme.colors.text.primary,
+        backgroundColor: theme.colors.surface,
+        textAlignVertical: 'top',
+    },
 });

@@ -150,6 +150,7 @@ router.post('/register', registerLimiter, async (req: Request, res: Response) =>
                 email: traveler.email,
                 avatar: traveler.avatar,
                 coverUrl: (traveler as any).coverUrl ?? null,
+                termsVersion: traveler.termsVersion ?? null,
             },
             creator: creator ? { id: creator.id } : null,
             accessToken,
@@ -217,6 +218,7 @@ router.post('/login', loginLimiterPerAccount, loginLimiter, async (req: Request,
                 email: traveler.email,
                 avatar: traveler.avatar,
                 coverUrl: (traveler as any).coverUrl ?? null,
+                termsVersion: traveler.termsVersion ?? null,
             },
             creator: traveler.creator
                 ? { id: traveler.creator.id, verificationLevel: traveler.creator.verificationLevel }
@@ -551,6 +553,8 @@ router.get('/me', async (req: Request, res: Response) => {
                 coverUrl: (traveler as any).coverUrl ?? null,
                 bio: traveler.bio,
                 phone: traveler.personalData?.phone ?? null,
+                termsVersion: traveler.termsVersion ?? null,
+                termsAcceptedAt: traveler.termsAcceptedAt ? traveler.termsAcceptedAt.toISOString() : null,
             },
             creator: traveler.creator
                 ? { id: traveler.creator.id, verificationLevel: traveler.creator.verificationLevel }
@@ -559,6 +563,40 @@ router.get('/me', async (req: Request, res: Response) => {
     } catch (error) {
         console.error('Traveler /me error:', error);
         res.status(500).json({ error: 'Failed to fetch profile' });
+    }
+});
+
+const acceptTermsSchema = z.object({
+    acceptTerms: z.literal(true, { error: 'You must accept the updated Terms of Use, Privacy Policy and Refund Policy to continue.' }),
+});
+
+// POST /api/auth/traveler/accept-terms
+// Re-aceite quando LEGAL_VERSION muda. Grava a versão atual do servidor.
+router.post('/accept-terms', async (req: Request, res: Response) => {
+    try {
+        const auth = await authenticateTravelerRequest(req);
+        if (!auth) {
+            return res.status(401).json({ error: 'Invalid or expired session' });
+        }
+        const parsed = acceptTermsSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            return res.status(422).json({
+                error: 'Validation failed',
+                details: z.flattenError(parsed.error).fieldErrors,
+            });
+        }
+        const updated = await prisma.traveler.update({
+            where: { id: auth.travelerId },
+            data: { termsAcceptedAt: new Date(), termsVersion: LEGAL_VERSION },
+            select: { termsVersion: true, termsAcceptedAt: true },
+        });
+        res.json({
+            termsVersion: updated.termsVersion,
+            termsAcceptedAt: updated.termsAcceptedAt ? updated.termsAcceptedAt.toISOString() : null,
+        });
+    } catch (error) {
+        console.error('Traveler accept-terms error:', error);
+        res.status(500).json({ error: 'Failed to record terms acceptance' });
     }
 });
 
